@@ -133,6 +133,26 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE entries ADD COLUMN body_marks TEXT NOT NULL DEFAULT '{}';
     `,
   },
+  {
+    // Module 6: experiments that run over several days.
+    version: 6,
+    up: `
+      CREATE TABLE experiments (
+        id TEXT PRIMARY KEY NOT NULL,
+        def_id TEXT NOT NULL,
+        situation TEXT NOT NULL,
+        intention TEXT NOT NULL DEFAULT '',
+        practice_id TEXT NOT NULL,
+        start_day TEXT NOT NULL,
+        status TEXT NOT NULL,
+        fade_agreed INTEGER,
+        paused_on TEXT,
+        paused_days INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+      );
+      ALTER TABLE day_checks ADD COLUMN trial_day INTEGER;
+    `,
+  },
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

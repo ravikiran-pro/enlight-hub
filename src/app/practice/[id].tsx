@@ -10,7 +10,8 @@ import { newEntry } from '../../domain/entry';
 import { getPractice } from '../../domain/practices';
 import { STOP_REASONS, newSession, stageAt } from '../../domain/session';
 import { logicalDayKey } from '../../domain/time';
-import type { BodyMark, EntryPart, Practice, PracticeSession } from '../../domain/types';
+import { APPROACH_TEXT, approachFor } from '../../domain/experiments';
+import type { Approach, BodyMark, EntryPart, Practice, PracticeSession } from '../../domain/types';
 import { t } from '../../i18n';
 import { cancelEnd, scheduleEnd } from '../../services/notifications';
 import { ringBell, startRain, stopRain } from '../../services/sound';
@@ -30,7 +31,7 @@ const DEFAULT_FIELDS: NonNullable<Practice['fields']> = [
 type Stage = 'invite' | 'active' | 'reflect' | 'saved';
 
 export default function PracticeScreen() {
-  const { id, resume } = useLocalSearchParams<{ id: string; resume?: string }>();
+  const { id, resume, day } = useLocalSearchParams<{ id: string; resume?: string; day?: string }>();
   const { ready, activeSession } = useStore();
   const practice = getPractice(String(id));
   const [resumed] = useState(() => (resume && activeSession?.practiceId === id ? activeSession : null));
@@ -44,7 +45,7 @@ export default function PracticeScreen() {
       </Screen>
     );
   }
-  return <Runner key={practice.id} practice={practice} resumed={resumed} />;
+  return <Runner key={practice.id} practice={practice} resumed={resumed} approach={day ? approachFor(Number(day)) : null} />;
 }
 
 function leave() {
@@ -57,14 +58,14 @@ function leave() {
  * practice is a data entry, not a new screen. A session is saved the moment it
  * starts, so a call or a closed app never loses it.
  */
-function Runner({ practice, resumed }: { practice: Practice; resumed: PracticeSession | null }) {
+function Runner({ practice, resumed, approach }: { practice: Practice; resumed: PracticeSession | null; approach: Approach | null }) {
   const { reminders, saveSession, removeSession, addEntry, profile, saveProfile } = useStore();
   const c = useColors();
   const timed = practice.kind === 'timer' || practice.kind === 'urge' || practice.kind === 'observe';
 
   const [stage, setStage] = useState<Stage>(resumed ? 'active' : 'invite');
   const [plannedSec, setPlannedSec] = useState(resumed?.plannedSec ?? practice.durationSec);
-  const [draft, setDraft] = useState<PracticeSession>(() => resumed ?? newSession({ id: `s-${Date.now()}`, practiceId: practice.id, startedAt: Date.now(), plannedSec: practice.durationSec }));
+  const [draft, setDraft] = useState<PracticeSession>(() => resumed ?? newSession({ id: `s-${Date.now()}`, practiceId: practice.id, startedAt: Date.now(), plannedSec: practice.durationSec, approach }));
   const [intent, setIntent] = useState<string | null>(null);
   const [words, setWords] = useState<Partial<Record<EntryPart, string>>>({});
   const [marks, setMarks] = useState<Record<string, BodyMark>>({});
@@ -188,6 +189,13 @@ function Runner({ practice, resumed }: { practice: Practice; resumed: PracticeSe
 
         {stage === 'invite' && (
           <View style={{ gap: space.lg }}>
+            {draft.approach ? (
+              <View style={{ gap: 2 }}>
+                <Label>Today’s way of doing it</Label>
+                <Heading>{APPROACH_TEXT[draft.approach].title}</Heading>
+                <Muted>{APPROACH_TEXT[draft.approach].text}</Muted>
+              </View>
+            ) : null}
             <Steps steps={practice.steps} />
             {practice.care ? <Muted>{practice.care}</Muted> : null}
             {practice.insteadId ? <TextLink label="Try something else instead" onPress={() => router.replace(`/practice/${practice.insteadId}`)} /> : null}
@@ -303,7 +311,8 @@ function Runner({ practice, resumed }: { practice: Practice; resumed: PracticeSe
             {practice.kind === 'urge' && <Scale label="And now, how strong is it?" value={draft.urgeAfter} onChange={(n) => patch({ urgeAfter: n })} />}
             {practice.body ? <BodyOutline marks={marks} onChange={setMarks} /> : null}
             {practice.kind !== 'write' ? <Field value={draft.note} onChangeText={(v) => patch({ note: v })} placeholder="Optional. A few words are enough." /> : null}
-            {practice.family === 'attention' || practice.id === 'effort-non-forcing' ? (
+            {draft.approach ? <Scale label="How much strain did it take?" value={draft.strain} onChange={(n) => patch({ strain: n })} /> : null}
+            {draft.approach || practice.family === 'attention' || practice.id === 'effort-non-forcing' ? (
               <View style={{ gap: space.sm }}>
                 <Muted>Did anything carry into the next ordinary thing you did?</Muted>
                 <Choice options={CARRIED} value={draft.carried} clearable onChange={(v) => patch({ carried: v })} />

@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Body, Button, Display, Heading, Label, Lamp, Muted, Rule, Screen, TextLink, useColors } from '../../components/ui';
+import { useNow } from '../../components/useNow';
+import { ExperimentCard } from '../../components/ExperimentCard';
 import { ResumeCard } from '../../components/ResumeCard';
 import { EveningCard } from '../../components/EveningCard';
 import { fewer, shouldOfferFewer } from '../../domain/cues';
@@ -18,7 +20,7 @@ import { space } from '../../theme';
  * and a way to change it. No dashboard, no streak.
  */
 export default function Today() {
-  const { profile, entries, decisions, sessions, reminders, cues, saveReminders, ready } = useStore();
+  const { profile, entries, decisions, sessions, reminders, cues, experiment, saveReminders, ready } = useStore();
   const c = useColors();
   const [skipped, setSkipped] = useState<string | null>(null);
   const [showWhy, setShowWhy] = useState(false);
@@ -29,7 +31,7 @@ export default function Today() {
     [profile, entries, decisions, recent, skipped, sessions],
   );
 
-  const now = new Date();
+  const now = useNow();
   const hour = now.getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const patterns = derivePatterns(entries, decisions);
@@ -48,6 +50,7 @@ export default function Today() {
         <Display raw>{profile.focusText ? trimTo(profile.focusText, 80) : t('What are you noticing today?')}</Display>
 
         <ResumeCard />
+        <ExperimentCard />
         {shouldOfferFewer(cues, reminders, now.getTime()) ? (
           <View style={{ gap: space.sm }}>
             <Body>The last five cues passed without an answer. That is fine. Would fewer be better?</Body>
@@ -61,7 +64,7 @@ export default function Today() {
         {isEvening(now, reminders.window) ? <EveningCard now={now} /> : null}
 
         <View style={[styles.block, { borderColor: c.line }]}>
-          <Label>Today’s experiment</Label>
+          <Label>{experiment ? 'Or, if you like' : 'Today’s practice'}</Label>
           <Heading style={{ fontSize: 22, lineHeight: 28 }}>{choice.practice.title}</Heading>
           <Body style={{ color: c.muted }}>{choice.practice.invitation}</Body>
           <Muted>
@@ -69,7 +72,7 @@ export default function Today() {
             {choice.reason}
           </Muted>
           <View style={{ gap: space.sm, marginTop: space.sm }}>
-            <Button label="Start" onPress={() => router.push(`/practice/${choice.practice.id}`)} />
+            <Button label="Start" quiet={experiment !== null} onPress={() => router.push(`/practice/${choice.practice.id}`)} />
             <View style={styles.row}>
               <Pressable accessibilityRole="button" accessibilityLabel="Choose a different experiment" onPress={() => setSkipped(choice.practice.id)} hitSlop={10}>
                 <Muted style={{ color: c.accent }}>Different one</Muted>
@@ -110,6 +113,7 @@ export default function Today() {
         ) : null}
 
         <Rule />
+        {experiment ? null : <TextLink label="Try something over several days" onPress={() => router.push('/experiment')} />}
         <Pressable accessibilityRole="button" accessibilityLabel="Ask the guide about today" onPress={() => router.push('/(tabs)/guide')} style={{ paddingVertical: space.sm }}>
           <Body style={{ color: c.accent }}>Ask the guide something →</Body>
         </Pressable>

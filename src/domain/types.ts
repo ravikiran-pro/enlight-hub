@@ -284,5 +284,7 @@ export interface DayCheck {
   changedOnPurpose: boolean | null;
   burden: number | null;
   trialId: string | null;
+  /** Which day of the experiment this answer belongs to. */
+  trialDay: number | null;
   createdAt: number;
 }

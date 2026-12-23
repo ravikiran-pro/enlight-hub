@@ -7,8 +7,10 @@ import { ScrollView, View } from 'react-native';
 import { useConfirm } from '../components/Confirm';
 import { Rhythm } from '../components/Rhythm';
 import { Toggle } from '../components/controls';
-import { Body, Button, Choice, Muted, Rule, Screen, Section, useColors } from '../components/ui';
+import { Body, Button, Choice, Muted, Rule, Screen, Section, TextLink, useColors } from '../components/ui';
 import { exportAll } from '../data/repo';
+import { cueLimit } from '../domain/experiments';
+import { logicalDayKey } from '../domain/time';
 import { LESSONS } from '../domain/lessons';
 import { t } from '../i18n';
 import { COMPANION_URL } from '../services/companion-client';
@@ -24,7 +26,8 @@ const THEMES = [{ id: 'system', label: 'Match phone' }, { id: 'light', label: 'P
 export default function Settings() {
   const db = useSQLiteContext();
   const c = useColors();
-  const { reminders, profile, consent, saveReminders, saveProfile, saveConsent, wipe, setSample, sampleCount } = useStore();
+  const { reminders, profile, consent, saveReminders, saveProfile, saveConsent, wipe, setSample, sampleCount, experiment } = useStore();
+  const limit = cueLimit(experiment, logicalDayKey(new Date(), reminders.window.startMinute));
   const confirm = useConfirm();
   const [status, setStatus] = useState<string | null>(null);
 
@@ -59,7 +62,13 @@ export default function Settings() {
     <Screen style={{ paddingTop: 12 }}>
       <ScrollView contentContainerStyle={{ gap: space.xl, paddingBottom: space.xxl }}>
         <Section title="Daily rhythm">
-          <Rhythm value={reminders} onChange={(r) => void saveReminders(r)} />
+          <Rhythm value={reminders} onChange={(r) => void saveReminders(r)} dailyLimit={limit} />
+          {limit !== undefined ? (
+            <View style={{ gap: space.xs }}>
+              <Muted raw>{limit === 0 ? t('Your experiment is holding daytime cues back today.') : t('Your experiment allows at most {n} cues a day right now.', { n: limit })}</Muted>
+              <TextLink label="Open the experiment" onPress={() => router.push('/experiment')} />
+            </View>
+          ) : null}
         </Section>
 
         <Section title="Appearance">

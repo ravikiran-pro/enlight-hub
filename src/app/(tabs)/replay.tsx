@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Body, Button, Chip, Display, Heading, Label, Muted, Rule, Screen, TextLink, useColors } from '../../components/ui';
+import { useNow } from '../../components/useNow';
 import { useConfirm } from '../../components/Confirm';
 import { FollowUpQuestion } from '../../components/FollowUpQuestion';
 import { answerFollowUp, nextQuestion, NEXT_STEP_OPTIONS, NOTICED_OPTIONS } from '../../domain/followup';
@@ -29,7 +30,8 @@ const KIND_LABEL: Record<Entry['kind'], string> = {
 export default function Replay() {
   const { entries, removeEntry, updateEntry, setSample, sampleCount, reminders } = useStore();
   const c = useColors();
-  const todayKey = logicalDayKey(new Date(), reminders.window.startMinute);
+  const at = useNow();
+  const todayKey = logicalDayKey(at, reminders.window.startMinute);
   const confirm = useConfirm();
   const [open, setOpen] = useState<string | null>(null);
 

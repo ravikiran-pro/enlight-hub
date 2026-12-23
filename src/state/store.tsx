@@ -1,6 +1,7 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as repo from '../data/repo';
+import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
 import { sampleJourney } from '../domain/sample';
 import type { Consent, CueEvent, DayCheck, Entry, PatternDecision, PracticeSession, Profile, ReminderSettings, LinkStatus } from '../domain/types';
@@ -23,6 +24,9 @@ export interface StoreState {
   decisions: PatternDecision[];
   dayChecks: DayCheck[];
   cues: CueEvent[];
+  experiments: Experiment[];
+  /** The experiment that is running or paused, if any. */
+  experiment: Experiment | null;
   sampleCount: number;
 }
 
@@ -34,6 +38,7 @@ export interface StoreActions {
   addEntry(e: Entry): Promise<void>;
   updateEntry(e: Entry): Promise<void>;
   saveDayCheck(d: DayCheck): Promise<void>;
+  saveExperiment(x: Experiment): Promise<void>;
   removeEntry(id: string): Promise<void>;
   saveSession(s: PracticeSession): Promise<void>;
   removeSession(id: string): Promise<void>;
@@ -57,6 +62,8 @@ const EMPTY: StoreState = {
   decisions: [],
   dayChecks: [],
   cues: [],
+  experiments: [],
+  experiment: null,
   sampleCount: 0,
 };
 
@@ -65,7 +72,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<StoreState>(EMPTY);
 
   const reload = useCallback(async () => {
-    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, sampleCount] = await Promise.all([
+    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, experiments, sampleCount] = await Promise.all([
       repo.loadProfile(db),
       repo.loadReminders(db),
       repo.loadConsent(db),
@@ -74,9 +81,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       repo.listDecisions(db),
       repo.listDayChecks(db),
       repo.listCueEvents(db),
+      repo.listExperiments(db),
       repo.loadSampleMode(db),
     ]);
-    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, sampleCount });
+    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, experiments, experiment: experiments.find((x) => x.status === 'running' || x.status === 'paused') ?? null, sampleCount });
   }, [db]);
 
   useEffect(() => {
@@ -97,6 +105,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       addEntry: (e) => run(() => repo.insertEntry(db, e))(),
       updateEntry: (e) => run(() => repo.updateEntry(db, e))(),
       saveDayCheck: (d) => run(() => repo.saveDayCheck(db, d))(),
+      saveExperiment: (x) => run(() => repo.saveExperiment(db, x))(),
       removeEntry: (id) => run(() => repo.deleteEntry(db, id))(),
       saveSession: (s) => run(() => repo.saveSession(db, s))(),
       removeSession: (id) => run(() => repo.deleteSession(db, id))(),

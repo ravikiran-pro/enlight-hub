@@ -90,7 +90,7 @@ describe('changing a moment', () => {
   });
   it('saves one answer a day', async () => {
     const db = await migratedDb();
-    const d = { dayKey: 'k', cameUp: 'no' as const, intended: '', did: '', noticedWhen: null, prompted: null, followedIntention: null, changedOnPurpose: null, burden: null, trialId: null, createdAt: 1 };
+    const d = { dayKey: 'k', cameUp: 'no' as const, intended: '', did: '', noticedWhen: null, prompted: null, followedIntention: null, changedOnPurpose: null, burden: null, trialId: null, trialDay: null, createdAt: 1 };
     await repo.saveDayCheck(db, d);
     await repo.saveDayCheck(db, { ...d, cameUp: 'unsure', followedIntention: false });
     expect(await repo.listDayChecks(db)).toEqual([{ ...d, cameUp: 'unsure', followedIntention: false }]);

@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
 import type {
   ChatMessage,
@@ -281,6 +282,7 @@ export async function saveDayCheck(db: SQLiteDatabase, d: DayCheck): Promise<voi
     changed_on_purpose: bit(d.changedOnPurpose),
     burden: d.burden,
     trial_id: d.trialId,
+    trial_day: d.trialDay,
     created_at: d.createdAt,
   });
 }
@@ -298,6 +300,42 @@ export async function listDayChecks(db: SQLiteDatabase): Promise<DayCheck[]> {
     changedOnPurpose: bool(r.changed_on_purpose),
     burden: r.burden as number | null,
     trialId: r.trial_id as string | null,
+    trialDay: r.trial_day as number | null,
+    createdAt: r.created_at as number,
+  }));
+}
+
+/* ---------- experiments ---------- */
+
+export async function saveExperiment(db: SQLiteDatabase, x: Experiment): Promise<void> {
+  await put(db, 'experiments', {
+    id: x.id,
+    def_id: x.defId,
+    situation: x.situation,
+    intention: x.intention,
+    practice_id: x.practiceId,
+    start_day: x.startDay,
+    status: x.status,
+    fade_agreed: bit(x.fadeAgreed),
+    paused_on: x.pausedOn,
+    paused_days: x.pausedDays,
+    created_at: x.createdAt,
+  });
+}
+
+export async function listExperiments(db: SQLiteDatabase): Promise<Experiment[]> {
+  const rows = await db.getAllAsync<Row>('SELECT * FROM experiments ORDER BY created_at DESC');
+  return rows.map((r) => ({
+    id: r.id as string,
+    defId: r.def_id as string,
+    situation: r.situation as string,
+    intention: r.intention as string,
+    practiceId: r.practice_id as string,
+    startDay: r.start_day as string,
+    status: r.status as Experiment['status'],
+    fadeAgreed: bool(r.fade_agreed),
+    pausedOn: r.paused_on as string | null,
+    pausedDays: r.paused_days as number,
     createdAt: r.created_at as number,
   }));
 }
@@ -379,9 +417,10 @@ export async function exportAll(db: SQLiteDatabase): Promise<string> {
   const reminders = await loadReminders(db);
   const consent = await loadConsent(db);
   const dayChecks = await listDayChecks(db);
+  const experiments = await listExperiments(db);
   const cues = (await listCueEvents(db)).filter((c) => c.plannedAt <= Date.now());
   return JSON.stringify(
-    { exportedAt: new Date().toISOString(), profile, reminders, consent, entries, sessions, decisions, dayChecks, cues, messages },
+    { exportedAt: new Date().toISOString(), profile, reminders, consent, entries, sessions, decisions, dayChecks, experiments, cues, messages },
     null,
     2,
   );
@@ -390,6 +429,6 @@ export async function exportAll(db: SQLiteDatabase): Promise<string> {
 /** Delete originals and everything derived from them: entries, sessions, decisions, chat and settings. */
 export async function deleteEverything(db: SQLiteDatabase): Promise<void> {
   await db.withTransactionAsync(async () => {
-    await db.execAsync('DELETE FROM entries; DELETE FROM sessions; DELETE FROM decisions; DELETE FROM messages; DELETE FROM kv; DELETE FROM day_checks; DELETE FROM cue_events;');
+    await db.execAsync('DELETE FROM entries; DELETE FROM sessions; DELETE FROM decisions; DELETE FROM messages; DELETE FROM kv; DELETE FROM day_checks; DELETE FROM cue_events; DELETE FROM experiments;');
   });
 }

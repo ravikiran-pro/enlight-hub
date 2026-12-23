@@ -3,7 +3,9 @@ import { StatusBar } from 'expo-status-bar';
 import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import * as Notifications from 'expo-notifications';
 import React, { useEffect, useRef } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
+import { cueLimit } from '../domain/experiments';
+import { logicalDayKey } from '../domain/time';
 import { DB_NAME, migrate } from '../data/db';
 import { setHapticsEnabled } from '../components/ui';
 import { useColors } from '../components/ui';
@@ -29,7 +31,7 @@ export default function RootLayout() {
 /** Side effects that depend on stored settings: cue scheduling, haptics and notification taps. */
 function AppShell() {
   const db = useSQLiteContext();
-  const { ready, reminders, profile, reload } = useStore();
+  const { ready, reminders, profile, experiment, reload } = useStore();
   const c = useColors();
 
   useEffect(() => {
@@ -43,12 +45,12 @@ function AppShell() {
     const plan = () => {
       // Nothing is scheduled before the introduction is finished, or after everything is deleted.
       if (profile.onboardedAt === null) void cancelCues();
-      else void rescheduleCues(db, reminders);
+      else void rescheduleCues(db, reminders, cueLimit(experiment, logicalDayKey(new Date(), reminders.window.startMinute)));
     };
     plan();
     const sub = AppState.addEventListener('change', (s) => s === 'active' && plan());
     return () => sub.remove();
-  }, [ready, reminders, profile.onboardedAt, db]);
+  }, [ready, reminders, profile.onboardedAt, db, experiment]);
 
   const latest = useRef(reminders);
   latest.current = reminders;
@@ -84,6 +86,7 @@ function AppShell() {
         }}
       >
         <Stack.Screen name="settings" options={{ headerShown: true, title: t('Settings'), headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back }} />
+        <Stack.Screen name="experiment" options={{ headerShown: true, title: t('Experiment'), headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back }} />
         <Stack.Screen name="capture" options={{ presentation: 'modal', headerShown: true, title: t('A moment'), headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back }} />
         <Stack.Screen name="practice/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
@@ -93,5 +96,9 @@ function AppShell() {
 }
 
 function Back() {
-  return <TextLink label="Close" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />;
+  return (
+    <View style={{ paddingHorizontal: 16, alignSelf: 'center' }}>
+      <TextLink label="Close" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+    </View>
+  );
 }
