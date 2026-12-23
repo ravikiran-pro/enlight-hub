@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import React from 'react';
 import { Text } from 'react-native';
 import { useColors } from '../../components/ui';
+import { t } from '../../i18n';
 
 /** Five destinations: the day, a pause, a replay, the map and the guide. */
 export default function TabsLayout() {
@@ -16,11 +17,11 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
       }}
     >
-      <Tabs.Screen name="today" options={{ title: 'Today', tabBarIcon: ({ color }) => <Glyph color={color as string} char="◦" /> }} />
-      <Tabs.Screen name="pause" options={{ title: 'Pause', tabBarIcon: ({ color }) => <Glyph color={color as string} char="‖" /> }} />
-      <Tabs.Screen name="replay" options={{ title: 'Replay', tabBarIcon: ({ color }) => <Glyph color={color as string} char="↺" /> }} />
-      <Tabs.Screen name="map" options={{ title: 'My map', tabBarIcon: ({ color }) => <Glyph color={color as string} char="⋯" /> }} />
-      <Tabs.Screen name="guide" options={{ title: 'Guide', tabBarIcon: ({ color }) => <Glyph color={color as string} char="?" /> }} />
+      <Tabs.Screen name="today" options={{ title: t('Today'), tabBarIcon: ({ color }) => <Glyph color={color as string} char="◦" /> }} />
+      <Tabs.Screen name="pause" options={{ title: t('Pause'), tabBarIcon: ({ color }) => <Glyph color={color as string} char="‖" /> }} />
+      <Tabs.Screen name="replay" options={{ title: t('Replay'), tabBarIcon: ({ color }) => <Glyph color={color as string} char="↺" /> }} />
+      <Tabs.Screen name="map" options={{ title: t('My map'), tabBarIcon: ({ color }) => <Glyph color={color as string} char="⋯" /> }} />
+      <Tabs.Screen name="guide" options={{ title: t('Guide'), tabBarIcon: ({ color }) => <Glyph color={color as string} char="?" /> }} />
     </Tabs>
   );
 }

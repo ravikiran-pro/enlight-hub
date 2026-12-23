@@ -218,10 +218,24 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    // Module 16: spoken notes. The recordings are files; this is only the list.
+    version: 12,
+    up: `
+      CREATE TABLE voice_notes (
+        id TEXT PRIMARY KEY NOT NULL,
+        entry_id TEXT NOT NULL,
+        file TEXT NOT NULL,
+        seconds INTEGER NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX voice_notes_entry ON voice_notes (entry_id);
+    `,
+  },
 ];
 
 /** Every table that holds the person's data. Export, restore and full deletion use this list. */
-export const TABLES = ['kv', 'entries', 'sessions', 'decisions', 'messages', 'day_checks', 'cue_events', 'experiments', 'review_views', 'revisits', 'routines', 'device_usage', 'memory_facts'] as const;
+export const TABLES = ['kv', 'entries', 'sessions', 'decisions', 'messages', 'day_checks', 'cue_events', 'experiments', 'review_views', 'revisits', 'routines', 'device_usage', 'memory_facts', 'voice_notes'] as const;
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Body, Button, Chip, Display, Heading, Label, Muted, Rule, Screen, TextLink, useColors } from '../../components/ui';
+import { VoiceList } from '../../components/VoiceNotes';
 import { useNow } from '../../components/useNow';
 import { useConfirm } from '../../components/Confirm';
 import { FollowUpQuestion } from '../../components/FollowUpQuestion';
@@ -28,7 +29,7 @@ const KIND_LABEL: Record<Entry['kind'], string> = {
  * opened, rated, and deleted. Deleting removes it from the map and every count.
  */
 export default function Replay() {
-  const { entries, removeEntry, updateEntry, setSample, sampleCount, reminders } = useStore();
+  const { entries, removeEntry, updateEntry, setSample, sampleCount, reminders, voices } = useStore();
   const c = useColors();
   const at = useNow();
   const todayKey = logicalDayKey(at, reminders.window.startMinute);
@@ -76,11 +77,11 @@ export default function Replay() {
                   key={e.id}
                   accessibilityRole="button"
                   accessibilityState={{ expanded: isOpen }}
-                  accessibilityLabel={`${KIND_LABEL[e.kind]}: ${e.situation || e.action || 'no details'}`}
+                  accessibilityLabel={`${t(KIND_LABEL[e.kind])}: ${entryTitle(e)}`}
                   onPress={() => setOpen(isOpen ? null : e.id)}
                   style={[styles.entry, { borderColor: c.line }]}
                 >
-                  <Muted>{t(KIND_LABEL[e.kind])}{e.planned ? ` · ${t('planned')}` : ''}{e.sample ? ` · ${t('sample')}` : ''}</Muted>
+                  <Muted raw>{t(KIND_LABEL[e.kind])}{voices.some((v) => v.entryId === e.id) ? ` · ${t('voice note')}` : ''}{e.planned ? ` · ${t('planned')}` : ''}{e.sample ? ` · ${t('sample')}` : ''}</Muted>
                   <Body raw>{entryTitle(e)}</Body>
                   {e.action && e.situation ? <Muted raw>{e.action}</Muted> : null}
                   {e.consequence ? <Muted raw>{t('Then')}: {e.consequence}</Muted> : null}
@@ -93,6 +94,7 @@ export default function Replay() {
                       {e.noticedWhen ? <Muted raw>{t('Noticed')}: {t(NOTICED_OPTIONS.find((o) => o.id === e.noticedWhen)?.label ?? 'Not sure')}</Muted> : null}
                       {tags.length ? <Muted raw>{t('Themes')}: {tags.map(labelOf).join(', ')}</Muted> : null}
                       {question ? <FollowUpQuestion key={question.field} followUp={question} onAnswer={(v) => void updateEntry(answerFollowUp(e, question.field, v))} /> : null}
+                      <VoiceList entryId={e.id} />
                       <Rate entry={e} />
                       <View style={{ flexDirection: 'row', gap: space.lg }}>
                         <TextLink label="Change" onPress={() => router.push(`/capture?id=${encodeURIComponent(e.id)}`)} />

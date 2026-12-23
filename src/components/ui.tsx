@@ -17,7 +17,7 @@ import {
 } from 'react-native';
 import { DARK, LIGHT, radius, space, TOUCH, type, type Palette } from '../theme';
 import { useStore } from '../state/store';
-import { t } from '../i18n';
+import { getLanguage, t } from '../i18n';
 
 /** Theme follows the system, unless the person chose one in Settings. */
 export function useColors(): Palette {
@@ -118,7 +118,8 @@ export function Muted({ children, style, raw, ...rest }: CopyProps) {
 export function Label({ children, style, raw, ...rest }: CopyProps) {
   const c = useColors();
   return (
-    <Text style={[type.label, { color: c.accent }, style]} {...rest}>
+    // Spaced letters pull Tamil vowel signs away from their consonants.
+    <Text style={[type.label, { color: c.accent }, getLanguage() === 'ta' && { letterSpacing: 0 }, style]} {...rest}>
       {raw ? children : translated(children)}
     </Text>
   );

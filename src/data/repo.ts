@@ -18,6 +18,7 @@ import type {
   ReminderSettings,
   ReviewView,
   Revisit,
+  VoiceNote,
   LinkStatus,
 } from '../domain/types';
 
@@ -192,6 +193,7 @@ export const EDITED_REPLY = 'This reply was removed because you changed a moment
 export async function deleteEntry(db: SQLiteDatabase, id: string): Promise<void> {
   await db.withTransactionAsync(async () => {
     await db.runAsync('DELETE FROM entries WHERE id = ?', [id]);
+    await db.runAsync('DELETE FROM voice_notes WHERE entry_id = ?', [id]);
     await clearRepliesUsing(db, id, REMOVED_REPLY);
   });
 }
@@ -497,6 +499,19 @@ export async function forgetInstall(db: SQLiteDatabase): Promise<void> {
 
 export const loadRetreat = async (db: SQLiteDatabase): Promise<Retreat | null> => (await getKV<{ now: Retreat | null }>(db, 'retreat', { now: null })).now;
 export const saveRetreat = (db: SQLiteDatabase, r: Retreat | null) => setKV(db, 'retreat', { now: r });
+
+/* ---------- spoken notes ---------- */
+
+export const saveVoice = (db: SQLiteDatabase, v: VoiceNote) => put(db, 'voice_notes', { id: v.id, entry_id: v.entryId, file: v.file, seconds: v.seconds, created_at: v.createdAt });
+
+export async function deleteVoiceNote(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync('DELETE FROM voice_notes WHERE id = ?', [id]);
+}
+
+export async function listVoices(db: SQLiteDatabase): Promise<VoiceNote[]> {
+  const rows = await db.getAllAsync<Row>('SELECT * FROM voice_notes ORDER BY created_at');
+  return rows.map((r) => ({ id: r.id as string, entryId: r.entry_id as string, file: r.file as string, seconds: r.seconds as number, createdAt: r.created_at as number }));
+}
 
 /* ---------- chat ---------- */
 

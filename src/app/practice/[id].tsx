@@ -318,7 +318,7 @@ function Runner({ practice, resumed, approach, place }: { practice: Practice; re
                 <Button label="Finish" onPress={() => finish('completed')} />
               ) : (
                 <>
-                  <Button label={timer.running ? 'Pause' : 'Continue'} quiet onPress={timer.running ? hold : run} />
+                  <Button label={timer.running ? 'Pause it' : 'Continue'} quiet onPress={timer.running ? hold : run} />
                   <Button label="Stop here" quiet onPress={() => finish('stopped_early')} />
                 </>
               )}

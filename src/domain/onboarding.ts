@@ -86,6 +86,7 @@ export function emptyProfile(): Profile {
     triedBefore: [],
     madeHarder: [],
     helpStyle: 'gentle',
+    language: null,
     focusText: '',
     preferredPracticeIds: [],
     onboardingAt: 'journey',

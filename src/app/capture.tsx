@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { FollowUpQuestion } from '../components/FollowUpQuestion';
 import { Body, Button, Chip, Field, Heading, Label, Muted, Screen, TextLink, Title, useColors } from '../components/ui';
+import { VoiceList, VoiceRecorder } from '../components/VoiceNotes';
 import { PART_LABEL, movePart, newEntry, orderedParts } from '../domain/entry';
 import { answerFollowUp, nextQuestion } from '../domain/followup';
 import { labelOf, themesOf } from '../domain/patterns';
@@ -34,7 +35,7 @@ const STEPS: Array<{ title: string; parts: EntryPart[] }> = [
  */
 export default function Capture() {
   const { id, kind: startKind } = useLocalSearchParams<{ id?: string; kind?: string }>();
-  const { entries, reminders, addEntry, updateEntry } = useStore();
+  const { entries, reminders, addEntry, updateEntry, voices, removeVoice } = useStore();
   const c = useColors();
   const existing = useMemo(() => entries.find((e) => e.id === id), [entries, id]);
   const editing = Boolean(existing);
@@ -53,6 +54,14 @@ export default function Capture() {
     if (existing) setDraft(existing);
   }, [existing]);
 
+  // A recording for a moment that was never saved is deleted when this page closes.
+  const kept = useRef(editing);
+  const recorded = useRef(voices);
+  recorded.current = voices;
+  useEffect(() => () => {
+    if (!kept.current) recorded.current.filter((v) => v.entryId === draft.id).forEach((v) => void removeVoice(v));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const [step, setStep] = useState(0);
   const [app, setApp] = useState('');
   const [minutes, setMinutes] = useState('');
@@ -62,13 +71,15 @@ export default function Capture() {
   const set = (patch: Partial<Entry>) => setDraft((d) => ({ ...d, ...patch }));
   const themes = themesOf(draft);
   const isScreenTime = draft.kind === 'screen_time' && !editing;
-  const hasWords = orderedParts(draft).some((p) => draft[p].trim().length > 0) || draft.noticedWhen !== null;
+  const spoken = voices.some((v) => v.entryId === draft.id);
+  const hasWords = orderedParts(draft).some((p) => draft[p].trim().length > 0) || draft.noticedWhen !== null || spoken;
   const canSave = isScreenTime ? app.trim().length > 0 && Number(minutes) > 0 : hasWords;
   const question = !isScreenTime && (editing || step === STEPS.length - 1) ? nextQuestion(draft) : null;
 
   const save = async () => {
     if (!canSave || saving) return;
     setSaving(true);
+    kept.current = true;
     const trimmed = { ...draft };
     for (const p of orderedParts(draft)) trimmed[p] = draft[p].trim();
     if (isScreenTime) {
@@ -158,6 +169,13 @@ export default function Capture() {
             </View>
           </View>
         ) : null}
+
+        {isScreenTime || (!editing && step > 0) ? null : (
+          <View style={{ gap: space.sm }}>
+            <VoiceList entryId={draft.id} />
+            <VoiceRecorder entryId={draft.id} />
+          </View>
+        )}
 
         <View style={{ gap: space.sm }}>
           {!editing && !isScreenTime && step < STEPS.length - 1 ? <Button label="Next" onPress={() => setStep(step + 1)} /> : null}

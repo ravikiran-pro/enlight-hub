@@ -6,6 +6,22 @@ import type { Entry, FirstMoment, LinkStatus, PatternDecision } from './types';
  * Matching is deliberately simple and visible: every tag can be traced back
  * to a word in an entry the person wrote.
  */
+/** Tamil word stems. Endings change a lot in Tamil, so the beginning of a word is enough. */
+const TAMIL: Record<string, RegExp> = {
+  scroll: /ஸ்க்ரோல|ரீல்ஸ|இன்ஸ்டா|யூடியூப|ஃபீட/,
+  reply: /பதில(?!ா)|செய்தி|மெசேஜ|அனுப்பி/,
+  work: /வேலை|அலுவலக|சிக்கி|திட்டப்பணி/,
+  friend: /நண்ப|தோழ|குடும்ப|மனைவி|கணவ|அம்மா|அப்பா/,
+  bored: /சலிப்ப|போர் ?அடி|சும்மா/,
+  restless: /அமைதியின்|படபடப்ப/,
+  tense: /இறுக்க|பதற்ற|டென்ஷன/,
+  phone: /ஃபோன|போனை|போனில|போன்(?!ற)|மொபைல|செயலிய?/,
+  interrupt: /குறுக்கிட/,
+  avoid: /தள்ளிப் ?போ|ஒத்தி ?வை/,
+  fear: /பயம்|பயந்|பயமா|கவலை/,
+  urge: /உந்துதல|ஆசை/,
+};
+
 const VOCABULARY: Array<{ tag: string; words: string[] }> = [
   { tag: 'scroll', words: ['scroll', 'scrolled', 'scrolling', 'feed', 'reels', 'reel', 'instagram', 'tiktok', 'youtube', 'shorts'] },
   { tag: 'reply', words: ['reply', 'replied', 'replying', 'send', 'sent', 'message', 'messages', 'text', 'texted'] },
@@ -26,6 +42,10 @@ export function deriveTags(text: string): string[] {
   const lower = text.toLowerCase();
   const found = new Set<string>();
   for (const { tag, words } of VOCABULARY) {
+    if (TAMIL[tag]?.test(lower)) {
+      found.add(tag);
+      continue;
+    }
     for (const w of words) {
       const re = new RegExp(`(^|[^a-z])${w.replace(/\s+/g, '\\s+')}([^a-z]|$)`);
       if (re.test(lower)) {

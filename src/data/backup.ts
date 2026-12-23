@@ -24,6 +24,8 @@ export async function exportAll(db: SQLiteDatabase): Promise<string> {
   const tables: Record<string, Rows> = {};
   for (const name of TABLES) tables[name] = await db.getAllAsync(`SELECT * FROM ${name}`);
   // The service token belongs to this phone, and a file may be shared.
+  // Recordings stay on this phone, so their list would point at nothing elsewhere.
+  tables.voice_notes = [];
   tables.kv = tables.kv!.filter((r) => !PHONE_ONLY.includes(String(r.key)));
   const out: Backup = { app: 'return', format: FORMAT, schema: SCHEMA, exportedAt: new Date().toISOString(), tables };
   return JSON.stringify(out, null, 2);
@@ -57,7 +59,7 @@ export async function restore(db: SQLiteDatabase, backup: Backup): Promise<void>
     for (const name of TABLES) {
       await db.execAsync(`DELETE FROM ${name}`);
       const rows = backup.tables[name];
-      if (!Array.isArray(rows)) continue;
+      if (!Array.isArray(rows) || name === 'voice_notes') continue;
       const known = (await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${name})`)).map((c) => c.name);
       for (const row of rows) {
         if (!row || typeof row !== 'object') throw new Error(`Bad row in ${name}`);

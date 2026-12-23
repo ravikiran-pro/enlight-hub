@@ -12,7 +12,7 @@ import { getPractice } from '../domain/practices';
 import { newSession, stageAt } from '../domain/session';
 import { logicalDayKey } from '../domain/time';
 import type { Profile, ReminderSettings } from '../domain/types';
-import { t } from '../i18n';
+import { LANGUAGES, getLanguage, t } from '../i18n';
 import { useStore } from '../state/store';
 import { space } from '../theme';
 
@@ -80,7 +80,10 @@ export default function Onboarding() {
   if (at === 'intro') {
     return (
       <Screen style={{ paddingTop: 100, paddingBottom: space.lg, justifyContent: 'space-between' }}>
-        <View style={{ alignItems: 'center' }}><Lamp size={16} /></View>
+        <View style={{ alignItems: 'center', gap: space.md }}>
+          <Choice options={LANGUAGES} value={getLanguage()} onChange={(language) => language && void go({ language }, 'intro')} />
+          <Lamp size={16} />
+        </View>
         <View style={{ gap: space.lg }}>
           <Display style={{ fontSize: 30, lineHeight: 38 }}>{said === null ? 'Before you picked up your phone, what was happening inside you?' : said === 'remember' ? 'Good. Keep it for yourself.' : 'That is how it is for most of us, most of the time.'}</Display>
           <Muted>{said === null ? 'There is no wrong answer. Nothing is saved.' : 'Return is about noticing a little more often. A few questions will help it fit you.'}</Muted>

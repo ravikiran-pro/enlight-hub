@@ -10,7 +10,7 @@ import { Stepper, Toggle } from './controls';
 import { Button, Chip, Choice, Label, Muted, TextLink } from './ui';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const FREQUENCY = [{ id: 'few', label: 'Few' }, { id: 'normal', label: 'Some' }, { id: 'often', label: 'More' }] as const;
+const FREQUENCY = [{ id: 'few', label: 'Few' }, { id: 'normal', label: 'Some' }, { id: 'often', label: 'Many' }] as const;
 const TIMING = [{ id: 'varied', label: 'Different times each day' }, { id: 'fixed', label: 'Times I choose' }] as const;
 const wrap = (m: number) => (m + MINUTES_PER_DAY) % MINUTES_PER_DAY;
 

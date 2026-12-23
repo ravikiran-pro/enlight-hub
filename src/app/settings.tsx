@@ -10,7 +10,7 @@ import { exportAll, readBackup } from '../data/backup';
 import { cueLimit } from '../domain/experiments';
 import { logicalDayKey } from '../domain/time';
 import { LESSONS, isApproved } from '../domain/lessons';
-import { t } from '../i18n';
+import { LANGUAGES, getLanguage, t } from '../i18n';
 import { pickTextFile, saveFile } from '../services/files';
 import { COMPANION_URL } from '../services/companion-client';
 import { useStore } from '../state/store';
@@ -34,7 +34,7 @@ export default function Settings() {
   const exportData = async () => {
     try {
       const ok = await saveFile(`return-export-${logicalDayKey(new Date(), 0)}.json`, await exportAll(db));
-      setStatus(ok ? 'Export ready. It contains everything in the app, in a plain file that anyone who has it can read.' : 'This device cannot share files.');
+      setStatus(ok ? 'Export ready. It holds everything except voice notes, in a plain file that anyone who has it can read.' : 'This device cannot share files.');
     } catch {
       setStatus('Export could not be created on this device.');
     }
@@ -85,6 +85,11 @@ export default function Settings() {
               <TextLink label="Open the experiment" onPress={() => router.push('/experiment')} />
             </View>
           ) : null}
+        </Section>
+
+        <Section title="Language">
+          <Choice options={LANGUAGES} value={getLanguage()} onChange={(language) => language && void saveProfile({ ...profile, language })} />
+          {getLanguage() === 'ta' ? <Muted>The Tamil has not been checked by a fluent reader yet.</Muted> : null}
         </Section>
 
         <Section title="Appearance">

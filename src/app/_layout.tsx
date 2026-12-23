@@ -1,5 +1,6 @@
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { getLocales } from 'expo-localization';
 import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import * as Notifications from 'expo-notifications';
 import React, { useEffect, useRef } from 'react';
@@ -11,7 +12,7 @@ import { DB_NAME, migrate } from '../data/db';
 import { Body, Button, Muted, Screen, TextLink, Title, setHapticsEnabled, useColors } from '../components/ui';
 import { CareSheet } from '../components/Care';
 import { ConfirmProvider } from '../components/Confirm';
-import { t } from '../i18n';
+import { setLanguage, t } from '../i18n';
 import { DARK } from '../theme';
 import { cancelCues, handleCueAnswer, rescheduleCues, type CueData } from '../services/notifications';
 import { lastError, noteError } from '../services/last-error';
@@ -57,6 +58,9 @@ function AppShell() {
     setHapticsEnabled(profile.hapticsOn);
   }, [profile.hapticsOn]);
   showDraftLessons(profile.showDrafts);
+  // Set while rendering, so every sentence below is already in the right language.
+  const language = profile.language ?? (getLocales()[0]?.languageCode === 'ta' ? 'ta' : 'en');
+  setLanguage(language);
 
   // Plan again when settings change and whenever the app comes back: a new day, a new
   // time zone or a restarted phone may have changed what should arrive.
@@ -70,7 +74,7 @@ function AppShell() {
     plan();
     const sub = AppState.addEventListener('change', (s) => s === 'active' && plan());
     return () => sub.remove();
-  }, [ready, reminders, profile.onboardedAt, db, experiment]);
+  }, [ready, reminders, profile.onboardedAt, db, experiment, language]);
 
   // The home-screen widget and long-press shortcuts, where this build has them.
   useEffect(() => {
@@ -81,7 +85,7 @@ function AppShell() {
       { id: 'open', label: t('Open on purpose'), link: 'return://open' },
       { id: 'capture', label: t('A moment'), link: 'return://capture' },
     ]);
-  }, [ready, profile.onboardedAt]);
+  }, [ready, profile.onboardedAt, language]);
 
   const latest = useRef(reminders);
   latest.current = reminders;

@@ -8,10 +8,11 @@ import { emptyProfile } from '../domain/onboarding';
 import type { Routine } from '../domain/routines';
 import type { MemoryFact } from '../domain/ai-request';
 import { leaveService } from '../services/companion-client';
+import { deleteAllVoice, deleteVoice } from '../services/voice';
 import type { Retreat } from '../domain/retreat';
 import type { UsageTotal } from '../domain/usage';
 import { sampleJourney } from '../domain/sample';
-import type { Consent, CueEvent, DayCheck, Entry, PatternDecision, PracticeSession, Profile, ReminderSettings, ReviewView, Revisit } from '../domain/types';
+import type { Consent, CueEvent, DayCheck, Entry, PatternDecision, PracticeSession, Profile, ReminderSettings, ReviewView, Revisit, VoiceNote } from '../domain/types';
 
 /**
  * App-wide data. Everything is read from SQLite and kept in memory for rendering.
@@ -40,6 +41,7 @@ export interface StoreState {
   usage: UsageTotal[];
   facts: MemoryFact[];
   retreat: Retreat | null;
+  voices: VoiceNote[];
   sampleCount: number;
 }
 
@@ -65,6 +67,8 @@ export interface StoreActions {
   decide(key: string, change: Partial<Omit<PatternDecision, 'key'>>): Promise<void>;
   saveReviewView(v: ReviewView): Promise<void>;
   saveRevisit(r: Revisit): Promise<void>;
+  saveVoice(v: VoiceNote): Promise<void>;
+  removeVoice(v: VoiceNote): Promise<void>;
   saveRetreat(r: Retreat | null): Promise<void>;
   saveFact(f: MemoryFact): Promise<void>;
   removeFact(id: string): Promise<void>;
@@ -101,6 +105,7 @@ const EMPTY: StoreState = {
   usage: [],
   facts: [],
   retreat: null,
+  voices: [],
   sampleCount: 0,
 };
 
@@ -109,7 +114,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<StoreState>(EMPTY);
 
   const reload = useCallback(async () => {
-    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, experiments, reviews, revisits, routines, usage, facts, retreat, sampleCount] = await Promise.all([
+    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, experiments, reviews, revisits, routines, usage, facts, retreat, voices, sampleCount] = await Promise.all([
       repo.loadProfile(db),
       repo.loadReminders(db),
       repo.loadConsent(db),
@@ -125,9 +130,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       repo.listUsage(db),
       repo.listFacts(db),
       repo.loadRetreat(db),
+      repo.listVoices(db),
       repo.loadSampleMode(db),
     ]);
-    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, experiments, experiment: experiments.find((x) => x.status === 'running' || x.status === 'paused') ?? null, reviews, revisits, routines, usage, facts, retreat, sampleCount });
+    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, experiments, experiment: experiments.find((x) => x.status === 'running' || x.status === 'paused') ?? null, reviews, revisits, routines, usage, facts, retreat, voices, sampleCount });
   }, [db]);
 
   useEffect(() => {
@@ -162,13 +168,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       updateEntry: (e) => run(async () => { await repo.updateEntry(db, e); checkCare(...wordsOf(e)); })(),
       saveDayCheck: (d) => run(async () => { await repo.saveDayCheck(db, d); checkCare(d.did, d.intended); })(),
       saveExperiment: (x) => run(() => repo.saveExperiment(db, x))(),
-      removeEntry: (id) => run(() => repo.deleteEntry(db, id))(),
+      removeEntry: (id) => run(async () => { await repo.deleteEntry(db, id); state.voices.filter((v) => v.entryId === id).forEach((v) => deleteVoice(v.file)); })(),
       saveSession: (s) => run(async () => { await repo.saveSession(db, s); if (s.status !== 'active') checkCare(s.note); })(),
       removeSession: (id) => run(() => repo.deleteSession(db, id))(),
       decide: (key, change) => {
         const now = state.decisions.find((d) => d.key === key) ?? { key, status: 'suggested', wording: '', exceptionIds: [], firstMoment: null, updatedAt: 0 };
         return run(() => repo.saveDecision(db, { ...now, ...change, updatedAt: Date.now() }))();
       },
+      saveVoice: (v) => run(() => repo.saveVoice(db, v))(),
+      removeVoice: (v) => run(async () => { await repo.deleteVoiceNote(db, v.id); deleteVoice(v.file); })(),
       saveRetreat: (r) => run(() => repo.saveRetreat(db, r))(),
       saveFact: (f) => run(async () => { await repo.saveFact(db, f); checkCare(f.text); })(),
       removeFact: (id) => run(() => repo.deleteFact(db, id))(),
@@ -189,8 +197,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             await repo.removeSampleEntries(db);
           }
         })(),
-      wipe: () => run(async () => { await leaveService(db); await deleteEverything(db); })(),
-      restore: (b) => run(() => restore(db, b))(),
+      wipe: () => run(async () => { await leaveService(db); await deleteEverything(db); deleteAllVoice(); })(),
+      restore: (b) => run(async () => { await restore(db, b); deleteAllVoice(); })(),
     };
   }, [db, reload, state, care, checkCare, openCare, closeCare]);
 

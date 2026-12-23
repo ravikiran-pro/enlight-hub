@@ -1,7 +1,7 @@
 import { getLesson, isApproved, visibleLessons } from './lessons';
 import { PRACTICES, getPractice } from './practices';
 import type { PatternCard } from './patterns';
-import { labelOf } from './patterns';
+import { deriveTags, labelOf } from './patterns';
 import { t } from '../i18n';
 import type { HelpStyle, Lesson, Practice, Profile } from './types';
 
@@ -56,7 +56,8 @@ function tokens(text: string): string[] {
  * Returns at most `limit` lessons and their linked practices.
  */
 export function retrieve(question: string, limit = 2): { lessons: Lesson[]; practices: Practice[] } {
-  const words = new Set(tokens(question));
+  // Themes let a question in Tamil find the same practices as one in English.
+  const words = new Set([...tokens(question), ...deriveTags(question)]);
   const scored = visibleLessons().map((lesson) => {
     let score = 0;
     for (const t of lesson.topics) if (words.has(t)) score += 2;

@@ -42,7 +42,7 @@ export default function ExperimentScreen() {
             ) : (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg }}>
                 {experiment.status === 'running'
-                  ? <TextLink label="Pause" onPress={() => void saveExperiment(pause(experiment, today))} />
+                  ? <TextLink label="Pause it" onPress={() => void saveExperiment(pause(experiment, today))} />
                   : <TextLink label="Continue" onPress={() => void saveExperiment(resume(experiment, today))} />}
                 <TextLink label="Stop here" onPress={async () => {
                   const yes = await confirm({ title: 'Stop this experiment?', message: 'Your answers so far are kept. Stopping is fine, and so is starting another one.', yes: 'Stop', no: 'Keep going' });

@@ -27,7 +27,7 @@ export default function Privacy() {
           <Body>Things stay until you delete them. Deleting a moment also removes it from patterns and from guide replies that used it. “Delete everything” clears the app completely.</Body>
           <Body>If you remove the app, its data goes too, unless your phone makes its own backups. Export first if you want to keep a copy.</Body>
         </Section>
-        <Button label="Open my data settings" quiet onPress={() => router.replace('/settings')} />
+        <Button label="Open my data settings" quiet onPress={() => (router.canGoBack() ? router.back() : router.replace('/settings'))} />
       </ScrollView>
     </Screen>
   );

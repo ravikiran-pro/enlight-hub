@@ -195,6 +195,8 @@ export interface Profile {
   /** Of those, the ones that made it harder. They are not offered again. */
   madeHarder: string[];
   helpStyle: HelpStyle;
+  /** Null until chosen: then the phone's own language decides. */
+  language: 'en' | 'ta' | null;
   focusText: string;
   preferredPracticeIds: string[];
   /** The step an interrupted introduction returns to. */
@@ -322,6 +324,15 @@ export interface ReviewView {
   version: 'plain' | 'pattern';
   practiceId: string | null;
   changed: 'yes' | 'no' | 'unsure' | null;
+  createdAt: number;
+}
+
+export interface VoiceNote {
+  id: string;
+  entryId: string;
+  /** File name in the app's own voice folder. */
+  file: string;
+  seconds: number;
   createdAt: number;
 }
 
