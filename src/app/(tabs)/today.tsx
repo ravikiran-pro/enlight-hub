@@ -5,6 +5,7 @@ import { Body, Button, Display, Heading, Label, Lamp, Muted, Rule, Screen, TextL
 import { useNow } from '../../components/useNow';
 import { ExperimentCard } from '../../components/ExperimentCard';
 import { RevisitCard } from '../../components/RevisitCard';
+import { NewVersion } from '../../components/NewVersion';
 import { ResumeCard } from '../../components/ResumeCard';
 import { EveningCard } from '../../components/EveningCard';
 import { fewer, shouldOfferFewer } from '../../domain/cues';
@@ -14,6 +15,7 @@ import { lessonFor } from '../../domain/lessons';
 import { chooseToday } from '../../domain/today';
 import { explainSources } from '../../domain/companion';
 import { derivePatterns } from '../../domain/patterns';
+import { isTestVersion } from '../../services/versions';
 import { useStore } from '../../state/store';
 import { space } from '../../theme';
 
@@ -52,6 +54,7 @@ export default function Today() {
 
         <Display raw>{profile.focusText ? trimTo(profile.focusText, 80) : t('What are you noticing today?')}</Display>
 
+        <NewVersion />
         <ResumeCard />
         <ExperimentCard />
         {shouldOfferFewer(cues, reminders, now.getTime()) ? (
@@ -118,6 +121,7 @@ export default function Today() {
         ) : null}
 
         <Rule />
+        {isTestVersion ? <TextLink label="Check this phone" onPress={() => router.push('/check')} /> : null}
         {experiment ? null : <TextLink label="Try something over several days" onPress={() => router.push('/experiment')} />}
         <TextLink label="What you have done and found" onPress={() => router.push('/history')} />
         <Pressable accessibilityRole="button" accessibilityLabel={t('Ask the guide something')} onPress={() => router.push('/(tabs)/guide')} style={{ paddingVertical: space.sm }}>

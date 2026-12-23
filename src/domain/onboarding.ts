@@ -92,7 +92,7 @@ export function emptyProfile(): Profile {
     onboardingAt: 'journey',
     themeMode: 'system',
     hapticsOn: true,
-    sound: { startBell: false, endBell: true, interval: 0, rain: false },
+    sound: { startBell: true, endBell: true, interval: 0, rain: false },
     showDrafts: false,
   };
 }

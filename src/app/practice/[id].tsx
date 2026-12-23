@@ -17,7 +17,7 @@ import type { Routine } from '../../domain/routines';
 import type { Approach, BodyMark, EntryPart, Practice, PracticeSession } from '../../domain/types';
 import { t } from '../../i18n';
 import { cancelEnd, scheduleEnd } from '../../services/notifications';
-import { ringBell, startRain, stopRain } from '../../services/sound';
+import { prepareSound, ringBell, ringIfOpen, startRain, stopRain } from '../../services/sound';
 import { useStore } from '../../state/store';
 import { space } from '../../theme';
 
@@ -120,22 +120,28 @@ function Runner({ practice, resumed, approach, place }: { practice: Practice; re
   const step = sound.interval > 0 ? Math.floor(timer.elapsedSec / (sound.interval * 60)) : 0;
   const lastStep = useRef(step);
   useEffect(() => {
-    if (timer.running && step > lastStep.current) void ringBell();
+    if (timer.running && step > lastStep.current) void ringIfOpen();
     lastStep.current = step;
   }, [step, timer.running]);
 
   useEffect(() => {
     if (!timer.done || stage !== 'active') return;
     stopRain();
-    if (sound.endBell) void ringBell();
+    if (sound.endBell) void ringIfOpen();
     Vibration.vibrate(practice.phoneAway ? [0, 500, 250, 500] : [0, 300]);
     if (AppState.currentState === 'active') void cancelEnd(draft.id);
   }, [timer.done]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = () => {
     timer.start();
+    void prepareSound();
     if (sound.rain) void startRain();
-    void scheduleEnd(draft.id, practice.title, plannedSec - timer.elapsedSec);
+    void scheduleEnd(draft.id, practice.title, plannedSec - timer.elapsedSec, { bell: sound.endBell });
+  };
+  /** A few seconds of rain when it is switched on, so the choice can be heard. */
+  const sampleRain = () => {
+    void startRain();
+    setTimeout(() => { if (latest.current.stage !== 'active') stopRain(); }, 4000);
   };
   const hold = () => {
     timer.pause();
@@ -244,12 +250,13 @@ function Runner({ practice, resumed, approach, place }: { practice: Practice; re
                     <Chip key={m} label={m < 1 ? t('{n} sec', { n: m * 60 }) : t('{n} min', { n: m })} selected={plannedSec === m * 60} onPress={() => setPlannedSec(m * 60)} />
                   ))}
                 </View>
+                {showSound ? null : <Muted raw>{[sound.startBell && t('Bell at the start'), sound.endBell && t('Bell at the end'), sound.rain && t('Soft rain')].filter(Boolean).join(' · ') || t('No sound')}</Muted>}
                 <TextLink label={showSound ? 'Hide sound' : 'Bells and sound'} onPress={() => setShowSound(!showSound)} />
                 {showSound ? (
                   <View>
-                    <Toggle label="Bell at the start" value={sound.startBell} onChange={(v) => void saveProfile({ ...profile, sound: { ...sound, startBell: v } })} />
-                    <Toggle label="Bell at the end" value={sound.endBell} onChange={(v) => void saveProfile({ ...profile, sound: { ...sound, endBell: v } })} />
-                    <Toggle label="Soft rain" value={sound.rain} onChange={(v) => void saveProfile({ ...profile, sound: { ...sound, rain: v } })} />
+                    <Toggle label="Bell at the start" value={sound.startBell} onChange={(v) => { if (v) void ringBell(); void saveProfile({ ...profile, sound: { ...sound, startBell: v } }); }} />
+                    <Toggle label="Bell at the end" value={sound.endBell} onChange={(v) => { if (v) void ringBell(); void saveProfile({ ...profile, sound: { ...sound, endBell: v } }); }} />
+                    <Toggle label="Soft rain" value={sound.rain} onChange={(v) => { if (v) sampleRain(); else stopRain(); void saveProfile({ ...profile, sound: { ...sound, rain: v } }); }} />
                     <View style={{ gap: space.sm, paddingTop: space.md }}>
                       <Muted>Bells in between</Muted>
                       <Choice options={INTERVALS} value={String(sound.interval) as (typeof INTERVALS)[number]['id']} onChange={(v) => void saveProfile({ ...profile, sound: { ...sound, interval: Number(v ?? 0) } })} />

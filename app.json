@@ -44,7 +44,10 @@
         "expo-notifications",
         {
           "color": "#E9B872",
-          "icon": "./assets/notification-icon.png"
+          "icon": "./assets/notification-icon.png",
+          "sounds": [
+            "./assets/sounds/bell.wav"
+          ]
         }
       ],
       [
@@ -69,6 +72,12 @@
       "eas": {
         "projectId": "00df9369-575e-4c86-bee0-3a4e00456457"
       }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/00df9369-575e-4c86-bee0-3a4e00456457"
     }
   }
 }

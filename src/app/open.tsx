@@ -41,7 +41,7 @@ export default function OpenOnPurpose() {
     const id = `o-${now}`;
     await addEntry(purposeEntry({ id, now, dayKey: logicalDayKey(new Date(now), reminders.window.startMinute), app, reason, minutes: Number(minutes) }));
     setWaiting(id);
-    await scheduleEnd(id, t('The time you chose for {app} is over', { app }), Number(minutes) * 60, `/open?back=${id}`);
+    await scheduleEnd(id, t('The time you chose for {app} is over', { app }), Number(minutes) * 60, { route: `/open?back=${id}`, bell: true });
     if (chosen?.link) await Linking.openURL(chosen.link).catch(() => setMissing(true));
     else setMissing(true);
   };

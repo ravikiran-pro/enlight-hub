@@ -122,6 +122,7 @@ export default function Settings() {
         </Section>
 
         <Section title="Helping with the trial">
+          <TextLink label="Check this phone" onPress={() => router.push('/check')} />
           <TextLink label="Share a summary in numbers" onPress={() => router.push('/share?kind=summary')} />
           <TextLink label="Report a problem" onPress={() => router.push('/share?kind=problem')} />
         </Section>

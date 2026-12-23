@@ -9,7 +9,7 @@ import { getPractice } from '../domain/practices';
 import { trialSummary } from '../domain/summary';
 import { t } from '../i18n';
 import { shareText } from '../services/files';
-import { lastError } from '../services/last-error';
+import { recentErrors } from '../services/last-error';
 import { useStore } from '../state/store';
 import { space } from '../theme';
 
@@ -62,12 +62,11 @@ function Problem() {
   const [what, setWhat] = useState('');
   const [expected, setExpected] = useState('');
   const [details, setDetails] = useState(true);
-  const error = lastError();
   const about = [
     `Return ${Constants.expoConfig?.version ?? '?'}`,
     `${Platform.OS} ${Device.osVersion ?? Platform.Version ?? ''} ${Device.modelName ?? ''}`.trim(),
     `${Math.round(width)}×${Math.round(height)}, ${t('text size')} ${Math.round(fontScale * 100)}%`,
-    ...(error ? [error] : []),
+    ...recentErrors(),
   ];
   const text = [t('What happened: {x}', { x: what.trim() || '…' }), t('What I expected: {x}', { x: expected.trim() || '…' }), ...(details ? ['', ...about] : [])].join('\n');
   return (

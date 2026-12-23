@@ -146,6 +146,8 @@ export interface ReminderSettings {
   /** Show only a generic line on the lock screen. */
   discreetPreviews: boolean;
   vibrate: boolean;
+  /** A soft bell with each cue. The phone's own silent mode still wins. */
+  chime: boolean;
   pauseAll: boolean;
   /** Days on which a personal day with cues may start. 0 is Sunday. */
   weekdays: number[];

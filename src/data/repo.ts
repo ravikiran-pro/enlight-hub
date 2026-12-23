@@ -4,6 +4,7 @@ import { dateKey } from '../domain/time';
 import type { UsageTotal } from '../domain/usage';
 import type { MemoryFact } from '../domain/ai-request';
 import type { Retreat } from '../domain/retreat';
+import type { CheckResults } from '../domain/phone-check';
 import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
 import type {
@@ -48,6 +49,7 @@ export const DEFAULT_REMINDERS: ReminderSettings = {
   enabled: true,
   discreetPreviews: true,
   vibrate: true,
+  chime: true,
   pauseAll: false,
   weekdays: [0, 1, 2, 3, 4, 5, 6],
   timing: 'varied',
@@ -494,6 +496,11 @@ export const saveInstall = (db: SQLiteDatabase, token: string) => setKV(db, 'ins
 export async function forgetInstall(db: SQLiteDatabase): Promise<void> {
   await db.runAsync("DELETE FROM kv WHERE key = 'install'");
 }
+
+/* ---------- answers from checking the phone ---------- */
+
+export const loadChecks = async (db: SQLiteDatabase): Promise<CheckResults> => (await getKV<{ results: CheckResults }>(db, 'checks', { results: {} })).results;
+export const saveChecks = (db: SQLiteDatabase, results: CheckResults) => setKV(db, 'checks', { results });
 
 /* ---------- a quiet half day ---------- */
 

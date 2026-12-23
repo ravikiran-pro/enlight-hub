@@ -5,6 +5,7 @@ import { answerCue, replaceUpcomingCues } from '../data/repo';
 import { planSchedule, snoozeUntil, type PlannedCue } from '../domain/cues';
 import type { ReminderSettings } from '../domain/types';
 import { t } from '../i18n';
+import { noteError } from './last-error';
 
 /**
  * Local awareness cues. Each cue is a complete, small exercise shown in the
@@ -12,7 +13,9 @@ import { t } from '../i18n';
  * without opening the app. Nothing is sent from a server.
  */
 
-const CHANNELS = { vibrate: 'awareness-cues', still: 'awareness-cues-still' };
+/** In our own build this is the bell from assets. Expo Go does not have it and uses the phone's sound. */
+const BELL = 'bell.wav';
+const channelFor = (s: Pick<ReminderSettings, 'vibrate' | 'chime'>) => `cues${s.chime ? '-bell' : ''}${s.vibrate ? '-vibrate' : ''}`;
 export const CUE_CATEGORY = 'awareness-cue';
 export const CUE_TASK = 'return-cue-answers';
 
@@ -21,7 +24,7 @@ export type CueData = { cueId?: string; route?: string; practiceId?: string; tit
 
 if (Platform.OS !== 'web') {
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
   });
 }
 
@@ -53,18 +56,22 @@ async function channel(id: string, options: Parameters<typeof Notifications.setN
   try {
     await Notifications.setNotificationChannelAsync(id, options);
     made.add(id);
-  } catch {
+  } catch (e) {
+    noteError(e, 'notification channel');
     made.delete(id);
   }
 }
 const onChannel = (id: string): { channelId?: string } => (made.has(id) ? { channelId: id } : {});
 
-async function prepare(): Promise<void> {
+async function prepare(settings: ReminderSettings): Promise<void> {
   if (Platform.OS === 'android') {
-    // Android fixes a channel's vibration when it is created, so there is one for each choice.
-    const importance = Notifications.AndroidImportance.DEFAULT;
-    await channel(CHANNELS.vibrate, { name: t('Awareness cues'), importance, sound: null, vibrationPattern: [0, 200] });
-    await channel(CHANNELS.still, { name: t('Awareness cues without vibration'), importance, sound: null, enableVibrate: false });
+    // Android fixes a channel's sound and vibration when it is created, so there is one for each choice.
+    await channel(channelFor(settings), {
+      name: t(settings.vibrate ? 'Awareness cues' : 'Awareness cues without vibration'),
+      importance: Notifications.AndroidImportance.DEFAULT,
+      sound: settings.chime ? BELL : null,
+      ...(settings.vibrate ? { vibrationPattern: [0, 200] } : { enableVibrate: false }),
+    });
   }
   // Android answers in the background through the task in cue-task.ts. iOS only hears the
   // buttons of a closed app if they open it.
@@ -82,10 +89,10 @@ async function schedule(id: string, at: Date, cue: { title: string; body: string
       title: settings.discreetPreviews ? 'Return' : t(cue.title),
       body: settings.discreetPreviews ? t('A short moment is ready.') : t(cue.body),
       data: { ...data, title: cue.title, body: cue.body },
-      sound: false,
+      sound: settings.chime ? BELL : false,
       ...(buttons ? { categoryIdentifier: CUE_CATEGORY } : {}),
     },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, ...onChannel(settings.vibrate ? CHANNELS.vibrate : CHANNELS.still) },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, ...onChannel(channelFor(settings)) },
   });
 }
 
@@ -93,7 +100,10 @@ let queue: Promise<unknown> = Promise.resolve();
 
 /** Replace every scheduled cue with a fresh week. Calls run one after another, never at once. */
 export function rescheduleCues(db: SQLiteDatabase, settings: ReminderSettings, dailyLimit?: number): Promise<PlannedCue[]> {
-  const run = queue.then(() => reschedule(db, settings, dailyLimit)).catch(() => []);
+  const run = queue.then(() => reschedule(db, settings, dailyLimit)).catch((e: unknown) => {
+    noteError(e, 'reminders');
+    return [];
+  });
   queue = run;
   return run;
 }
@@ -104,7 +114,7 @@ async function reschedule(db: SQLiteDatabase, settings: ReminderSettings, dailyL
   else await cancelOwn();
   const allowed = (await getPermission()) === 'granted';
   const plan = allowed ? planSchedule(settings, now, { dailyLimit }) : [];
-  if (plan.length > 0) await prepare();
+  if (plan.length > 0) await prepare(settings);
   for (const cue of plan) {
     const data: CueData = { cueId: cue.id, practiceId: cue.kind === 'cue' ? cue.practiceId : undefined, route: cue.kind === 'evening' ? '/today' : '/pause' };
     await schedule(cue.id, cue.at, cue, data, settings, cue.kind === 'cue');
@@ -125,12 +135,13 @@ export async function cancelCues(): Promise<void> {
 }
 
 /** A cue in a few seconds, so the person can see how it looks on their lock screen. */
-export async function sendTestCue(settings: ReminderSettings): Promise<boolean> {
+export async function sendTestCue(settings: ReminderSettings, seconds = 5): Promise<boolean> {
   try {
-    await prepare();
-    await schedule('test-cue', new Date(Date.now() + 5000), { title: 'A moment to notice', body: 'Feel your feet as you continue what you’re doing.' }, { route: '/pause' }, settings, true);
+    await prepare(settings);
+    await schedule('test-cue', new Date(Date.now() + seconds * 1000), { title: 'A moment to notice', body: 'Feel your feet as you continue what you’re doing.' }, { route: '/pause' }, settings, true);
     return true;
-  } catch {
+  } catch (e) {
+    noteError(e, 'test cue');
     return false;
   }
 }
@@ -153,23 +164,23 @@ export async function handleCueAnswer(db: SQLiteDatabase, settings: ReminderSett
 
 /* ---------- the end of a practice, for when the screen is locked ---------- */
 
-const END_CHANNEL = 'practice-end';
+const endChannel = (bell: boolean) => (bell ? 'practice-end-bell' : 'practice-end');
 
-/** Tells the person a practice is over, even with the screen locked. Quietly does nothing without permission. */
-export async function scheduleEnd(id: string, title: string, seconds: number, route = '/pause'): Promise<void> {
+/** One second late on purpose, so an open app can ring by itself and cancel this. Tells the person a practice is over, even with the screen locked. Quietly does nothing without permission. */
+export async function scheduleEnd(id: string, title: string, seconds: number, { route = '/pause', bell = false }: { route?: string; bell?: boolean } = {}): Promise<void> {
   if (Platform.OS === 'web' || seconds < 5) return;
   try {
     if ((await getPermission()) !== 'granted') return;
     if (Platform.OS === 'android') {
-      await channel(END_CHANNEL, { name: t('End of a practice'), importance: Notifications.AndroidImportance.HIGH, sound: null, vibrationPattern: [0, 500, 250, 500] });
+      await channel(endChannel(bell), { name: t('End of a practice'), importance: Notifications.AndroidImportance.HIGH, sound: bell ? BELL : null, vibrationPattern: [0, 500, 250, 500] });
     }
     await Notifications.scheduleNotificationAsync({
       identifier: `sit-${id}`,
-      content: { title: t('Time is up'), body: t(title), data: { route }, sound: false },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + seconds * 1000), ...onChannel(END_CHANNEL) },
+      content: { title: t('Time is up'), body: t(title), data: { route }, sound: bell ? BELL : false },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + seconds * 1000 + 1000), ...onChannel(endChannel(bell)) },
     });
-  } catch {
-    /* The timer on screen still works. */
+  } catch (e) {
+    noteError(e, 'end of practice'); // The timer on screen still works.
   }
 }
 

@@ -18,6 +18,7 @@ npm run server          # optional: AI guide and circles
 ```
 
 - [Run it on your phone](docs/EXPO_SETUP.md)
+- [How we test and fix](docs/TESTING.md)
 - [Launch preparation](docs/LAUNCH.md)
 
 ## What is in it

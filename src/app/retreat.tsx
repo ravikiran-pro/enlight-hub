@@ -35,7 +35,7 @@ function Start() {
     const r: Retreat = { startedAt: Date.now(), blocks };
     await saveRetreat(r);
     for (const [i, c] of changes(r).entries()) {
-      await scheduleEnd(endId(r, i), c.block ? BLOCK_TEXT[c.block.kind].title : 'Your quiet time is over', (c.at - r.startedAt) / 1000, '/retreat');
+      await scheduleEnd(endId(r, i), c.block ? BLOCK_TEXT[c.block.kind].title : 'Your quiet time is over', (c.at - r.startedAt) / 1000, { route: '/retreat', bell: true });
     }
   };
   let minute = minuteOfDay(new Date());

@@ -12,9 +12,14 @@ function audio(): AudioContext | null {
   }
 }
 
-export async function ringBell(): Promise<void> {
+/** Browsers only allow sound that began with a tap, so this runs when a practice begins. */
+export async function prepareSound(): Promise<void> {
+  audio();
+}
+
+export async function ringBell(): Promise<boolean> {
   const a = audio();
-  if (!a) return;
+  if (!a) return false;
   for (const [f, level, seconds] of [[264, 0.25, 4], [528, 0.16, 3], [712, 0.09, 2], [1056, 0.05, 1.5]] as const) {
     const osc = a.createOscillator();
     const gain = a.createGain();
@@ -25,11 +30,17 @@ export async function ringBell(): Promise<void> {
     osc.start();
     osc.stop(a.currentTime + seconds);
   }
+  return true;
 }
 
-export async function startRain(): Promise<void> {
+export const ringIfOpen = async (): Promise<void> => {
+  await ringBell();
+};
+
+export async function startRain(): Promise<boolean> {
   const a = audio();
-  if (!a || rain) return;
+  if (!a) return false;
+  if (rain) return true;
   const buffer = a.createBuffer(1, a.sampleRate * 4, a.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -44,6 +55,7 @@ export async function startRain(): Promise<void> {
   source.connect(filter).connect(gain).connect(a.destination);
   source.start();
   rain = { stop: () => source.stop() };
+  return true;
 }
 
 export function stopRain(): void {

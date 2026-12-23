@@ -1,0 +1,17 @@
+# Sends every change on main to phones that have the preview APK. No new APK is needed
+# unless native parts change; then raise "version" in app.json and build again.
+name: Send the newest version to test phones
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch: {}
+
+jobs:
+  update:
+    name: Update the preview app
+    type: update
+    environment: preview
+    params:
+      channel: preview
+      platform: android

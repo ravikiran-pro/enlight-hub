@@ -79,6 +79,7 @@ export function Rhythm({ value, onChange, full = true, dailyLimit }: { value: Re
           </View>
           <Toggle label="One question in the evening" value={value.evening} onChange={(v) => onChange({ ...value, evening: v })} />
           <Toggle label="Hide details on the lock screen" value={value.discreetPreviews} onChange={(v) => onChange({ ...value, discreetPreviews: v })} />
+          <Toggle label="Soft bell with cues" value={value.chime} onChange={(v) => onChange({ ...value, chime: v })} />
           <Toggle label="Vibrate with cues" value={value.vibrate} onChange={(v) => onChange({ ...value, vibrate: v })} />
           {Platform.OS === 'web' ? (
             <Muted>This is a browser preview. Reminders only work in the phone app.</Muted>

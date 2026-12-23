@@ -7,7 +7,7 @@ const FORMAT = 1;
 export const SCHEMA = MIGRATIONS[MIGRATIONS.length - 1]!.version;
 
 /** Settings that never go into a file and are never read from one. */
-const PHONE_ONLY = ['install', 'circle'];
+const PHONE_ONLY = ['install', 'circle', 'checks'];
 
 type Rows = Array<Record<string, unknown>>;
 
