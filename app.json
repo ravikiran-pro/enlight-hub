@@ -8,14 +8,14 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.return.journal",
+      "bundleIdentifier": "app.returnjournal",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "predictiveBackGestureEnabled": false,
-      "package": "app.return.journal",
+      "package": "app.returnjournal",
       "permissions": [
         "POST_NOTIFICATIONS",
         "VIBRATE"
