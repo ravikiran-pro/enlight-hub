@@ -440,32 +440,3 @@ export async function listMessages(db: SQLiteDatabase, limit = 60): Promise<Chat
     .reverse()
     .map((r) => ({ id: r.id, role: r.role, content: r.content, createdAt: r.created_at, sourceIds: safeArray(r.source_ids), entryIds: safeArray(r.entry_ids) }));
 }
-
-/* ---------- export and full deletion ---------- */
-
-/** Everything the person recorded, as plain JSON. Nothing is sent anywhere. */
-export async function exportAll(db: SQLiteDatabase): Promise<string> {
-  const entries = await listEntries(db);
-  const sessions = await listSessions(db);
-  const decisions = await listDecisions(db);
-  const messages = await listMessages(db, -1);
-  const profile = await loadProfile(db);
-  const reminders = await loadReminders(db);
-  const consent = await loadConsent(db);
-  const dayChecks = await listDayChecks(db);
-  const experiments = await listExperiments(db);
-  const reviews = await listReviewViews(db);
-  const cues = (await listCueEvents(db)).filter((c) => c.plannedAt <= Date.now());
-  return JSON.stringify(
-    { exportedAt: new Date().toISOString(), profile, reminders, consent, entries, sessions, decisions, dayChecks, experiments, reviews, cues, messages },
-    null,
-    2,
-  );
-}
-
-/** Delete originals and everything derived from them: entries, sessions, decisions, chat and settings. */
-export async function deleteEverything(db: SQLiteDatabase): Promise<void> {
-  await db.withTransactionAsync(async () => {
-    await db.execAsync('DELETE FROM entries; DELETE FROM sessions; DELETE FROM decisions; DELETE FROM messages; DELETE FROM kv; DELETE FROM day_checks; DELETE FROM cue_events; DELETE FROM experiments; DELETE FROM review_views;');
-  });
-}

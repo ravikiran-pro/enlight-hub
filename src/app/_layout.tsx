@@ -8,13 +8,12 @@ import { cueLimit } from '../domain/experiments';
 import { logicalDayKey } from '../domain/time';
 import { showDraftLessons } from '../domain/lessons';
 import { DB_NAME, migrate } from '../data/db';
-import { setHapticsEnabled } from '../components/ui';
-import { useColors } from '../components/ui';
+import { Body, Button, Muted, Screen, TextLink, Title, setHapticsEnabled, useColors } from '../components/ui';
 import { ConfirmProvider } from '../components/Confirm';
-import { TextLink } from '../components/ui';
 import { t } from '../i18n';
 import { DARK } from '../theme';
 import { cancelCues, handleCueAnswer, rescheduleCues, type CueData } from '../services/notifications';
+import { lastError, noteError } from '../services/last-error';
 import { StoreProvider, useStore } from '../state/store';
 
 export default function RootLayout() {
@@ -28,6 +27,15 @@ export default function RootLayout() {
     </SQLiteProvider>
   );
 }
+
+/** Pages with a plain header and a way back. */
+const PAGES: Array<[string, string]> = [
+  ['settings', 'Settings'],
+  ['experiment', 'Experiment'],
+  ['lessons', 'Lessons'],
+  ['privacy', 'Privacy'],
+  ['share', 'Share'],
+];
 
 /** Side effects that depend on stored settings: cue scheduling, haptics and notification taps. */
 function AppShell() {
@@ -77,6 +85,7 @@ function AppShell() {
     return () => sub.remove();
   }, [ready, db, reload]);
 
+  const header = { headerShown: true, headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back };
   return (
     <>
       <StatusBar style={c.bg === DARK.bg ? 'light' : 'dark'} />
@@ -87,14 +96,25 @@ function AppShell() {
           animation: 'fade_from_bottom',
         }}
       >
-        <Stack.Screen name="settings" options={{ headerShown: true, title: t('Settings'), headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back }} />
-        <Stack.Screen name="experiment" options={{ headerShown: true, title: t('Experiment'), headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back }} />
-        <Stack.Screen name="lessons" options={{ headerShown: true, title: t('Lessons'), headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back }} />
-        <Stack.Screen name="capture" options={{ presentation: 'modal', headerShown: true, title: t('A moment'), headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back }} />
+        {PAGES.map(([name, title]) => <Stack.Screen key={name} name={name} options={{ ...header, title: t(title) }} />)}
+        <Stack.Screen name="capture" options={{ ...header, presentation: 'modal', title: t('A moment') }} />
         <Stack.Screen name="practice/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
       </Stack>
     </>
+  );
+}
+
+/** Shown when a screen fails. The data is safe in the database, so trying again is enough. */
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  noteError(error);
+  return (
+    <Screen style={{ justifyContent: 'center', gap: 16 }}>
+      <Title>This screen did not open</Title>
+      <Body>What you wrote is safe. Try again, and if it keeps happening, tell me from Settings.</Body>
+      <Muted raw>{lastError()}</Muted>
+      <Button label="Try again" onPress={() => void retry()} />
+    </Screen>
   );
 }
 

@@ -1,6 +1,4 @@
-import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
-import * as Sharing from 'expo-sharing';
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -8,11 +6,12 @@ import { useConfirm } from '../components/Confirm';
 import { Rhythm } from '../components/Rhythm';
 import { Toggle } from '../components/controls';
 import { Button, Choice, Muted, Rule, Screen, Section, TextLink, useColors } from '../components/ui';
-import { exportAll } from '../data/repo';
+import { exportAll, readBackup } from '../data/backup';
 import { cueLimit } from '../domain/experiments';
 import { logicalDayKey } from '../domain/time';
 import { LESSONS, isApproved } from '../domain/lessons';
 import { t } from '../i18n';
+import { pickTextFile, saveFile } from '../services/files';
 import { COMPANION_URL } from '../services/companion-client';
 import { useStore } from '../state/store';
 import { space } from '../theme';
@@ -26,7 +25,7 @@ const THEMES = [{ id: 'system', label: 'Match phone' }, { id: 'light', label: 'P
 export default function Settings() {
   const db = useSQLiteContext();
   const c = useColors();
-  const { reminders, profile, consent, saveReminders, saveProfile, saveConsent, wipe, setSample, sampleCount, experiment } = useStore();
+  const { reminders, profile, consent, saveReminders, saveProfile, saveConsent, wipe, restore: restoreBackup, setSample, sampleCount, experiment } = useStore();
   const limit = cueLimit(experiment, logicalDayKey(new Date(), reminders.window.startMinute));
   const confirm = useConfirm();
   const waiting = LESSONS.filter((l) => !isApproved(l)).length;
@@ -34,15 +33,31 @@ export default function Settings() {
 
   const exportData = async () => {
     try {
-      const file = new File(Paths.cache, `return-export-${Date.now()}.json`);
-      file.create({ overwrite: true });
-      file.write(await exportAll(db));
-      if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: t('Export your Return data') });
-      }
-      setStatus('Export ready. It contains your profile, settings, moments, practices, map decisions and chats.');
+      const ok = await saveFile(`return-export-${logicalDayKey(new Date(), 0)}.json`, await exportAll(db));
+      setStatus(ok ? 'Export ready. It contains everything in the app, in a plain file that anyone who has it can read.' : 'This device cannot share files.');
     } catch {
       setStatus('Export could not be created on this device.');
+    }
+  };
+
+  const importData = async () => {
+    try {
+      const text = await pickTextFile();
+      if (text === null) return;
+      const found = readBackup(text);
+      if (!found.ok) return setStatus(found.reason);
+      const yes = await confirm({
+        title: 'Replace what is on this phone?',
+        message: t('In the file: moments {a}, practices {b}. Everything in the app now will be replaced by it.', { a: found.moments, b: found.sessions }),
+        yes: 'Replace',
+        no: 'Cancel',
+        danger: true,
+      });
+      if (!yes) return;
+      await restoreBackup(found.backup);
+      setStatus('Restored. AI replies are off until you turn them on again.');
+    } catch {
+      setStatus('That file could not be restored. Nothing was changed.');
     }
   };
 
@@ -85,10 +100,17 @@ export default function Settings() {
         </Section>
 
         <Section title="Your data">
+          <TextLink label="What stays private and what can leave" onPress={() => router.push('/privacy')} />
           <Button label="Export everything" quiet onPress={exportData} />
+          <Button label="Restore from an export" quiet onPress={importData} />
           {status ? <Muted accessibilityLiveRegion="polite">{status}</Muted> : null}
           <Button label={sampleCount === 0 ? 'Load the sample journey' : 'Remove the sample journey'} quiet onPress={() => void setSample(sampleCount === 0)} />
           <Button label="Delete everything on this phone" quiet onPress={confirmWipe} style={{ borderColor: c.danger }} />
+        </Section>
+
+        <Section title="Helping with the trial">
+          <TextLink label="Share a summary in numbers" onPress={() => router.push('/share?kind=summary')} />
+          <TextLink label="Report a problem" onPress={() => router.push('/share?kind=problem')} />
         </Section>
 
         <Section title="Lessons and sources">

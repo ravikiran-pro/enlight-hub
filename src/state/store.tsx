@@ -1,5 +1,6 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { deleteEverything, restore, type Backup } from '../data/backup';
 import * as repo from '../data/repo';
 import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
@@ -48,6 +49,8 @@ export interface StoreActions {
   saveReviewView(v: ReviewView): Promise<void>;
   setSample(on: boolean): Promise<void>;
   wipe(): Promise<void>;
+  /** Replace everything on this phone with a checked backup. */
+  restore(b: Backup): Promise<void>;
 }
 
 type Store = StoreState & StoreActions;
@@ -130,7 +133,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             await repo.removeSampleEntries(db);
           }
         })(),
-      wipe: () => run(() => repo.deleteEverything(db))(),
+      wipe: () => run(() => deleteEverything(db))(),
+      restore: (b) => run(() => restore(db, b))(),
     };
   }, [db, reload, state]);
 

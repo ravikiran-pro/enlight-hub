@@ -1,3 +1,4 @@
+import { deleteEverything } from '../src/data/backup';
 import { approachFor, compareApproaches, cueLimit, daysBetween, experimentDay, experimentResult, experimentToday, pause, resume, type Experiment } from '../src/domain/experiments';
 import { newSession } from '../src/domain/session';
 import { logicalDayKey } from '../src/domain/time';
@@ -52,7 +53,7 @@ describe('what it shows', () => {
     await repo.saveExperiment(db, x);
     await repo.saveExperiment(db, { ...x, fadeAgreed: true });
     expect(await repo.listExperiments(db)).toEqual([{ ...x, fadeAgreed: true }]);
-    await repo.deleteEverything(db);
+    await deleteEverything(db);
     expect(await repo.listExperiments(db)).toEqual([]);
   });
 });

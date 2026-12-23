@@ -1,3 +1,4 @@
+import { deleteEverything, exportAll } from '../src/data/backup';
 import { newEntry, entryTitle } from '../src/domain/entry';
 import { newSession } from '../src/domain/session';
 import { buildWeeklyReview } from '../src/domain/review';
@@ -81,17 +82,16 @@ describe('storage', () => {
       await repo.saveSession(db, newSession({ id: `s${i}`, practiceId: 'boredom', startedAt: i, endedAt: i, status: 'completed' }));
     }
     await repo.saveReminders(db, { ...repo.DEFAULT_REMINDERS, pauseAll: true });
-    const out = JSON.parse(await repo.exportAll(db));
-    expect(out.sessions).toHaveLength(510);
-    expect(out.reminders.pauseAll).toBe(true);
-    expect(out.consent).toEqual(repo.DEFAULT_CONSENT);
+    const out = JSON.parse(await exportAll(db));
+    expect(out.tables.sessions).toHaveLength(510);
+    expect(out.tables.kv.find((r: { key: string }) => r.key === 'reminders').value).toContain('"pauseAll":true');
   });
 
   it('leaves nothing behind after deleting everything', async () => {
     const db = await migratedDb();
     for (const e of sampleJourney(Date.now(), 480)) await repo.insertEntry(db, e);
     await repo.saveProfile(db, { ...(await repo.loadProfile(db)), onboardedAt: 5 });
-    await repo.deleteEverything(db);
+    await deleteEverything(db);
     expect(await repo.listEntries(db)).toEqual([]);
     expect((await repo.loadProfile(db)).onboardedAt).toBeNull();
   });

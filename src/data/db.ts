@@ -171,6 +171,9 @@ export const MIGRATIONS: Migration[] = [
   },
 ];
 
+/** Every table that holds the person's data. Export, restore and full deletion use this list. */
+export const TABLES = ['kv', 'entries', 'sessions', 'decisions', 'messages', 'day_checks', 'cue_events', 'experiments', 'review_views'] as const;
+
 export async function migrate(db: SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   const current = row?.user_version ?? 0;
