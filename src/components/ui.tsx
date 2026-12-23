@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { DARK, LIGHT, radius, space, TOUCH, type, type Palette } from '../theme';
 import { useStore } from '../state/store';
+import { t } from '../i18n';
 
 /** Theme follows the system, unless the person chose one in Settings. */
 export function useColors(): Palette {
@@ -60,56 +61,65 @@ export function Screen({ children, style }: { children: React.ReactNode; style?:
   return <View style={[{ flex: 1, backgroundColor: c.bg, paddingHorizontal: space.md }, style]}>{children}</View>;
 }
 
-export function Display({ children, style, ...rest }: TextProps) {
+/** `raw` marks the person's own words, which are never translated. */
+export type CopyProps = TextProps & { raw?: boolean };
+
+function translated(children: React.ReactNode): React.ReactNode {
+  if (typeof children === 'string') return t(children);
+  if (Array.isArray(children)) return children.map((x) => (typeof x === 'string' ? t(x) : x));
+  return children;
+}
+
+export function Display({ children, style, raw, ...rest }: CopyProps) {
   const c = useColors();
   return (
     <Text accessibilityRole="header" style={[type.display, { color: c.ink }, style]} {...rest}>
-      {children}
+      {raw ? children : translated(children)}
     </Text>
   );
 }
 
-export function Title({ children, style, ...rest }: TextProps) {
+export function Title({ children, style, raw, ...rest }: CopyProps) {
   const c = useColors();
   return (
     <Text accessibilityRole="header" style={[type.title, { color: c.ink }, style]} {...rest}>
-      {children}
+      {raw ? children : translated(children)}
     </Text>
   );
 }
 
-export function Heading({ children, style, ...rest }: TextProps) {
+export function Heading({ children, style, raw, ...rest }: CopyProps) {
   const c = useColors();
   return (
     <Text style={[type.heading, { color: c.ink }, style]} {...rest}>
-      {children}
+      {raw ? children : translated(children)}
     </Text>
   );
 }
 
-export function Body({ children, style, ...rest }: TextProps) {
+export function Body({ children, style, raw, ...rest }: CopyProps) {
   const c = useColors();
   return (
     <Text style={[type.body, { color: c.ink }, style]} {...rest}>
-      {children}
+      {raw ? children : translated(children)}
     </Text>
   );
 }
 
-export function Muted({ children, style, ...rest }: TextProps) {
+export function Muted({ children, style, raw, ...rest }: CopyProps) {
   const c = useColors();
   return (
     <Text style={[type.small, { color: c.muted }, style]} {...rest}>
-      {children}
+      {raw ? children : translated(children)}
     </Text>
   );
 }
 
-export function Label({ children, style, ...rest }: TextProps) {
+export function Label({ children, style, raw, ...rest }: CopyProps) {
   const c = useColors();
   return (
     <Text style={[type.label, { color: c.accent }, style]} {...rest}>
-      {children}
+      {raw ? children : translated(children)}
     </Text>
   );
 }
@@ -122,8 +132,9 @@ interface ButtonProps extends Omit<PressableProps, 'style'> {
   haptic?: boolean;
 }
 
-export function Button({ label, quiet = false, disabled = false, style, onPress, haptic = true, ...rest }: ButtonProps) {
+export function Button({ label: text, quiet = false, disabled = false, style, onPress, haptic = true, ...rest }: ButtonProps) {
   const c = useColors();
+  const label = t(text);
   return (
     <Pressable
       accessibilityRole="button"
@@ -150,8 +161,9 @@ export function Button({ label, quiet = false, disabled = false, style, onPress,
   );
 }
 
-export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+export function Chip({ label: text, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   const c = useColors();
+  const label = t(text);
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -173,12 +185,13 @@ export function Chip({ label, selected, onPress }: { label: string; selected: bo
 
 export function Field(props: TextInputProps & { label?: string }) {
   const c = useColors();
-  const { label, style, ...rest } = props;
+  const { label, style, placeholder, ...rest } = props;
   return (
     <View style={{ gap: space.xs }}>
       {label ? <Muted>{label}</Muted> : null}
       <TextInput
-        accessibilityLabel={label}
+        accessibilityLabel={label ? t(label) : undefined}
+        placeholder={placeholder ? t(placeholder) : undefined}
         placeholderTextColor={c.muted}
         multiline
         style={[
@@ -189,6 +202,42 @@ export function Field(props: TextInputProps & { label?: string }) {
         ]}
         {...rest}
       />
+    </View>
+  );
+}
+
+/** Pick one of a few answers. Tapping the chosen one again clears it when `clearable`. */
+export function Choice<T extends string>({ options, value, onChange, clearable = false }: {
+  options: ReadonlyArray<{ id: T; label: string }>;
+  value: T | null;
+  onChange: (v: T | null) => void;
+  clearable?: boolean;
+}) {
+  return (
+    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+      {options.map((o) => (
+        <Chip key={o.id} label={o.label} selected={value === o.id} onPress={() => onChange(clearable && value === o.id ? null : o.id)} />
+      ))}
+    </View>
+  );
+}
+
+/** A quiet text action. */
+export function TextLink({ label, onPress, danger = false }: { label: string; onPress: () => void; danger?: boolean }) {
+  const c = useColors();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={t(label)} onPress={onPress} hitSlop={10} style={{ alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center' }}>
+      <Muted style={{ color: danger ? c.danger : c.accent }}>{label}</Muted>
+    </Pressable>
+  );
+}
+
+/** A labelled block. */
+export function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: space.md }}>
+      <Label>{title}</Label>
+      {children}
     </View>
   );
 }

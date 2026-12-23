@@ -20,6 +20,17 @@ export function logicalDayKey(at: Date, startMinute: number): string {
   return dateKey(shifted);
 }
 
+/** Minutes since the personal day began, 0 to 1439. */
+export function minutesIntoDay(at: Date, startMinute: number): number {
+  return (minuteOfDay(at) - startMinute + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+}
+
+/** From four hours before the personal day ends until three hours after it. */
+export function isEvening(at: Date, window: DayWindow): boolean {
+  const m = minutesIntoDay(at, window.startMinute);
+  return m >= Math.max(0, window.lengthMinute - 240) && m < window.lengthMinute + 180;
+}
+
 export function minuteOfDay(at: Date): number {
   return at.getHours() * 60 + at.getMinutes();
 }

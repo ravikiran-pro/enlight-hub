@@ -1,9 +1,9 @@
 name: Checks
 
+# Manual for now: GitHub will not start jobs until the account's billing lock is cleared.
+# To run on every push again, add:  push: { branches: [main] }
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

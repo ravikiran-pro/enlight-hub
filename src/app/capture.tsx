@@ -1,119 +1,186 @@
-import { router } from 'expo-router';
-import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { Body, Button, Chip, Field, Label, Muted, Screen, useColors } from '../components/ui';
-import { deriveTags } from '../domain/patterns';
+import { router, useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FollowUpQuestion } from '../components/FollowUpQuestion';
+import { Body, Button, Chip, Field, Heading, Label, Muted, Screen, TextLink, Title, useColors } from '../components/ui';
+import { PART_LABEL, movePart, newEntry, orderedParts } from '../domain/entry';
+import { answerFollowUp, nextQuestion } from '../domain/followup';
+import { labelOf, themesOf } from '../domain/patterns';
 import { logicalDayKey } from '../domain/time';
-import type { Entry } from '../domain/types';
+import type { Entry, EntryPart } from '../domain/types';
+import { t } from '../i18n';
 import { useStore } from '../state/store';
 import { space } from '../theme';
 
-type Kind = 'incident' | 'return' | 'screen_time';
+const PLACEHOLDER: Record<EntryPart, string> = {
+  situation: 'Stuck on a task, a message arrived…',
+  intention: 'Optional',
+  feeling: 'Optional',
+  thought: 'Optional',
+  action: 'Opened an app, kept working, put the phone down…',
+  consequence: 'Optional',
+};
+
+/** Three short steps for a new moment. Saving works after any of them. */
+const STEPS: Array<{ title: string; parts: EntryPart[] }> = [
+  { title: 'What came before?', parts: ['situation', 'feeling'] },
+  { title: 'What did you do?', parts: ['action', 'thought'] },
+  { title: 'What happened next?', parts: ['consequence', 'intention'] },
+];
 
 /**
- * Capture a moment. Every field is optional except that something must be written.
- * Screen time is a manual log: Return never reads usage data in this build.
+ * Capture a moment, or change one (`?id=`). Every field is optional except that
+ * something must be written. Screen time is a manual log and never evidence.
  */
 export default function Capture() {
-  const { addEntry, reminders } = useStore();
+  const { id, kind: startKind } = useLocalSearchParams<{ id?: string; kind?: string }>();
+  const { entries, reminders, addEntry, updateEntry } = useStore();
   const c = useColors();
-  const [kind, setKind] = useState<Kind>('incident');
-  const [situation, setSituation] = useState('');
-  const [feeling, setFeeling] = useState('');
-  const [thought, setThought] = useState('');
-  const [action, setAction] = useState('');
-  const [consequence, setConsequence] = useState('');
-  const [intention, setIntention] = useState('');
+  const existing = useMemo(() => entries.find((e) => e.id === id), [entries, id]);
+  const editing = Boolean(existing);
+
+  const [draft, setDraft] = useState<Entry>(() => {
+    const now = Date.now();
+    return existing ?? newEntry({
+      id: `e-${now}`,
+      kind: startKind === 'return' ? 'return' : 'incident',
+      createdAt: now,
+      dayKey: logicalDayKey(new Date(now), reminders.window.startMinute),
+      prompted: startKind === 'return' ? false : null,
+    });
+  });
+  useEffect(() => {
+    if (existing) setDraft(existing);
+  }, [existing]);
+
+  const [step, setStep] = useState(0);
   const [app, setApp] = useState('');
   const [minutes, setMinutes] = useState('');
-  const [planned, setPlanned] = useState(false);
+  const [theme, setTheme] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const preview = useMemo(
-    () => deriveTags([situation, feeling, thought, action, consequence, intention].join(' ')),
-    [situation, feeling, thought, action, consequence, intention],
-  );
-
-  const canSave =
-    kind === 'screen_time'
-      ? app.trim().length > 0 && Number(minutes) > 0
-      : [situation, feeling, thought, action, consequence, intention].some((v) => v.trim().length > 0);
+  const set = (patch: Partial<Entry>) => setDraft((d) => ({ ...d, ...patch }));
+  const themes = themesOf(draft);
+  const isScreenTime = draft.kind === 'screen_time' && !editing;
+  const hasWords = orderedParts(draft).some((p) => draft[p].trim().length > 0) || draft.noticedWhen !== null;
+  const canSave = isScreenTime ? app.trim().length > 0 && Number(minutes) > 0 : hasWords;
+  const question = !isScreenTime && (editing || step === STEPS.length - 1) ? nextQuestion(draft) : null;
 
   const save = async () => {
     if (!canSave || saving) return;
     setSaving(true);
-    const now = Date.now();
-    const entry: Entry = {
-      id: `e-${now}`,
-      kind,
-      createdAt: now,
-      dayKey: logicalDayKey(new Date(now), reminders.window.startMinute),
-      situation: kind === 'screen_time' ? `Time on ${app.trim()}` : situation.trim(),
-      feeling: kind === 'screen_time' ? '' : feeling.trim(),
-      thought: kind === 'screen_time' ? '' : thought.trim(),
-      action: kind === 'screen_time' ? `Manual log: about ${Math.round(Number(minutes))} minutes` : action.trim(),
-      consequence: kind === 'screen_time' ? '' : consequence.trim(),
-      intention: kind === 'screen_time' ? '' : intention.trim(),
-      tags: [],
-      source: 'user',
-      practiceId: null,
-      usefulness: null,
-      difficulty: null,
-      deleted: false,
-      sample: false,
-      planned: kind === 'incident' && planned,
-    };
-    await addEntry(entry);
+    const trimmed = { ...draft };
+    for (const p of orderedParts(draft)) trimmed[p] = draft[p].trim();
+    if (isScreenTime) {
+      trimmed.situation = t('Time on {app}', { app: app.trim() });
+      trimmed.action = t('Manual log: about {n} minutes', { n: Math.round(Number(minutes)) });
+    }
+    await (editing ? updateEntry(trimmed) : addEntry(trimmed));
     router.back();
   };
+
+  const addTheme = () => {
+    const word = theme.trim().toLowerCase();
+    if (!word) return;
+    set({ tags: [...new Set([...draft.tags, word])], mutedTags: draft.mutedTags.filter((x) => x !== word) });
+    setTheme('');
+  };
+  const removeTheme = (tag: string) => set({ tags: draft.tags.filter((x) => x !== tag), mutedTags: [...new Set([...draft.mutedTags, tag])] });
+
+  const field = (part: EntryPart) => (
+    <Field key={part} label={PART_LABEL[part]} value={draft[part]} onChangeText={(v) => set({ [part]: v })} placeholder={PLACEHOLDER[part]} />
+  );
 
   return (
     <Screen style={{ paddingTop: 16 }}>
       <ScrollView contentContainerStyle={{ gap: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
-        <View style={styles.chips}>
-          <Chip label="A moment" selected={kind === 'incident'} onPress={() => setKind('incident')} />
-          <Chip label="I noticed on my own" selected={kind === 'return'} onPress={() => setKind('return')} />
-          <Chip label="Screen time (manual)" selected={kind === 'screen_time'} onPress={() => setKind('screen_time')} />
-        </View>
+        {!editing ? (
+          <View style={styles.chips}>
+            <Chip label="A moment" selected={draft.kind === 'incident'} onPress={() => set({ kind: 'incident', prompted: null })} />
+            <Chip label="I noticed on my own" selected={draft.kind === 'return'} onPress={() => set({ kind: 'return', prompted: false })} />
+            <Chip label="Screen time (manual)" selected={draft.kind === 'screen_time'} onPress={() => set({ kind: 'screen_time', prompted: null })} />
+          </View>
+        ) : null}
 
-        {kind === 'screen_time' ? (
+        {isScreenTime ? (
           <View style={{ gap: space.md }}>
             <Muted>Enter what you remember. Return does not read your phone’s usage data.</Muted>
             <Field label="Which app or activity?" value={app} onChangeText={setApp} placeholder="Instagram" />
             <Field label="About how many minutes?" value={minutes} onChangeText={setMinutes} keyboardType="number-pad" placeholder="18" />
           </View>
+        ) : editing ? (
+          <View style={{ gap: space.md }}>
+            <Title>Change this moment</Title>
+            <Muted>Put the parts in the order they happened. Clear a box to remove that part.</Muted>
+            {orderedParts(draft).map((part, i, all) => (
+              <View key={part} style={{ gap: 2 }}>
+                {field(part)}
+                <View style={styles.moveRow}>
+                  <Move label={t('Move “{part}” up', { part: t(PART_LABEL[part]) })} char="↑" disabled={i === 0} onPress={() => set({ partOrder: movePart(draft, part, -1) })} />
+                  <Move label={t('Move “{part}” down', { part: t(PART_LABEL[part]) })} char="↓" disabled={i === all.length - 1} onPress={() => set({ partOrder: movePart(draft, part, 1) })} />
+                </View>
+              </View>
+            ))}
+          </View>
         ) : (
           <View style={{ gap: space.md }}>
-            <Field label="What was happening?" value={situation} onChangeText={setSituation} placeholder="Stuck on a task, a message arrived…" />
-            <Field label="What did you feel?" value={feeling} onChangeText={setFeeling} placeholder="Optional" />
-            <Field label="What did you think?" value={thought} onChangeText={setThought} placeholder="Optional" />
-            <Field label="What did you do?" value={action} onChangeText={setAction} placeholder="Opened an app, kept working, put the phone down…" />
-            <Field label="What came after?" value={consequence} onChangeText={setConsequence} placeholder="Optional" />
-            <Field label="What were you hoping for?" value={intention} onChangeText={setIntention} placeholder="Optional" />
+            <Label>{t('Step {n} of {total}', { n: step + 1, total: STEPS.length })}</Label>
+            <Title>{STEPS[step]!.title}</Title>
+            {STEPS[step]!.parts.map(field)}
           </View>
         )}
 
-        {kind !== 'screen_time' && preview.length > 0 ? (
-          <View style={{ gap: space.xs }}>
-            <Label>Themes noticed</Label>
-            <Body style={{ color: c.muted }}>{preview.join(' · ')}</Body>
-            <Muted>These are read from your words.</Muted>
+        {question ? (
+          <FollowUpQuestion key={question.field} followUp={question} onAnswer={(v) => setDraft((d) => answerFollowUp(d, question.field, v))} />
+        ) : null}
+
+        {!isScreenTime && (editing || step === STEPS.length - 1) ? (
+          <View style={{ gap: space.md }}>
+            <View style={styles.chips}>
+              <Chip label="I chose this on purpose" selected={draft.planned} onPress={() => set({ planned: !draft.planned })} />
+            </View>
+            {draft.nextPlace ? (
+              <Field label="Where did you end up?" value={draft.nextPlace} onChangeText={(v) => set({ nextPlace: v })} placeholder="Another app, shopping, the news…" />
+            ) : null}
+            <View style={{ gap: space.sm }}>
+              <Label>Themes</Label>
+              {themes.length === 0 ? <Muted>None yet. Themes connect this moment to others on your map.</Muted> : (
+                <View style={styles.chips}>
+                  {themes.map((tag) => (
+                    <Pressable key={tag} accessibilityRole="button" accessibilityLabel={t('Remove the theme {theme}', { theme: labelOf(tag) })} onPress={() => removeTheme(tag)} style={[styles.theme, { borderColor: c.line }]}>
+                      <Body raw style={{ fontSize: 14 }}>{labelOf(tag)} ×</Body>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+              <Field value={theme} onChangeText={setTheme} placeholder="Add a theme in your own words" multiline={false} onSubmitEditing={addTheme} returnKeyType="done" />
+              {theme.trim() ? <TextLink label="Add theme" onPress={addTheme} /> : null}
+            </View>
           </View>
         ) : null}
 
-        {kind === 'incident' ? (
-          <View style={styles.chips}>
-            <Chip label="I chose this on purpose" selected={planned} onPress={() => setPlanned(!planned)} />
-          </View>
-        ) : null}
-
-        <Button label="Save" disabled={!canSave || saving} onPress={save} />
-        <Muted>Nothing is shared. You can delete this entry at any time from Replay.</Muted>
+        <View style={{ gap: space.sm }}>
+          {!editing && !isScreenTime && step < STEPS.length - 1 ? <Button label="Next" onPress={() => setStep(step + 1)} /> : null}
+          <Button label={editing ? 'Save changes' : 'Save'} quiet={!editing && !isScreenTime && step < STEPS.length - 1} disabled={!canSave || saving} onPress={save} />
+          {!editing && !isScreenTime && step > 0 ? <TextLink label="Back" onPress={() => setStep(step - 1)} /> : null}
+        </View>
+        <Muted>Nothing is shared. You can change or delete this at any time in Replay.</Muted>
       </ScrollView>
     </Screen>
   );
 }
 
+function Move({ label, char, disabled, onPress }: { label: string; char: string; disabled: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={[styles.move, disabled && { opacity: 0.25 }]}>
+      <Heading>{char}</Heading>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  moveRow: { flexDirection: 'row', justifyContent: 'flex-end' },
+  move: { width: 48, height: 44, alignItems: 'center', justifyContent: 'center' },
+  theme: { borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 999, paddingHorizontal: space.md, minHeight: 40, justifyContent: 'center' },
 });

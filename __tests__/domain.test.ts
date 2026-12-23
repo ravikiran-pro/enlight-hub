@@ -1,3 +1,4 @@
+import { newEntry } from '../src/domain/entry';
 import { buildPlan, emptyProfile } from '../src/domain/onboarding';
 import { LESSONS, getLesson } from '../src/domain/lessons';
 import { PRACTICES, getPractice } from '../src/domain/practices';
@@ -9,25 +10,7 @@ import { isInQuiet, logicalDayKey, planCues, formatMinute, dateKey } from '../sr
 import type { Entry, PracticeSession } from '../src/domain/types';
 
 function entry(partial: Partial<Entry> & { id: string; createdAt: number }): Entry {
-  return {
-    kind: 'incident',
-    dayKey: '2026-12-01',
-    situation: '',
-    feeling: '',
-    thought: '',
-    action: '',
-    consequence: '',
-    intention: '',
-    tags: [],
-    source: 'user',
-    practiceId: null,
-    usefulness: null,
-    difficulty: null,
-    deleted: false,
-    sample: false,
-    planned: false,
-    ...partial,
-  };
+  return newEntry({ kind: 'incident', dayKey: '2026-12-01', ...partial });
 }
 
 const DAY = 24 * 60 * 60 * 1000;

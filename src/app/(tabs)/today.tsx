@@ -2,6 +2,9 @@ import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Body, Button, Display, Heading, Label, Lamp, Muted, Rule, Screen, useColors } from '../../components/ui';
+import { EveningCard } from '../../components/EveningCard';
+import { isEvening } from '../../domain/time';
+import { t } from '../../i18n';
 import { chooseToday } from '../../domain/today';
 import { explainSources } from '../../domain/companion';
 import { derivePatterns } from '../../domain/patterns';
@@ -13,7 +16,7 @@ import { space } from '../../theme';
  * and a way to change it. No dashboard, no streak.
  */
 export default function Today() {
-  const { profile, entries, decisions, sessions, ready } = useStore();
+  const { profile, entries, decisions, sessions, reminders, ready } = useStore();
   const c = useColors();
   const [skipped, setSkipped] = useState<string | null>(null);
   const [showWhy, setShowWhy] = useState(false);
@@ -24,7 +27,8 @@ export default function Today() {
     [profile, entries, decisions, recent, skipped],
   );
 
-  const hour = new Date().getHours();
+  const now = new Date();
+  const hour = now.getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const patterns = derivePatterns(entries, decisions);
   const basis = choice.fromPatternKey ? patterns.find((p) => p.key === choice.fromPatternKey) : undefined;
@@ -39,14 +43,16 @@ export default function Today() {
           <Label>{greeting}</Label>
         </View>
 
-        <Display>{profile.focusText ? trimTo(profile.focusText, 80) : 'What are you noticing today?'}</Display>
+        <Display raw>{profile.focusText ? trimTo(profile.focusText, 80) : t('What are you noticing today?')}</Display>
+
+        {isEvening(now, reminders.window) ? <EveningCard now={now} /> : null}
 
         <View style={[styles.block, { borderColor: c.line }]}>
           <Label>Today’s experiment</Label>
           <Heading style={{ fontSize: 22, lineHeight: 28 }}>{choice.practice.title}</Heading>
           <Body style={{ color: c.muted }}>{choice.practice.invitation}</Body>
           <Muted>
-            {choice.practice.durationSec > 0 ? `About ${Math.max(1, Math.round(choice.practice.durationSec / 60))} min · ` : ''}
+            {choice.practice.durationSec > 0 ? `${t('About {n} min', { n: Math.max(1, Math.round(choice.practice.durationSec / 60)) })} · ` : ''}
             {choice.reason}
           </Muted>
           <View style={{ gap: space.sm, marginTop: space.sm }}>

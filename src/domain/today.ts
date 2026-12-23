@@ -1,5 +1,6 @@
 import { getPractice, PRACTICES } from './practices';
-import { derivePatterns, experimentFor, labelOf, type PatternCard } from './patterns';
+import { derivePatterns, experimentFor, labelOf, themesOf, type PatternCard } from './patterns';
+import { t } from '../i18n';
 import type { Entry, PatternDecision, Practice, Profile } from './types';
 
 export interface TodayChoice {
@@ -15,9 +16,10 @@ export interface TodayChoice {
  * Choose today's single experiment.
  *
  * Priority:
- * 1. A pattern the person has not rejected, if it points to a practice.
- * 2. A practice from their starting plan that they have not done recently.
- * 3. A neutral attention practice.
+ * 1. What the person said happened after a moment in the last two days.
+ * 2. A pattern the person has not rejected, if it points to a practice.
+ * 3. A practice from their starting plan that they have not done recently.
+ * 4. A neutral attention practice.
  *
  * `recentPracticeIds` are excluded so the choice does not repeat unless nothing else is available.
  */
@@ -28,10 +30,14 @@ export function chooseToday(input: {
   recentPracticeIds: string[];
   /** The practice the person asked to swap away from today, if any. */
   skippedPracticeId?: string | null;
+  now?: number;
 }): TodayChoice {
   const { profile, entries, decisions, recentPracticeIds, skippedPracticeId } = input;
   const exclude = new Set([...recentPracticeIds, ...(skippedPracticeId ? [skippedPracticeId] : [])]);
   const patterns = derivePatterns(entries, decisions);
+
+  const answerChoice = fromLatestAnswer(entries, exclude, input.now ?? Date.now());
+  if (answerChoice) return answerChoice;
 
   const patternChoice = firstPatternChoice(patterns, exclude);
   if (patternChoice) return patternChoice;
@@ -42,7 +48,7 @@ export function chooseToday(input: {
   if (planPractice) {
     return {
       practice: planPractice,
-      reason: 'From the plan you confirmed at the start.',
+      reason: t('From the plan you confirmed at the start.'),
       alternatives: alternativesFor(planPractice, exclude),
       fromPatternKey: null,
     };
@@ -53,10 +59,34 @@ export function chooseToday(input: {
     ?? PRACTICES[0]!;
   return {
     practice: fallback,
-    reason: 'A simple attention exercise you can try anywhere.',
+    reason: t('A simple attention exercise you can try anywhere.'),
     alternatives: alternativesFor(fallback, exclude),
     fromPatternKey: null,
   };
+}
+
+const TWO_DAYS = 2 * 24 * 60 * 60 * 1000;
+
+/** The newest answer about what happened next decides tomorrow's practice. A chosen break changes nothing. */
+function fromLatestAnswer(entries: Entry[], exclude: Set<string>, now: number): TodayChoice | null {
+  const latest = entries
+    .filter((e) => !e.deleted && !e.sample && !e.planned && e.nextStep !== null && now - e.createdAt <= TWO_DAYS)
+    .sort((a, b) => b.createdAt - a.createdAt)[0];
+  if (!latest || latest.nextStep !== 'drifted') return null;
+  const themes = themesOf(latest);
+  const place = latest.nextPlace.trim();
+  const work = themes.includes('work') || themes.includes('avoid');
+  const id = work ? 'next-action' : themes.includes('reply') ? 'after-send' : 'intention-before-opening';
+  const practice = getPractice(id);
+  if (!practice || exclude.has(id)) return null;
+  const reason = work
+    ? t('You said you were stuck and then drifted. Name one small step before the phone.')
+    : themes.includes('reply')
+      ? place
+        ? t('You said that after replying you drifted to {place}. Try the pause right after you press send.', { place })
+        : t('You said that after replying you drifted. Try the pause right after you press send.')
+      : t('You said you drifted after closing the app. Try naming the reason before you open it.');
+  return { practice, reason, alternatives: alternativesFor(practice, exclude), fromPatternKey: null };
 }
 
 function firstPatternChoice(patterns: PatternCard[], exclude: Set<string>): TodayChoice | null {
@@ -66,7 +96,11 @@ function firstPatternChoice(patterns: PatternCard[], exclude: Set<string>): Toda
     if (!practice || exclude.has(practice.id)) continue;
     return {
       practice,
-      reason: `You have mentioned “${labelOf(card.context)}” and “${labelOf(card.behaviour)}” together in ${card.matchCount} entries. Try this at the moment it usually starts.`,
+      reason: t('You have mentioned “{a}” and “{b}” together in {n} entries. Try this at the moment it usually starts.', {
+        a: labelOf(card.context),
+        b: labelOf(card.behaviour),
+        n: card.matchCount,
+      }),
       alternatives: alternativesFor(practice, exclude),
       fromPatternKey: card.key,
     };

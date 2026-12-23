@@ -1,9 +1,12 @@
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Body, Button, Chip, Display, Heading, Label, Muted, Rule, Screen, useColors } from '../../components/ui';
-import { deriveTags } from '../../domain/patterns';
-import { entryTitle } from '../../domain/entry';
+import { Body, Button, Chip, Display, Heading, Label, Muted, Rule, Screen, TextLink, useColors } from '../../components/ui';
+import { FollowUpQuestion } from '../../components/FollowUpQuestion';
+import { answerFollowUp, nextQuestion, NEXT_STEP_OPTIONS, NOTICED_OPTIONS } from '../../domain/followup';
+import { labelOf, themesOf } from '../../domain/patterns';
+import { t } from '../../i18n';
+import { PART_LABEL, entryTitle, orderedParts } from '../../domain/entry';
 import type { Entry } from '../../domain/types';
 import { useStore } from '../../state/store';
 import { space } from '../../theme';
@@ -22,7 +25,7 @@ const KIND_LABEL: Record<Entry['kind'], string> = {
  * opened, rated, and deleted. Deleting removes it from the map and every count.
  */
 export default function Replay() {
-  const { entries, removeEntry, setSample, sampleCount } = useStore();
+  const { entries, removeEntry, updateEntry, setSample, sampleCount } = useStore();
   const c = useColors();
   const [open, setOpen] = useState<string | null>(null);
 
@@ -37,9 +40,9 @@ export default function Replay() {
   }, [entries]);
 
   const confirmDelete = (e: Entry) => {
-    Alert.alert('Delete this moment?', 'It will be removed from your map, counts and reviews. This cannot be undone.', [
-      { text: 'Keep', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => void removeEntry(e.id) },
+    Alert.alert(t('Delete this moment?'), t('It will be removed from your map, counts and reviews. This cannot be undone.'), [
+      { text: t('Keep'), style: 'cancel' },
+      { text: t('Delete'), style: 'destructive', onPress: () => void removeEntry(e.id) },
     ]);
   };
 
@@ -62,7 +65,8 @@ export default function Replay() {
             <Label style={{ color: c.muted }}>{day}</Label>
             {list.map((e) => {
               const isOpen = open === e.id;
-              const tags = e.tags.length ? e.tags : deriveTags([e.situation, e.action, e.consequence].join(' '));
+              const tags = themesOf(e);
+              const question = isOpen ? nextQuestion(e) : null;
               return (
                 <Pressable
                   key={e.id}
@@ -72,20 +76,24 @@ export default function Replay() {
                   onPress={() => setOpen(isOpen ? null : e.id)}
                   style={[styles.entry, { borderColor: c.line }]}
                 >
-                  <Muted>{KIND_LABEL[e.kind]}{e.planned ? ' · planned' : ''}{e.sample ? ' · sample' : ''}</Muted>
-                  <Body>{entryTitle(e)}</Body>
-                  {e.action && e.situation ? <Muted>{e.action}</Muted> : null}
-                  {e.consequence ? <Muted>Then: {e.consequence}</Muted> : null}
+                  <Muted>{t(KIND_LABEL[e.kind])}{e.planned ? ` · ${t('planned')}` : ''}{e.sample ? ` · ${t('sample')}` : ''}</Muted>
+                  <Body raw>{entryTitle(e)}</Body>
+                  {e.action && e.situation ? <Muted raw>{e.action}</Muted> : null}
+                  {e.consequence ? <Muted raw>{t('Then')}: {e.consequence}</Muted> : null}
                   {isOpen ? (
                     <View style={{ gap: space.sm, marginTop: space.sm }}>
-                      {e.feeling ? <Muted>Felt: {e.feeling}</Muted> : null}
-                      {e.thought ? <Muted>Thought: {e.thought}</Muted> : null}
-                      {e.intention ? <Muted>Intention: {e.intention}</Muted> : null}
-                      {tags.length ? <Muted>Themes noticed: {tags.join(', ')}</Muted> : null}
+                      {orderedParts(e).filter((p) => e[p] && p !== 'situation' && p !== 'action' && p !== 'consequence').map((p) => (
+                        <Muted raw key={p}>{t(PART_LABEL[p])}: {e[p]}</Muted>
+                      ))}
+                      {e.nextStep ? <Muted raw>{t('Next')}: {t(NEXT_STEP_OPTIONS.find((o) => o.id === e.nextStep)?.label ?? '')}{e.nextPlace ? ` · ${e.nextPlace}` : ''}</Muted> : null}
+                      {e.noticedWhen ? <Muted raw>{t('Noticed')}: {t(NOTICED_OPTIONS.find((o) => o.id === e.noticedWhen)?.label ?? 'Not sure')}</Muted> : null}
+                      {tags.length ? <Muted raw>{t('Themes')}: {tags.map(labelOf).join(', ')}</Muted> : null}
+                      {question ? <FollowUpQuestion key={question.field} followUp={question} onAnswer={(v) => void updateEntry(answerFollowUp(e, question.field, v))} /> : null}
                       <Rate entry={e} />
-                      <Pressable accessibilityRole="button" accessibilityLabel="Delete this moment" onPress={() => confirmDelete(e)} style={{ alignSelf: 'flex-start', paddingVertical: 8 }}>
-                        <Muted style={{ color: c.danger }}>Delete</Muted>
-                      </Pressable>
+                      <View style={{ flexDirection: 'row', gap: space.lg }}>
+                        <TextLink label="Change" onPress={() => router.push(`/capture?id=${encodeURIComponent(e.id)}`)} />
+                        <TextLink label="Delete" danger onPress={() => confirmDelete(e)} />
+                      </View>
                     </View>
                   ) : null}
                 </Pressable>

@@ -75,6 +75,35 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE messages ADD COLUMN entry_ids TEXT NOT NULL DEFAULT '[]';
     `,
   },
+  {
+    // Module 5: what happened next, editing, and one answer a day.
+    version: 3,
+    up: `
+      ALTER TABLE entries ADD COLUMN next_step TEXT;
+      ALTER TABLE entries ADD COLUMN next_place TEXT NOT NULL DEFAULT '';
+      ALTER TABLE entries ADD COLUMN noticed_when TEXT;
+      ALTER TABLE entries ADD COLUMN prompted INTEGER;
+      ALTER TABLE entries ADD COLUMN muted_tags TEXT NOT NULL DEFAULT '[]';
+      ALTER TABLE entries ADD COLUMN part_order TEXT NOT NULL DEFAULT '[]';
+      ALTER TABLE entries ADD COLUMN edited_at INTEGER;
+      UPDATE entries SET noticed_when = 'before', situation = '' WHERE kind = 'return' AND situation = 'Noticed before the action';
+      UPDATE entries SET noticed_when = 'during', situation = '' WHERE kind = 'return' AND situation = 'Noticed during the action';
+      UPDATE entries SET noticed_when = 'after', situation = '' WHERE kind = 'return' AND situation = 'Noticed after the action';
+      CREATE TABLE day_checks (
+        day_key TEXT PRIMARY KEY NOT NULL,
+        came_up TEXT NOT NULL,
+        intended TEXT NOT NULL DEFAULT '',
+        did TEXT NOT NULL DEFAULT '',
+        noticed_when TEXT,
+        prompted INTEGER,
+        followed_intention INTEGER,
+        changed_on_purpose INTEGER,
+        burden INTEGER,
+        trial_id TEXT,
+        created_at INTEGER NOT NULL
+      );
+    `,
+  },
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

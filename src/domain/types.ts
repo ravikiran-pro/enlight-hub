@@ -125,6 +125,15 @@ export interface Profile {
 
 export type EntryKind = 'incident' | 'return' | 'daily' | 'screen_time';
 
+/** What happened straight after closing an app or ending an activity. */
+export type NextStep = 'returned' | 'break' | 'drifted' | 'unsure';
+
+/** When the person noticed. 'asked' means only when a question brought it up. */
+export type NoticedWhen = 'before' | 'during' | 'after' | 'asked' | 'unsure';
+
+/** The parts of a moment, which the person can put in the order they happened. */
+export type EntryPart = 'situation' | 'intention' | 'feeling' | 'thought' | 'action' | 'consequence';
+
 export interface Entry {
   id: string;
   kind: EntryKind;
@@ -149,6 +158,17 @@ export interface Entry {
   deleted: boolean;
   /** Chosen on purpose, such as a planned break. Never counted as part of an unwanted pattern. */
   planned: boolean;
+  /** Null until answered. Older entries stay unknown. */
+  nextStep: NextStep | null;
+  nextPlace: string;
+  noticedWhen: NoticedWhen | null;
+  /** True when a cue led to noticing, false when it was spontaneous, null when unknown. */
+  prompted: boolean | null;
+  /** Themes the app noticed that the person removed. */
+  mutedTags: string[];
+  /** The person's own order. Empty means the usual order. */
+  partOrder: EntryPart[];
+  editedAt: number | null;
   /** True only for the fictional sample journey, which can be removed in one step. */
   sample: boolean;
 }
@@ -187,4 +207,19 @@ export interface ChatMessage {
   sourceIds: string[];
   /** Entries whose content shaped this reply. Deleting one of them removes the reply. */
   entryIds: string[];
+}
+
+/** One answer a day about whether the chosen situation came up. */
+export interface DayCheck {
+  dayKey: string;
+  cameUp: 'yes' | 'no' | 'unsure';
+  intended: string;
+  did: string;
+  noticedWhen: NoticedWhen | null;
+  prompted: boolean | null;
+  followedIntention: boolean | null;
+  changedOnPurpose: boolean | null;
+  burden: number | null;
+  trialId: string | null;
+  createdAt: number;
 }

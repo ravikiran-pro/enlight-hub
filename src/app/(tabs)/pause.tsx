@@ -40,7 +40,8 @@ export default function Pause() {
       kind: 'return',
       createdAt: now,
       dayKey: logicalDayKey(new Date(now), reminders.window.startMinute),
-      situation: timing ? `Noticed ${timing} the action` : '',
+      noticedWhen: timing,
+      prompted: false,
       action: note.trim(),
     });
     await addEntry(entry);

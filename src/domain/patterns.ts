@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Entry, LinkStatus, PatternDecision } from './types';
 
 /**
@@ -37,16 +38,19 @@ export function deriveTags(text: string): string[] {
 }
 
 /** Context tags come from what led up to the moment; behaviour tags from what happened. */
-export function contextTags(e: Pick<Entry, 'situation' | 'feeling' | 'thought' | 'intention' | 'tags'>): string[] {
-  return uniq([...deriveTags([e.situation, e.feeling, e.thought, e.intention].join(' ')), ...e.tags.filter(isVocabularyTag)]);
+type Themed = Pick<Entry, 'situation' | 'feeling' | 'thought' | 'intention' | 'tags' | 'mutedTags'>;
+
+export function contextTags(e: Themed): string[] {
+  return uniq([...deriveTags([e.situation, e.feeling, e.thought, e.intention].join(' ')), ...e.tags]).filter((x) => !e.mutedTags.includes(x));
 }
 
-export function behaviourTags(e: Pick<Entry, 'action' | 'consequence'>): string[] {
-  return deriveTags([e.action, e.consequence].join(' '));
+/** Every theme on a moment: read from the words, or added by the person, minus the ones they removed. */
+export function themesOf(e: Themed & Pick<Entry, 'action' | 'consequence' | 'nextPlace'>): string[] {
+  return uniq([...contextTags(e), ...behaviourTags(e)]).sort();
 }
 
-function isVocabularyTag(t: string): boolean {
-  return VOCABULARY.some((v) => v.tag === t);
+export function behaviourTags(e: Pick<Entry, 'action' | 'consequence' | 'nextPlace' | 'mutedTags'>): string[] {
+  return deriveTags([e.action, e.consequence, e.nextPlace].join(' ')).filter((x) => !e.mutedTags.includes(x));
 }
 
 function uniq<T>(xs: T[]): T[] {
@@ -140,23 +144,28 @@ export function rejectedPatternKeys(decisions: PatternDecision[]): string[] {
 }
 
 export function describeObservation(context: string, behaviour: string, matches: number, contextTotal: number): string {
-  return `In ${matches} of the ${contextTotal} entries that mention “${labelOf(context)}”, “${labelOf(behaviour)}” also appears. This is an observation, not a cause.`;
+  return t('In {n} of the {total} entries that mention “{a}”, “{b}” also appears. This is an observation, not a cause.', {
+    n: matches,
+    total: contextTotal,
+    a: labelOf(context),
+    b: labelOf(behaviour),
+  });
 }
 
 export function labelOf(tag: string): string {
   switch (tag) {
-    case 'scroll': return 'scrolling';
-    case 'reply': return 'replying';
-    case 'work': return 'work';
-    case 'friend': return 'a friend';
-    case 'bored': return 'boredom';
-    case 'restless': return 'restlessness';
-    case 'tense': return 'tension';
-    case 'phone': return 'the phone';
-    case 'interrupt': return 'interrupting';
-    case 'avoid': return 'avoidance';
-    case 'fear': return 'fear';
-    case 'urge': return 'an urge';
+    case 'scroll': return t('scrolling');
+    case 'reply': return t('replying');
+    case 'work': return t('work');
+    case 'friend': return t('a friend');
+    case 'bored': return t('boredom');
+    case 'restless': return t('restlessness');
+    case 'tense': return t('tension');
+    case 'phone': return t('the phone');
+    case 'interrupt': return t('interrupting');
+    case 'avoid': return t('avoidance');
+    case 'fear': return t('fear');
+    case 'urge': return t('an urge');
     default: return tag;
   }
 }

@@ -3,6 +3,7 @@ import { emptyProfile } from '../domain/onboarding';
 import type {
   ChatMessage,
   Consent,
+  DayCheck,
   Entry,
   PatternDecision,
   PracticeSession,
@@ -53,79 +54,111 @@ export const loadSampleMode = async (db: SQLiteDatabase) =>
 
 /* ---------- entries ---------- */
 
-interface EntryRow {
-  id: string;
-  kind: Entry['kind'];
-  created_at: number;
-  day_key: string;
-  situation: string;
-  feeling: string;
-  thought: string;
-  action: string;
-  consequence: string;
-  intention: string;
-  tags: string;
-  source: Entry['source'];
-  practice_id: string | null;
-  usefulness: number | null;
-  difficulty: number | null;
-  deleted: number;
-  is_sample: number;
-  planned: number;
-}
+type Cell = string | number | null;
+type Row = Record<string, Cell>;
 
-function toEntry(r: EntryRow): Entry {
-  return {
-    id: r.id,
-    kind: r.kind,
-    createdAt: r.created_at,
-    dayKey: r.day_key,
-    situation: r.situation,
-    feeling: r.feeling,
-    thought: r.thought,
-    action: r.action,
-    consequence: r.consequence,
-    intention: r.intention,
-    tags: safeArray(r.tags),
-    source: r.source,
-    practiceId: r.practice_id,
-    usefulness: r.usefulness,
-    difficulty: r.difficulty,
-    deleted: r.deleted === 1,
-    sample: r.is_sample === 1,
-    planned: r.planned === 1,
-  };
-}
+const bool = (v: Cell | undefined): boolean | null => (v === null || v === undefined ? null : v === 1);
+const bit = (v: boolean | null): number | null => (v === null ? null : v ? 1 : 0);
 
-function safeArray(raw: string): string[] {
+function safeArray<T extends string = string>(raw: Cell | undefined): T[] {
   try {
-    const v = JSON.parse(raw);
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+    const v = JSON.parse(String(raw));
+    return Array.isArray(v) ? v.filter((x): x is T => typeof x === 'string') : [];
   } catch {
     return [];
   }
 }
 
-export async function insertEntry(db: SQLiteDatabase, e: Entry): Promise<void> {
+/** Insert or replace one row. Column names come from this file only, never from input. */
+async function put(db: SQLiteDatabase, table: string, row: Row): Promise<void> {
+  const cols = Object.keys(row);
   await db.runAsync(
-    `INSERT INTO entries (id, kind, created_at, day_key, situation, feeling, thought, action, consequence,
-       intention, tags, source, practice_id, usefulness, difficulty, deleted, is_sample, planned)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      e.id, e.kind, e.createdAt, e.dayKey, e.situation, e.feeling, e.thought, e.action, e.consequence,
-      e.intention, JSON.stringify(e.tags), e.source, e.practiceId, e.usefulness, e.difficulty,
-      e.deleted ? 1 : 0, e.sample ? 1 : 0, e.planned ? 1 : 0,
-    ],
+    `INSERT OR REPLACE INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
+    cols.map((c) => row[c] ?? null),
   );
 }
 
+function toEntry(r: Row): Entry {
+  return {
+    id: r.id as string,
+    kind: r.kind as Entry['kind'],
+    createdAt: r.created_at as number,
+    dayKey: r.day_key as string,
+    situation: r.situation as string,
+    feeling: r.feeling as string,
+    thought: r.thought as string,
+    action: r.action as string,
+    consequence: r.consequence as string,
+    intention: r.intention as string,
+    tags: safeArray(r.tags),
+    source: r.source as Entry['source'],
+    practiceId: r.practice_id as string | null,
+    usefulness: r.usefulness as number | null,
+    difficulty: r.difficulty as number | null,
+    deleted: r.deleted === 1,
+    sample: r.is_sample === 1,
+    planned: r.planned === 1,
+    nextStep: r.next_step as Entry['nextStep'],
+    nextPlace: r.next_place as string,
+    noticedWhen: r.noticed_when as Entry['noticedWhen'],
+    prompted: bool(r.prompted),
+    mutedTags: safeArray(r.muted_tags),
+    partOrder: safeArray(r.part_order),
+    editedAt: r.edited_at as number | null,
+  };
+}
+
+function fromEntry(e: Entry): Row {
+  return {
+    id: e.id,
+    kind: e.kind,
+    created_at: e.createdAt,
+    day_key: e.dayKey,
+    situation: e.situation,
+    feeling: e.feeling,
+    thought: e.thought,
+    action: e.action,
+    consequence: e.consequence,
+    intention: e.intention,
+    tags: JSON.stringify(e.tags),
+    source: e.source,
+    practice_id: e.practiceId,
+    usefulness: e.usefulness,
+    difficulty: e.difficulty,
+    deleted: bit(e.deleted),
+    is_sample: bit(e.sample),
+    planned: bit(e.planned),
+    next_step: e.nextStep,
+    next_place: e.nextPlace,
+    noticed_when: e.noticedWhen,
+    prompted: bit(e.prompted),
+    muted_tags: JSON.stringify(e.mutedTags),
+    part_order: JSON.stringify(e.partOrder),
+    edited_at: e.editedAt,
+  };
+}
+
+export const insertEntry = (db: SQLiteDatabase, e: Entry) => put(db, 'entries', fromEntry(e));
+
+/**
+ * Change a moment. Guide replies that used the old wording are cleared, because
+ * they would otherwise keep describing something the person has corrected.
+ */
+export async function updateEntry(db: SQLiteDatabase, e: Entry, now = Date.now()): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await put(db, 'entries', fromEntry({ ...e, editedAt: now }));
+    await clearRepliesUsing(db, e.id, EDITED_REPLY);
+  });
+}
+
 export async function listEntries(db: SQLiteDatabase): Promise<Entry[]> {
-  const rows = await db.getAllAsync<EntryRow>('SELECT * FROM entries WHERE deleted = 0 ORDER BY created_at DESC');
+  const rows = await db.getAllAsync<Row>('SELECT * FROM entries WHERE deleted = 0 ORDER BY created_at DESC');
   return rows.map(toEntry);
 }
 
 /** Shown in place of a guide reply that used a moment the person later deleted. */
 export const REMOVED_REPLY = 'This reply was removed because it used a moment you deleted.';
+export const EDITED_REPLY = 'This reply was removed because you changed a moment it used.';
 
 /**
  * Deleting an entry removes it from every view, count and pattern on the next read.
@@ -134,18 +167,20 @@ export const REMOVED_REPLY = 'This reply was removed because it used a moment yo
 export async function deleteEntry(db: SQLiteDatabase, id: string): Promise<void> {
   await db.withTransactionAsync(async () => {
     await db.runAsync('DELETE FROM entries WHERE id = ?', [id]);
-    const rows = await db.getAllAsync<{ id: string; entry_ids: string; source_ids: string }>(
-      "SELECT id, entry_ids, source_ids FROM messages WHERE role = 'companion'",
-    );
-    for (const r of rows) {
-      const used = safeArray(r.entry_ids);
-      // Replies saved before entry ids were recorded: clear them if they quoted any pattern.
-      const legacy = used.length === 0 && safeArray(r.source_ids).some((s) => s.includes('->'));
-      if (used.includes(id) || legacy) {
-        await db.runAsync("UPDATE messages SET content = ?, source_ids = '[]', entry_ids = '[]' WHERE id = ?", [REMOVED_REPLY, r.id]);
-      }
-    }
+    await clearRepliesUsing(db, id, REMOVED_REPLY);
   });
+}
+
+async function clearRepliesUsing(db: SQLiteDatabase, entryId: string, notice: string): Promise<void> {
+  const rows = await db.getAllAsync<Row>("SELECT id, entry_ids, source_ids FROM messages WHERE role = 'companion'");
+  for (const r of rows) {
+    const used = safeArray(r.entry_ids);
+    // Replies saved before entry ids were recorded: clear them if they quoted any pattern.
+    const legacy = used.length === 0 && safeArray(r.source_ids).some((s) => s.includes('->'));
+    if (used.includes(entryId) || legacy) {
+      await db.runAsync("UPDATE messages SET content = ?, source_ids = '[]', entry_ids = '[]' WHERE id = ?", [notice, r.id as string]);
+    }
+  }
 }
 
 export async function updateEntryRatings(
@@ -204,6 +239,41 @@ export async function listSessions(db: SQLiteDatabase): Promise<PracticeSession[
   }));
 }
 
+/* ---------- one answer a day ---------- */
+
+export async function saveDayCheck(db: SQLiteDatabase, d: DayCheck): Promise<void> {
+  await put(db, 'day_checks', {
+    day_key: d.dayKey,
+    came_up: d.cameUp,
+    intended: d.intended,
+    did: d.did,
+    noticed_when: d.noticedWhen,
+    prompted: bit(d.prompted),
+    followed_intention: bit(d.followedIntention),
+    changed_on_purpose: bit(d.changedOnPurpose),
+    burden: d.burden,
+    trial_id: d.trialId,
+    created_at: d.createdAt,
+  });
+}
+
+export async function listDayChecks(db: SQLiteDatabase): Promise<DayCheck[]> {
+  const rows = await db.getAllAsync<Row>('SELECT * FROM day_checks ORDER BY day_key DESC');
+  return rows.map((r) => ({
+    dayKey: r.day_key as string,
+    cameUp: r.came_up as DayCheck['cameUp'],
+    intended: r.intended as string,
+    did: r.did as string,
+    noticedWhen: r.noticed_when as DayCheck['noticedWhen'],
+    prompted: bool(r.prompted),
+    followedIntention: bool(r.followed_intention),
+    changedOnPurpose: bool(r.changed_on_purpose),
+    burden: r.burden as number | null,
+    trialId: r.trial_id as string | null,
+    createdAt: r.created_at as number,
+  }));
+}
+
 /* ---------- pattern decisions ---------- */
 
 export async function setDecision(db: SQLiteDatabase, key: string, status: LinkStatus): Promise<void> {
@@ -248,8 +318,9 @@ export async function exportAll(db: SQLiteDatabase): Promise<string> {
   const profile = await loadProfile(db);
   const reminders = await loadReminders(db);
   const consent = await loadConsent(db);
+  const dayChecks = await listDayChecks(db);
   return JSON.stringify(
-    { exportedAt: new Date().toISOString(), profile, reminders, consent, entries, sessions, decisions, messages },
+    { exportedAt: new Date().toISOString(), profile, reminders, consent, entries, sessions, decisions, dayChecks, messages },
     null,
     2,
   );
@@ -258,6 +329,6 @@ export async function exportAll(db: SQLiteDatabase): Promise<string> {
 /** Delete originals and everything derived from them: entries, sessions, decisions, chat and settings. */
 export async function deleteEverything(db: SQLiteDatabase): Promise<void> {
   await db.withTransactionAsync(async () => {
-    await db.execAsync('DELETE FROM entries; DELETE FROM sessions; DELETE FROM decisions; DELETE FROM messages; DELETE FROM kv;');
+    await db.execAsync('DELETE FROM entries; DELETE FROM sessions; DELETE FROM decisions; DELETE FROM messages; DELETE FROM kv; DELETE FROM day_checks;');
   });
 }
