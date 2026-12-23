@@ -9,6 +9,7 @@ import { derivePatterns, experimentFor, labelOf, rejectedPatternKeys, type Patte
 import { getPractice } from '../../domain/practices';
 import { entryTitle } from '../../domain/entry';
 import type { Entry, LinkStatus } from '../../domain/types';
+import { formatDay } from '../../domain/time';
 import { useStore } from '../../state/store';
 import { space } from '../../theme';
 
@@ -129,13 +130,13 @@ function PatternCardView({ card, entries, onDecide }: { card: PatternCard; entri
           <View style={{ gap: space.xs }}>
             <Label>Observed</Label>
             {examples.map((e) => (
-              <Muted key={e.id}>· {e.dayKey}: {e.situation || e.action}{e.action && e.situation ? ` — ${e.action}` : ''}</Muted>
+              <Muted key={e.id}>· {formatDay(e.dayKey)}: {e.situation || e.action}{e.action && e.situation ? ` — ${e.action}` : ''}</Muted>
             ))}
           </View>
           <View style={{ gap: space.xs }}>
             <Label>Exceptions</Label>
             {exceptions.length === 0 ? <Muted>None recorded yet.</Muted> : exceptions.map((e) => (
-              <Muted key={e.id}>· {e.dayKey}: {e.situation || e.action}</Muted>
+              <Muted key={e.id}>· {formatDay(e.dayKey)}: {e.situation || e.action}</Muted>
             ))}
           </View>
           <View style={{ gap: space.xs }}>
@@ -222,7 +223,7 @@ function GraphView({ cards, entries }: { cards: PatternCard[]; entries: Entry[] 
         <View style={{ gap: space.xs }}>
           <Label>{labelOf(selected)}</Label>
           {selectedEntries.length === 0 ? <Muted>No entries for this label.</Muted> : selectedEntries.map((e) => (
-            <Muted key={e.id}>· {e.dayKey}: {e.situation || e.action}</Muted>
+            <Muted key={e.id}>· {formatDay(e.dayKey)}: {e.situation || e.action}</Muted>
           ))}
         </View>
       ) : null}
@@ -240,7 +241,7 @@ function Timeline({ entries, cards }: { entries: Entry[]; cards: PatternCard[] }
       <Muted>Oldest first. The same moments as the patterns, in order, so you can judge them yourself.</Muted>
       {ordered.map((e) => (
         <View key={e.id} style={[styles.timelineRow, { borderLeftColor: exampleIds.has(e.id) ? c.accent : c.line }]}>
-          <Muted>{e.dayKey}{exceptionIds.has(e.id) ? ' · exception' : exampleIds.has(e.id) ? ' · pattern' : ''}</Muted>
+          <Muted>{formatDay(e.dayKey)}{exceptionIds.has(e.id) ? ' · exception' : exampleIds.has(e.id) ? ' · pattern' : ''}</Muted>
           <Body>{entryTitle(e)}</Body>
           {e.action && e.situation ? <Muted>{e.action}</Muted> : null}
         </View>

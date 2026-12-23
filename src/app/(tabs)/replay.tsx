@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Body, Button, Chip, Display, Heading, Label, Muted, Rule, Screen, TextLink, useColors } from '../../components/ui';
+import { useConfirm } from '../../components/Confirm';
 import { FollowUpQuestion } from '../../components/FollowUpQuestion';
 import { answerFollowUp, nextQuestion, NEXT_STEP_OPTIONS, NOTICED_OPTIONS } from '../../domain/followup';
 import { labelOf, themesOf } from '../../domain/patterns';
 import { t } from '../../i18n';
 import { PART_LABEL, entryTitle, orderedParts } from '../../domain/entry';
 import type { Entry } from '../../domain/types';
+import { formatDay, logicalDayKey } from '../../domain/time';
 import { useStore } from '../../state/store';
 import { space } from '../../theme';
 import { updateEntryRatings } from '../../data/repo';
@@ -25,8 +27,10 @@ const KIND_LABEL: Record<Entry['kind'], string> = {
  * opened, rated, and deleted. Deleting removes it from the map and every count.
  */
 export default function Replay() {
-  const { entries, removeEntry, updateEntry, setSample, sampleCount } = useStore();
+  const { entries, removeEntry, updateEntry, setSample, sampleCount, reminders } = useStore();
   const c = useColors();
+  const todayKey = logicalDayKey(new Date(), reminders.window.startMinute);
+  const confirm = useConfirm();
   const [open, setOpen] = useState<string | null>(null);
 
   const byDay = useMemo(() => {
@@ -39,11 +43,9 @@ export default function Replay() {
     return Array.from(groups.entries());
   }, [entries]);
 
-  const confirmDelete = (e: Entry) => {
-    Alert.alert(t('Delete this moment?'), t('It will be removed from your map, counts and reviews. This cannot be undone.'), [
-      { text: t('Keep'), style: 'cancel' },
-      { text: t('Delete'), style: 'destructive', onPress: () => void removeEntry(e.id) },
-    ]);
+  const confirmDelete = async (e: Entry) => {
+    const yes = await confirm({ title: 'Delete this moment?', message: 'It will be removed from your map, counts and reviews. This cannot be undone.', yes: 'Delete', no: 'Keep', danger: true });
+    if (yes) await removeEntry(e.id);
   };
 
   return (
@@ -62,7 +64,7 @@ export default function Replay() {
 
         {byDay.map(([day, list]) => (
           <View key={day} style={{ gap: space.sm }}>
-            <Label style={{ color: c.muted }}>{day}</Label>
+            <Label raw style={{ color: c.muted }}>{formatDay(day, todayKey)}</Label>
             {list.map((e) => {
               const isOpen = open === e.id;
               const tags = themesOf(e);
@@ -92,7 +94,7 @@ export default function Replay() {
                       <Rate entry={e} />
                       <View style={{ flexDirection: 'row', gap: space.lg }}>
                         <TextLink label="Change" onPress={() => router.push(`/capture?id=${encodeURIComponent(e.id)}`)} />
-                        <TextLink label="Delete" danger onPress={() => confirmDelete(e)} />
+                        <TextLink label="Delete" danger onPress={() => void confirmDelete(e)} />
                       </View>
                     </View>
                   ) : null}

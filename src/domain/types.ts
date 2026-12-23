@@ -93,6 +93,25 @@ export interface ReminderSettings {
   discreetPreviews: boolean;
   vibrate: boolean;
   pauseAll: boolean;
+  /** Days on which a personal day with cues may start. 0 is Sunday. */
+  weekdays: number[];
+  /** Varied times change daily. Fixed times are the ones the person set. */
+  timing: 'varied' | 'fixed';
+  /** Minutes from midnight, used when timing is 'fixed'. */
+  fixedTimes: number[];
+  /** One quiet reminder of the evening question. */
+  evening: boolean;
+}
+
+/** What happened to one cue. No answer means unknown, never failure. */
+export interface CueEvent {
+  id: string;
+  plannedAt: number;
+  dayKey: string;
+  kind: 'cue' | 'evening';
+  practiceId: string;
+  answer: 'noticed' | 'later' | 'opened' | null;
+  answeredAt: number | null;
 }
 
 export interface Consent {

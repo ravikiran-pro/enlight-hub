@@ -104,6 +104,22 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    // Module 3: which cues were planned and how they were answered.
+    version: 4,
+    up: `
+      CREATE TABLE cue_events (
+        id TEXT PRIMARY KEY NOT NULL,
+        planned_at INTEGER NOT NULL,
+        day_key TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        practice_id TEXT NOT NULL,
+        answer TEXT,
+        answered_at INTEGER
+      );
+      CREATE INDEX cue_events_planned ON cue_events(planned_at);
+    `,
+  },
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

@@ -1,32 +1,32 @@
 import * as Notifications from 'expo-notifications';
+import type { SQLiteDatabase } from 'expo-sqlite';
 import { Platform } from 'react-native';
-import { planCues } from '../domain/time';
-import { getPractice } from '../domain/practices';
+import { answerCue, replaceUpcomingCues } from '../data/repo';
+import { planSchedule, snoozeUntil, type PlannedCue } from '../domain/cues';
 import type { ReminderSettings } from '../domain/types';
+import { t } from '../i18n';
 
 /**
  * Local awareness cues. Each cue is a complete, small exercise shown in the
- * notification itself, so the person can respond without unlocking the phone.
- * Notifications are scheduled for the next two personal days and cancelled and
- * rebuilt whenever the settings change. Nothing is sent from a server.
+ * notification itself, with “Noticed” and “Later” on it, so the person can answer
+ * without opening the app. Nothing is sent from a server.
  */
 
-const CHANNEL = 'awareness-cues';
-const HORIZON_DAYS = 2;
-const MAX_SCHEDULED = 14;
-
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: false,
-    shouldSetBadge: false,
-  }),
-});
+const CHANNELS = { vibrate: 'awareness-cues', still: 'awareness-cues-still' };
+export const CUE_CATEGORY = 'awareness-cue';
+export const CUE_TASK = 'return-cue-answers';
 
 export type PermissionState = 'granted' | 'denied' | 'undetermined';
+export type CueData = { cueId?: string; route?: string; practiceId?: string; title?: string; body?: string };
+
+if (Platform.OS !== 'web') {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+  });
+}
 
 export async function getPermission(): Promise<PermissionState> {
+  if (Platform.OS === 'web') return 'denied';
   try {
     const p = await Notifications.getPermissionsAsync();
     if (p.granted) return 'granted';
@@ -45,86 +45,94 @@ export async function requestPermission(): Promise<PermissionState> {
   }
 }
 
-async function ensureChannel(vibrate: boolean): Promise<void> {
-  if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync(CHANNEL, {
-    name: 'Awareness cues',
-    importance: Notifications.AndroidImportance.DEFAULT,
-    vibrationPattern: vibrate ? [0, 200] : [0],
+async function prepare(): Promise<void> {
+  if (Platform.OS === 'android') {
+    // Android fixes a channel's vibration when it is created, so there is one for each choice.
+    const importance = Notifications.AndroidImportance.DEFAULT;
+    await Notifications.setNotificationChannelAsync(CHANNELS.vibrate, { name: t('Awareness cues'), importance, sound: null, vibrationPattern: [0, 200] });
+    await Notifications.setNotificationChannelAsync(CHANNELS.still, { name: t('Awareness cues without vibration'), importance, sound: null, enableVibrate: false });
+  }
+  // Android answers in the background through the task in cue-task.ts. iOS only hears the
+  // buttons of a closed app if they open it.
+  const options = { opensAppToForeground: Platform.OS === 'ios' };
+  await Notifications.setNotificationCategoryAsync(CUE_CATEGORY, [
+    { identifier: 'noticed', buttonTitle: t('Noticed'), options },
+    { identifier: 'later', buttonTitle: t('Later'), options },
+  ]);
+}
+
+async function schedule(id: string, at: Date, cue: { title: string; body: string }, data: CueData, settings: ReminderSettings, buttons: boolean): Promise<void> {
+  await Notifications.scheduleNotificationAsync({
+    identifier: id,
+    content: {
+      title: settings.discreetPreviews ? 'Return' : t(cue.title),
+      body: settings.discreetPreviews ? t('A short moment is ready.') : t(cue.body),
+      data: { ...data, title: cue.title, body: cue.body },
+      sound: false,
+      ...(buttons ? { categoryIdentifier: CUE_CATEGORY } : {}),
+    },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: settings.vibrate ? CHANNELS.vibrate : CHANNELS.still },
   });
 }
 
-/** Short exercises that fit inside a notification. */
-const CUE_TEXT: Array<{ title: string; body: string; practiceId: string }> = [
-  { title: 'A moment to notice', body: 'Feel your feet as you continue. Tap “noticed” or dismiss.', practiceId: 'door-anchor' },
-  { title: 'Before you reply', body: 'Take one slow breath. Then decide what you want to do.', practiceId: 'impulse-pause' },
-  { title: 'Still here?', body: 'Notice where your attention is right now, without changing it.', practiceId: 'thought-observation' },
-  { title: 'Return', body: 'Look up. Name one thing you can see, then go back to what you were doing.', practiceId: 'door-anchor' },
-];
+let queue: Promise<unknown> = Promise.resolve();
 
-/** Replace every scheduled cue with a fresh plan. Safe to call repeatedly. */
-export async function rescheduleCues(settings: ReminderSettings, now = new Date()): Promise<number> {
-  try {
-    await Notifications.cancelAllScheduledNotificationsAsync();
-  } catch {
-    return 0;
+/** Replace every scheduled cue with a fresh week. Calls run one after another, never at once. */
+export function rescheduleCues(db: SQLiteDatabase, settings: ReminderSettings, dailyLimit?: number): Promise<PlannedCue[]> {
+  const run = queue.then(() => reschedule(db, settings, dailyLimit)).catch(() => []);
+  queue = run;
+  return run;
+}
+
+async function reschedule(db: SQLiteDatabase, settings: ReminderSettings, dailyLimit?: number): Promise<PlannedCue[]> {
+  const now = new Date();
+  if (settings.pauseAll || !settings.enabled) await cancelCues();
+  else await cancelOwn();
+  const allowed = (await getPermission()) === 'granted';
+  const plan = allowed ? planSchedule(settings, now, { dailyLimit }) : [];
+  if (plan.length > 0) await prepare();
+  for (const cue of plan) {
+    const data: CueData = { cueId: cue.id, practiceId: cue.kind === 'cue' ? cue.practiceId : undefined, route: cue.kind === 'evening' ? '/today' : '/pause' };
+    await schedule(cue.id, cue.at, cue, data, settings, cue.kind === 'cue');
   }
-  if (!settings.enabled || settings.pauseAll) return 0;
+  await replaceUpcomingCues(db, plan.map((c) => ({ id: c.id, plannedAt: c.at.getTime(), dayKey: c.dayKey, kind: c.kind, practiceId: c.practiceId, answer: null, answeredAt: null })), now.getTime());
+  return plan;
+}
 
-  const perm = await getPermission();
-  if (perm !== 'granted') return 0;
-
-  await ensureChannel(settings.vibrate);
-
-  let scheduled = 0;
-  for (let offset = 0; offset < HORIZON_DAYS && scheduled < MAX_SCHEDULED; offset++) {
-    const dayBase = new Date(now);
-    dayBase.setDate(dayBase.getDate() + offset);
-    dayBase.setHours(0, 0, 0, 0);
-
-    const minutes = planCues({
-      window: settings.window,
-      quiet: settings.quiet,
-      frequency: settings.frequency,
-      minSpacingMin: 75,
-      dailyCap: 6,
-    });
-
-    for (const minute of minutes) {
-      if (scheduled >= MAX_SCHEDULED) break;
-      // Personal days can cross midnight: cue minutes past the day boundary fall on the next calendar day.
-      const at = new Date(dayBase);
-      const crosses = minute < settings.window.startMinute && settings.window.startMinute + settings.window.lengthMinute > 24 * 60;
-      if (crosses) at.setDate(at.getDate() + 1);
-      at.setHours(Math.floor(minute / 60), minute % 60, 0, 0);
-      if (at.getTime() <= now.getTime()) continue;
-
-      const cue = CUE_TEXT[(scheduled + offset) % CUE_TEXT.length]!;
-      const practice = getPractice(cue.practiceId);
-      await Notifications.scheduleNotificationAsync({
-        identifier: `cue-${at.getTime()}`,
-        content: {
-          title: settings.discreetPreviews ? 'Return' : cue.title,
-          body: settings.discreetPreviews ? 'A short moment is ready.' : cue.body,
-          data: { route: '/pause', practiceId: practice?.id ?? cue.practiceId },
-          sound: false,
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: at,
-          channelId: CHANNEL,
-        },
-      });
-      scheduled++;
-    }
-  }
-  return scheduled;
+/** Cancels cues and evening questions. A sit that is running keeps its own end notification. */
+async function cancelOwn(): Promise<void> {
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(all.filter((n) => /^(cue|evening)-/.test(n.identifier)).map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)));
 }
 
 export async function cancelCues(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await Notifications.cancelAllScheduledNotificationsAsync().catch(() => undefined);
+}
+
+/** A cue in a few seconds, so the person can see how it looks on their lock screen. */
+export async function sendTestCue(settings: ReminderSettings): Promise<boolean> {
   try {
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    await prepare();
+    await schedule('test-cue', new Date(Date.now() + 5000), { title: 'A moment to notice', body: 'Feel your feet as you continue what you’re doing.' }, { route: '/pause' }, settings, true);
+    return true;
   } catch {
-    /* native module unavailable in this environment */
+    return false;
   }
+}
+
+/** Record an answer. “Later” brings the same cue back once. Safe to run twice for one tap. */
+export async function handleCueAnswer(db: SQLiteDatabase, settings: ReminderSettings, action: string, data: CueData): Promise<void> {
+  const { cueId } = data;
+  if (action === 'noticed' || action === 'later') await Notifications.dismissNotificationAsync(cueId ?? 'test-cue').catch(() => undefined);
+  if (!cueId) return;
+  if (action === 'noticed') return answerCue(db, cueId, 'noticed');
+  if (action === 'later') {
+    await answerCue(db, cueId, 'later');
+    const at = snoozeUntil(new Date(), settings);
+    // The second time there is no “Later”, so one cue can never turn into a chain.
+    if (at && data.title && data.body) await schedule(`later-${cueId}`, at, { title: data.title, body: data.body }, data, settings, false);
+    return;
+  }
+  return answerCue(db, cueId, 'opened');
 }

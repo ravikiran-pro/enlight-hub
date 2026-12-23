@@ -3,6 +3,7 @@ import { emptyProfile } from '../domain/onboarding';
 import type {
   ChatMessage,
   Consent,
+  CueEvent,
   DayCheck,
   Entry,
   PatternDecision,
@@ -39,6 +40,10 @@ export const DEFAULT_REMINDERS: ReminderSettings = {
   discreetPreviews: true,
   vibrate: true,
   pauseAll: false,
+  weekdays: [0, 1, 2, 3, 4, 5, 6],
+  timing: 'varied',
+  fixedTimes: [10 * 60, 15 * 60, 19 * 60],
+  evening: true,
 };
 
 export const DEFAULT_CONSENT: Consent = { aiSharing: false, phoneUsage: false, memory: false };
@@ -274,6 +279,38 @@ export async function listDayChecks(db: SQLiteDatabase): Promise<DayCheck[]> {
   }));
 }
 
+/* ---------- cues ---------- */
+
+/** Replace the cues that have not happened yet. Past cues and answers are kept. */
+export async function replaceUpcomingCues(db: SQLiteDatabase, cues: CueEvent[], now: number): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM cue_events WHERE planned_at > ? AND answer IS NULL', [now]);
+    for (const c of cues) {
+      await db.runAsync('INSERT OR IGNORE INTO cue_events (id, planned_at, day_key, kind, practice_id) VALUES (?, ?, ?, ?, ?)', [
+        c.id, c.plannedAt, c.dayKey, c.kind, c.practiceId,
+      ]);
+    }
+  });
+}
+
+/** Safe to call twice: the lock-screen task and the open app may both hear the same tap. */
+export async function answerCue(db: SQLiteDatabase, id: string, answer: NonNullable<CueEvent['answer']>, now = Date.now()): Promise<void> {
+  await db.runAsync("UPDATE cue_events SET answer = ?, answered_at = ? WHERE id = ? AND (answer IS NULL OR answer IN ('later', 'opened'))", [answer, now, id]);
+}
+
+export async function listCueEvents(db: SQLiteDatabase): Promise<CueEvent[]> {
+  const rows = await db.getAllAsync<Row>('SELECT * FROM cue_events ORDER BY planned_at DESC');
+  return rows.map((r) => ({
+    id: r.id as string,
+    plannedAt: r.planned_at as number,
+    dayKey: r.day_key as string,
+    kind: r.kind as CueEvent['kind'],
+    practiceId: r.practice_id as string,
+    answer: r.answer as CueEvent['answer'],
+    answeredAt: r.answered_at as number | null,
+  }));
+}
+
 /* ---------- pattern decisions ---------- */
 
 export async function setDecision(db: SQLiteDatabase, key: string, status: LinkStatus): Promise<void> {
@@ -319,8 +356,9 @@ export async function exportAll(db: SQLiteDatabase): Promise<string> {
   const reminders = await loadReminders(db);
   const consent = await loadConsent(db);
   const dayChecks = await listDayChecks(db);
+  const cues = (await listCueEvents(db)).filter((c) => c.plannedAt <= Date.now());
   return JSON.stringify(
-    { exportedAt: new Date().toISOString(), profile, reminders, consent, entries, sessions, decisions, dayChecks, messages },
+    { exportedAt: new Date().toISOString(), profile, reminders, consent, entries, sessions, decisions, dayChecks, cues, messages },
     null,
     2,
   );
@@ -329,6 +367,6 @@ export async function exportAll(db: SQLiteDatabase): Promise<string> {
 /** Delete originals and everything derived from them: entries, sessions, decisions, chat and settings. */
 export async function deleteEverything(db: SQLiteDatabase): Promise<void> {
   await db.withTransactionAsync(async () => {
-    await db.execAsync('DELETE FROM entries; DELETE FROM sessions; DELETE FROM decisions; DELETE FROM messages; DELETE FROM kv; DELETE FROM day_checks;');
+    await db.execAsync('DELETE FROM entries; DELETE FROM sessions; DELETE FROM decisions; DELETE FROM messages; DELETE FROM kv; DELETE FROM day_checks; DELETE FROM cue_events;');
   });
 }

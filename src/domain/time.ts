@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { CueFrequency, DayWindow, QuietPeriod } from './types';
 
 export const MINUTES_PER_DAY = 24 * 60;
@@ -100,4 +101,19 @@ export function planCues(input: CueInput): number[] {
     picked.push(minute);
   }
   return picked;
+}
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** A day key as people say it: Today, Yesterday, or Tue 22 Dec. */
+export function formatDay(dayKey: string, todayKey?: string): string {
+  const [y, m, d] = dayKey.split('-').map(Number) as [number, number, number];
+  const date = new Date(y, m - 1, d);
+  if (todayKey) {
+    if (dayKey === todayKey) return t('Today');
+    const [ty, tm, td] = todayKey.split('-').map(Number) as [number, number, number];
+    if (dayKey === dateKey(new Date(ty, tm - 1, td - 1))) return t('Yesterday');
+  }
+  return `${t(DAY_NAMES[date.getDay()]!)} ${d} ${t(MONTH_NAMES[m - 1]!)}`;
 }

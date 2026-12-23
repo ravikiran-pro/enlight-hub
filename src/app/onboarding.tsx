@@ -5,9 +5,8 @@ import { Body, Button, Chip, Display, Field, Heading, Lamp, Label, Muted, Screen
 import { formatClock, useCountdown } from '../components/timer';
 import { getPractice } from '../domain/practices';
 import { FEELING_OPTIONS, HELP_OPTIONS, ONBOARDING_STEPS, REASON_OPTIONS, TRIED_OPTIONS, buildPlan, type OnboardingStep } from '../domain/onboarding';
-import { formatMinute, planCues } from '../domain/time';
 import type { HelpStyle, Profile, ReasonForExploring, ReminderSettings } from '../domain/types';
-import { requestPermission, getPermission } from '../services/notifications';
+import { Rhythm } from '../components/Rhythm';
 import { useStore } from '../state/store';
 import { space } from '../theme';
 
@@ -234,68 +233,11 @@ function Step({ title, hint, children }: { title: string; hint?: string; childre
 }
 
 function DayStep({ days, setDays, onContinue }: { days: ReminderSettings; setDays: (d: ReminderSettings) => void; onContinue: () => void }) {
-  const c = useColors();
-  const start = days.window.startMinute;
-  const end = (days.window.startMinute + days.window.lengthMinute) % 1440;
-  const shift = (which: 'start' | 'end', delta: number) => {
-    const s = which === 'start' ? (start + delta + 1440) % 1440 : start;
-    const e = which === 'end' ? (end + delta + 1440) % 1440 : end;
-    let length = (e - s + 1440) % 1440;
-    if (length < 240) length = 240; // at least four hours
-    setDays({ ...days, window: { startMinute: s, lengthMinute: length } });
-  };
-  const preview = useMemo(
-    () => planCues({ window: days.window, quiet: days.quiet, frequency: days.frequency, random: () => 0.5 }),
-    [days],
-  );
-  const [permission, setPermission] = useState<string>('undetermined');
-  useEffect(() => {
-    void getPermission().then(setPermission);
-  }, []);
-
   return (
     <Step title="When is your day?" hint="Reminders stay inside these hours. The day can run past midnight.">
-      <Row label="Day starts" value={formatMinute(start)} onMinus={() => shift('start', -30)} onPlus={() => shift('start', 30)} />
-      <Row label="Day ends" value={formatMinute(end)} onMinus={() => shift('end', -30)} onPlus={() => shift('end', 30)} />
-      <View style={styles.chips}>
-        {(['few', 'normal', 'often'] as const).map((f) => (
-          <Chip key={f} label={f === 'few' ? 'Few' : f === 'normal' ? 'Some' : 'More'} selected={days.frequency === f} onPress={() => setDays({ ...days, frequency: f })} />
-        ))}
-      </View>
-      <Muted>Next cues in this preview: {preview.length === 0 ? 'none' : preview.map(formatMinute).join(', ')}</Muted>
-      <View style={styles.chips}>
-        <Chip label="Reminders on" selected={days.enabled} onPress={() => setDays({ ...days, enabled: true })} />
-        <Chip label="Reminders off" selected={!days.enabled} onPress={() => setDays({ ...days, enabled: false })} />
-      </View>
-      {days.enabled && permission !== 'granted' ? (
-        <Button
-          label={permission === 'denied' ? 'Notifications are off in system settings' : 'Allow gentle reminders'}
-          quiet
-          disabled={permission === 'denied'}
-          onPress={async () => setPermission(await requestPermission())}
-        />
-      ) : null}
-      <Muted style={{ color: c.muted }}>Everything works without reminders. You can change these later in Settings.</Muted>
+      <Rhythm value={days} onChange={setDays} full={false} />
       <Button label="Continue" onPress={onContinue} />
     </Step>
-  );
-}
-
-function Row({ label, value, onMinus, onPlus }: { label: string; value: string; onMinus: () => void; onPlus: () => void }) {
-  const c = useColors();
-  return (
-    <View style={[styles.row, { borderColor: c.line }]}>
-      <Body>{label}</Body>
-      <View style={styles.stepper}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Earlier, ${label}`} onPress={onMinus} style={styles.stepBtn}>
-          <Heading>−</Heading>
-        </Pressable>
-        <Body style={{ minWidth: 60, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{value}</Body>
-        <Pressable accessibilityRole="button" accessibilityLabel={`Later, ${label}`} onPress={onPlus} style={styles.stepBtn}>
-          <Heading>+</Heading>
-        </Pressable>
-      </View>
-    </View>
   );
 }
 

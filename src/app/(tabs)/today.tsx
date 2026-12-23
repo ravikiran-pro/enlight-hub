@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Body, Button, Display, Heading, Label, Lamp, Muted, Rule, Screen, useColors } from '../../components/ui';
+import { Body, Button, Display, Heading, Label, Lamp, Muted, Rule, Screen, TextLink, useColors } from '../../components/ui';
 import { EveningCard } from '../../components/EveningCard';
+import { fewer, shouldOfferFewer } from '../../domain/cues';
 import { isEvening } from '../../domain/time';
 import { t } from '../../i18n';
 import { chooseToday } from '../../domain/today';
@@ -16,7 +17,7 @@ import { space } from '../../theme';
  * and a way to change it. No dashboard, no streak.
  */
 export default function Today() {
-  const { profile, entries, decisions, sessions, reminders, ready } = useStore();
+  const { profile, entries, decisions, sessions, reminders, cues, saveReminders, ready } = useStore();
   const c = useColors();
   const [skipped, setSkipped] = useState<string | null>(null);
   const [showWhy, setShowWhy] = useState(false);
@@ -44,6 +45,16 @@ export default function Today() {
         </View>
 
         <Display raw>{profile.focusText ? trimTo(profile.focusText, 80) : t('What are you noticing today?')}</Display>
+
+        {shouldOfferFewer(cues, reminders, now.getTime()) ? (
+          <View style={{ gap: space.sm }}>
+            <Body>The last five cues passed without an answer. That is fine. Would fewer be better?</Body>
+            <View style={{ flexDirection: 'row', gap: space.lg }}>
+              <TextLink label="Send me fewer" onPress={() => void saveReminders(fewer(reminders))} />
+              <TextLink label="Choose the times myself" onPress={() => router.push('/settings')} />
+            </View>
+          </View>
+        ) : null}
 
         {isEvening(now, reminders.window) ? <EveningCard now={now} /> : null}
 
