@@ -15,6 +15,7 @@ export type PracticeKind =
   | 'urge' // rate an urge before and after a short pause
   | 'observe' // notice something and tap when it happens
   | 'write' // a short structured written reflection
+  | 'branch' // questions where each answer decides the next one
   | 'intention' // choose a reason and a planned duration before an activity
   | 'check'; // a single-tap moment (independent return, noticed, etc.)
 
@@ -44,6 +45,10 @@ export interface Practice {
   visual?: 'breath' | 'point' | 'edges' | 'rest';
   /** Written practices: which part of the moment each box fills in. */
   fields?: Array<{ part: EntryPart; label: string; placeholder: string }>;
+  /** Branching questions, for kind 'branch'. */
+  branch?: Branch;
+  /** Tags put on what is written here. 'dream' keeps it out of patterns. */
+  entryTags?: string[];
   /** Guidance that changes during the session, at a fraction of its length. */
   stages?: Array<{ at: number; text: string }>;
   /** Taps with an optional label, for noticing something that comes and goes. */
@@ -56,6 +61,25 @@ export interface Practice {
   insteadId?: string;
   /** One line of care shown before starting. */
   care?: string;
+}
+
+export interface BranchNode {
+  ask: string;
+  /** A written answer goes into this part of the moment. */
+  write?: EntryPart;
+  placeholder?: string;
+  /** Choices, each leading somewhere. The last one is used when nothing matches. */
+  options?: Array<{ label: string; to: string | null }>;
+  /** Where a chosen label is kept, if anywhere. */
+  part?: EntryPart;
+  /** Seconds of quiet looking. */
+  hold?: number;
+  to?: string | null;
+}
+
+export interface Branch {
+  start: string;
+  nodes: Record<string, BranchNode>;
 }
 
 export interface Lesson {

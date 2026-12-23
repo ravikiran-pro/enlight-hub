@@ -2,6 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { deleteEverything, restore, type Backup } from '../data/backup';
 import * as repo from '../data/repo';
+import { needsCare } from '../domain/care';
 import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
 import { sampleJourney } from '../domain/sample';
@@ -35,6 +36,11 @@ export interface StoreState {
 
 export interface StoreActions {
   reload(): Promise<void>;
+  /** True while the care page is open. Never stored. */
+  care: boolean;
+  /** Check some words on this phone. Opens the care page and returns true when they sound like danger. */
+  checkCare(...words: Array<string | null | undefined>): boolean;
+  closeCare(): void;
   saveProfile(p: Profile): Promise<void>;
   saveReminders(r: ReminderSettings): Promise<void>;
   saveConsent(c: Consent): Promise<void>;
@@ -103,6 +109,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     void reload();
   }, [reload]);
 
+  const [care, setCare] = useState(false);
+  const checkCare = useCallback((...words: Array<string | null | undefined>) => {
+    const yes = needsCare(...words);
+    if (yes) setCare(true);
+    return yes;
+  }, []);
+  const closeCare = useCallback(() => setCare(false), []);
+
   const value = useMemo<Store>(() => {
     const run = (fn: () => Promise<void>) => async () => {
       await fn();
@@ -114,12 +128,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       saveProfile: (p) => run(() => repo.saveProfile(db, p))(),
       saveReminders: (r) => run(() => repo.saveReminders(db, r))(),
       saveConsent: (c) => run(() => repo.saveConsent(db, c))(),
-      addEntry: (e) => run(() => repo.insertEntry(db, e))(),
-      updateEntry: (e) => run(() => repo.updateEntry(db, e))(),
-      saveDayCheck: (d) => run(() => repo.saveDayCheck(db, d))(),
+      care,
+      checkCare,
+      closeCare,
+      addEntry: (e) => run(async () => { await repo.insertEntry(db, e); checkCare(...wordsOf(e)); })(),
+      updateEntry: (e) => run(async () => { await repo.updateEntry(db, e); checkCare(...wordsOf(e)); })(),
+      saveDayCheck: (d) => run(async () => { await repo.saveDayCheck(db, d); checkCare(d.did, d.intended); })(),
       saveExperiment: (x) => run(() => repo.saveExperiment(db, x))(),
       removeEntry: (id) => run(() => repo.deleteEntry(db, id))(),
-      saveSession: (s) => run(() => repo.saveSession(db, s))(),
+      saveSession: (s) => run(async () => { await repo.saveSession(db, s); if (s.status !== 'active') checkCare(s.note); })(),
       removeSession: (id) => run(() => repo.deleteSession(db, id))(),
       decide: (key, change) => {
         const now = state.decisions.find((d) => d.key === key) ?? { key, status: 'suggested', wording: '', exceptionIds: [], firstMoment: null, updatedAt: 0 };
@@ -141,10 +158,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       wipe: () => run(() => deleteEverything(db))(),
       restore: (b) => run(() => restore(db, b))(),
     };
-  }, [db, reload, state]);
+  }, [db, reload, state, care, checkCare, closeCare]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
+
+const wordsOf = (e: Entry) => [e.situation, e.feeling, e.thought, e.action, e.consequence, e.intention];
 
 export function useStore(): Store {
   const v = useContext(Ctx);

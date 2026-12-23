@@ -1,3 +1,4 @@
+import { needsCare } from './care';
 import { entryTitle } from './entry';
 import type { Entry, PracticeSession, Revisit } from './types';
 
@@ -62,9 +63,10 @@ export function toRevisit(input: { sessions: PracticeSession[]; entries: Entry[]
   const inTime = (at: number) => now - at >= 28 * DAY && now - at <= 60 * DAY;
   // Only one look back a week, however much there is.
   if (input.revisits.some((r) => now - r.createdAt < 7 * DAY)) return null;
-  const found = discoveries(input.sessions).filter((d) => d.text);
+  // Something said at a very hard time is not handed back as a surprise.
+  const found = discoveries(input.sessions).filter((d) => d.text && !needsCare(d.text));
   const moments: Discovery[] = input.entries
-    .filter((e) => !e.deleted && !e.sample && !e.practiceId && e.kind === 'incident' && !e.tags.includes('dream'))
+    .filter((e) => !e.deleted && !e.sample && !e.practiceId && e.kind === 'incident' && !e.tags.includes('dream') && !needsCare(e.situation, e.feeling, e.thought, e.action, e.consequence, e.intention))
     .map((e) => ({ id: e.id, text: entryTitle(e), at: e.createdAt, practiceId: null, star: false }));
   return [...found.filter((d) => d.star), ...found.filter((d) => !d.star), ...moments].find((d) => inTime(d.at) && free(d.id)) ?? null;
 }

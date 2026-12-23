@@ -1,3 +1,4 @@
+import { INQUIRY } from './inquiry';
 import type { Practice } from './types';
 
 /**
@@ -489,6 +490,7 @@ export const PRACTICES: Practice[] = [
     care: 'This is about attention, not about what or how much you eat.',
     situationTags: ['eat', 'phone', 'automatic'],
   },
+  ...INQUIRY,
 ];
 
 const BY_ID = new Map(PRACTICES.map((p) => [p.id, p]));

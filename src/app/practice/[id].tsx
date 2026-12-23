@@ -5,6 +5,7 @@ import { AppState, Pressable, ScrollView, StyleSheet, Vibration, View } from 're
 import { Toggle } from '../../components/controls';
 import { formatClock, useCountdown } from '../../components/timer';
 import { Body, Button, Chip, Choice, Display, Field, Heading, Label, Muted, Screen, TextLink, buzz, useColors } from '../../components/ui';
+import { BranchRunner } from '../../components/BranchRunner';
 import { BodyOutline, PracticeVisual } from '../../components/visuals';
 import { newEntry } from '../../domain/entry';
 import { getPractice } from '../../domain/practices';
@@ -62,6 +63,7 @@ function leave() {
 function Runner({ practice, resumed, approach }: { practice: Practice; resumed: PracticeSession | null; approach: Approach | null }) {
   const { reminders, sessions, saveSession, removeSession, addEntry, profile, saveProfile } = useStore();
   const c = useColors();
+  const branch = practice.branch;
   const timed = practice.kind === 'timer' || practice.kind === 'urge' || practice.kind === 'observe';
 
   const [stage, setStage] = useState<Stage>(resumed ? 'active' : 'invite');
@@ -86,8 +88,8 @@ function Runner({ practice, resumed, approach }: { practice: Practice; resumed: 
   latest.current = { draft, elapsed: timer.elapsedSec, stage };
   const keep = useCallback(() => {
     const now = latest.current;
-    if (now.stage === 'active') void saveSession({ ...now.draft, plannedSec, actualSec: now.elapsed, endedAt: Date.now(), status: 'active' });
-  }, [saveSession, plannedSec]);
+    if (now.stage === 'active' && timed) void saveSession({ ...now.draft, plannedSec, actualSec: now.elapsed, endedAt: Date.now(), status: 'active' });
+  }, [saveSession, plannedSec, timed]);
   const keepRef = useRef(keep);
   keepRef.current = keep;
   useEffect(() => {
@@ -167,8 +169,9 @@ function Runner({ practice, resumed, approach }: { practice: Practice; resumed: 
         createdAt: now,
         dayKey: logicalDayKey(new Date(now), reminders.window.startMinute),
         // Only the person's words. The practice is linked by id, so its title never becomes a theme.
-        ...(practice.kind === 'write' ? written : { action: note, intention: intent ? t(intent) : '' }),
+        ...(practice.kind === 'write' || branch ? written : { action: note, intention: intent ? t(intent) : '' }),
         bodyMarks: marks,
+        tags: practice.entryTags ?? [],
         practiceId: practice.id,
       }));
     }
@@ -251,8 +254,8 @@ function Runner({ practice, resumed, approach }: { practice: Practice; resumed: 
               </View>
             )}
 
-            {timed ? (
-              <Button label="Begin" onPress={begin} />
+            {timed || branch ? (
+              <Button label="Begin" onPress={branch ? () => setStage('active') : begin} />
             ) : practice.kind === 'intention' ? (
               <View style={{ gap: space.sm }}>
                 <Button label="Continue on purpose" disabled={!intent} onPress={() => finish('completed')} />
@@ -264,7 +267,9 @@ function Runner({ practice, resumed, approach }: { practice: Practice; resumed: 
           </View>
         )}
 
-        {stage === 'active' && (
+        {stage === 'active' && branch ? <BranchRunner branch={branch} onChange={setWords} onDone={() => finish('completed')} onStop={() => finish('stopped_early')} /> : null}
+
+        {stage === 'active' && !branch && (
           <View style={{ alignItems: 'center', gap: space.lg, paddingVertical: space.md }}>
             <PracticeVisual practice={practice} running={timer.running} />
             <Display raw accessibilityRole="timer" accessibilityLabel={t('{time} left', { time: formatClock(timer.remainingSec) })} style={{ fontSize: 52, lineHeight: 60, fontVariant: ['tabular-nums'] }}>

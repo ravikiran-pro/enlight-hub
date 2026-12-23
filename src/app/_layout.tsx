@@ -9,6 +9,7 @@ import { logicalDayKey } from '../domain/time';
 import { showDraftLessons } from '../domain/lessons';
 import { DB_NAME, migrate } from '../data/db';
 import { Body, Button, Muted, Screen, TextLink, Title, setHapticsEnabled, useColors } from '../components/ui';
+import { CareSheet } from '../components/Care';
 import { ConfirmProvider } from '../components/Confirm';
 import { t } from '../i18n';
 import { DARK } from '../theme';
@@ -22,6 +23,7 @@ export default function RootLayout() {
       <StoreProvider>
         <ConfirmProvider>
           <AppShell />
+          <CareSheet />
         </ConfirmProvider>
       </StoreProvider>
     </SQLiteProvider>

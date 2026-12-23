@@ -6,5 +6,8 @@ export const SITUATIONS: Array<{ id: string; title: string; practiceIds: string[
   { id: 'talking', title: 'I keep interrupting', practiceIds: ['urge-to-interrupt', 'impulse-pause'] },
   { id: 'working', title: 'I want to practise while working', practiceIds: ['next-action', 'effort-non-forcing', 'divided-attention', 'door-anchor'] },
   { id: 'everyday', title: 'During ordinary things', practiceIds: ['eating', 'walking', 'first-reading', 'morning-intention'] },
-  { id: 'understand', title: 'I want to understand something', practiceIds: ['habit-reconstruction', 'counterexample', 'belief-investigation', 'thought-observation', 'evening-review'] },
+  { id: 'understand', title: 'I want to understand something', practiceIds: ['habit-reconstruction', 'counterexample', 'thought-observation'] },
+  { id: 'inside', title: 'Something inside me', practiceIds: ['fear-tree', 'competing-needs', 'feeling-place', 'belief-investigation'] },
+  { id: 'bigger', title: 'Bigger questions', practiceIds: ['self-enquiry', 'impermanence'] },
+  { id: 'ends', title: 'Morning and evening', practiceIds: ['dream-note', 'evening-review', 'gratitude'] },
 ];

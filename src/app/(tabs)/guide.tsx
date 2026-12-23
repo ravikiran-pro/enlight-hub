@@ -25,7 +25,7 @@ const STYLES: Array<{ id: HelpStyle; label: string }> = [
  */
 export default function Guide() {
   const db = useSQLiteContext();
-  const { profile, entries, decisions, consent, saveProfile } = useStore();
+  const { profile, entries, decisions, consent, saveProfile, checkCare } = useStore();
   const c = useColors();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -43,6 +43,8 @@ export default function Guide() {
   const send = async () => {
     const question = input.trim();
     if (!question || busy) return;
+    // Nobody in danger should be talking to a program. The words stay in the box and go nowhere.
+    if (checkCare(question)) return;
     setBusy(true);
     setInput('');
     const now = Date.now();

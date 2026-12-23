@@ -90,7 +90,8 @@ export const MIN_SUPPORT = 2;
 export function derivePatterns(entries: Entry[], decisions: PatternDecision[]): PatternCard[] {
   // A typed screen-time total says how long, not what happened, so it is not evidence.
   // Planned moments are the person's own choice: they are listed but never counted.
-  const recorded = entries.filter((e) => !e.deleted && e.kind !== 'screen_time');
+  // Dreams are kept for the person and never analysed.
+  const recorded = entries.filter((e) => !e.deleted && e.kind !== 'screen_time' && !e.tags.includes('dream'));
   const live = recorded.filter((e) => !e.planned);
   const planned = recorded.filter((e) => e.planned);
   const decisionByKey = new Map(decisions.map((d) => [d.key, d]));
