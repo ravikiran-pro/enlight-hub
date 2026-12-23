@@ -1,11 +1,12 @@
+import { TEACHINGS } from './teachings';
 import type { Lesson } from './types';
 
 /**
- * Approved lessons. Every body is an original paraphrase, never a quotation.
- * Attributed lessons link to the source so the reader can check wording and
- * context. Add a lesson here only after it has been reviewed.
+ * Lessons in Return's own words, and lessons that paraphrase a teacher. No text is a
+ * quotation. A lesson that names a teacher is shown only after a person has read it
+ * beside its source and set `approvedBy` in teachings.ts. A test enforces this.
  */
-export const LESSONS: Lesson[] = [
+const OWN: Lesson[] = [
   {
     id: 'return-first-attention',
     title: 'Attention wanders, and returning is the practice',
@@ -13,7 +14,7 @@ export const LESSONS: Lesson[] = [
       'Attention drifts within seconds of starting almost any activity. Noticing the drift is the moment of awareness. Coming back is the practice itself, not a sign of failure.',
     attribution: 'Return',
     topics: ['attention', 'drift', 'wander', 'focus', 'reading', 'phone'],
-    practiceIds: ['first-reading', 'effort-non-forcing'],
+    practiceIds: ['first-reading', 'divided-attention'],
   },
   {
     id: 'return-observe-without-control',
@@ -21,28 +22,19 @@ export const LESSONS: Lesson[] = [
     body:
       'You can watch a thought, a feeling or a sensation without trying to change it. Some people find that trying to stop thinking adds tension; others find that clear noticing softens it. Notice which applies to you.',
     attribution: 'Return',
+    contraryView: 'Others find that a clear task, such as counting breaths, makes observing easier than leaving attention free.',
     topics: ['thoughts', 'control', 'stillness', 'restless', 'silence', 'mind'],
     practiceIds: ['silent-sitting', 'thought-observation'],
   },
   {
-    id: 'return-deliberate-remembering',
-    title: 'Remembering yourself during an ordinary task',
+    id: 'return-two-ways',
+    title: 'Two ways of coming back',
     body:
-      'Ouspensky described trying to remember oneself while going about everyday activity, and noticing how quickly that attention fades into automatic reaction. The approach is to attempt the remembering briefly, then notice what happened, without assuming it always works.',
-    attribution: 'Ouspensky',
-    sourceUrl: 'https://www.gurdjieff.org/ouspensky-collin.htm',
-    topics: ['remember', 'self', 'work', 'automatic', 'reaction', 'ordinary'],
-    practiceIds: ['effort-non-forcing', 'divided-attention'],
-  },
-  {
-    id: 'return-effort',
-    title: 'The question of effort',
-    body:
-      'Krishnamurti questioned whether effort is the right way to change. He invited listeners to look closely at how effort is used, and whether it creates the tension it hopes to remove. Treat this as a question to investigate, not an answer.',
-    attribution: 'Krishnamurti',
-    sourceUrl: 'https://kfoundation.org/urgency-of-change-podcast-episode-138-krishnamurti-on-effort/',
-    topics: ['effort', 'force', 'tension', 'strain', 'work', 'stuck'],
-    practiceIds: ['effort-non-forcing'],
+      'You can bring attention back on purpose, again and again. Or you can stop steering and watch where it goes. Some people find the first one tiring, and others find the second one vague. Try both on different days and compare.',
+    attribution: 'Return',
+    contraryView: 'You may not need two ways. If one of them already works in ordinary life, keep it.',
+    topics: ['effort', 'force', 'tension', 'strain', 'attention', 'compare', 'work'],
+    practiceIds: ['effort-non-forcing', 'silent-sitting'],
   },
   {
     id: 'return-urges-change',
@@ -109,8 +101,32 @@ export const LESSONS: Lesson[] = [
   },
 ];
 
+export const LESSONS: Lesson[] = [...OWN, ...TEACHINGS];
+
 const BY_ID = new Map(LESSONS.map((l) => [l.id, l]));
+
+/** True when a lesson may be shown to everyone. */
+export function isApproved(l: Lesson): boolean {
+  return l.attribution === 'Return' || Boolean(l.review?.approvedBy);
+}
+
+let drafts = false;
+/** Lets the owner read unapproved lessons inside the app. They are always marked as drafts. */
+export function showDraftLessons(on: boolean): void {
+  drafts = on;
+}
+
+/** The lessons the app may use right now, on every screen and in every guide reply. */
+export function visibleLessons(): Lesson[] {
+  return LESSONS.filter((l) => drafts || isApproved(l));
+}
 
 export function getLesson(id: string): Lesson | undefined {
   return BY_ID.get(id);
+}
+
+/** A lesson that goes with a practice, if one may be shown. */
+export function lessonFor(practiceId: string, preferredId?: string): Lesson | undefined {
+  const open = visibleLessons();
+  return open.find((l) => l.id === preferredId) ?? open.find((l) => l.practiceIds.includes(practiceId));
 }

@@ -220,24 +220,6 @@ describe('companion', () => {
     expect(lessons.map((l) => l.id)).toEqual(expect.arrayContaining(['return-urges-change']));
   });
 
-  it('answers from approved sources and labels attributed paraphrases', async () => {
-    const q = 'How do I remember myself during ordinary work?';
-    const { lessons, practices } = retrieve(q);
-    expect(lessons[0]?.id).toBe('return-deliberate-remembering');
-    const reply = await new LocalCompanion().reply({
-      question: q,
-      style: 'gentle',
-      profile: emptyProfile(),
-      patterns: [],
-      lessons,
-      practices,
-    });
-    expect(reply.provider).toBe('local');
-    expect(reply.sourceIds).toContain('return-deliberate-remembering');
-    expect(reply.text).toContain('paraphrased by Return');
-    expect(reply.text).toContain('Ouspensky');
-  });
-
   it('never presents a pattern as a cause', async () => {
     const patterns = derivePatterns(
       [
@@ -271,9 +253,9 @@ describe('companion', () => {
   });
 
   it('explains each source, including the attribution', () => {
-    const detail = explainSources(['return-deliberate-remembering'], []);
+    const detail = explainSources(['ouspensky-two-directions'], []);
     expect(detail[0]!.detail).toContain('Ouspensky');
-    expect(getLesson('return-deliberate-remembering')?.sourceUrl).toBeDefined();
+    expect(getLesson('ouspensky-two-directions')?.sourceUrl).toBeDefined();
   });
 });
 

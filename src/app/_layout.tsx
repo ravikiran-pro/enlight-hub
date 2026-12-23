@@ -6,6 +6,7 @@ import React, { useEffect, useRef } from 'react';
 import { AppState, Platform, View } from 'react-native';
 import { cueLimit } from '../domain/experiments';
 import { logicalDayKey } from '../domain/time';
+import { showDraftLessons } from '../domain/lessons';
 import { DB_NAME, migrate } from '../data/db';
 import { setHapticsEnabled } from '../components/ui';
 import { useColors } from '../components/ui';
@@ -37,6 +38,7 @@ function AppShell() {
   useEffect(() => {
     setHapticsEnabled(profile.hapticsOn);
   }, [profile.hapticsOn]);
+  showDraftLessons(profile.showDrafts);
 
   // Plan again when settings change and whenever the app comes back: a new day, a new
   // time zone or a restarted phone may have changed what should arrive.
@@ -87,6 +89,7 @@ function AppShell() {
       >
         <Stack.Screen name="settings" options={{ headerShown: true, title: t('Settings'), headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back }} />
         <Stack.Screen name="experiment" options={{ headerShown: true, title: t('Experiment'), headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back }} />
+        <Stack.Screen name="lessons" options={{ headerShown: true, title: t('Lessons'), headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back }} />
         <Stack.Screen name="capture" options={{ presentation: 'modal', headerShown: true, title: t('A moment'), headerTintColor: c.ink, headerStyle: { backgroundColor: c.bg }, headerShadowVisible: false, headerLeft: Back }} />
         <Stack.Screen name="practice/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />

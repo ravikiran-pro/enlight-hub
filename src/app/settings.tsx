@@ -7,11 +7,11 @@ import { ScrollView, View } from 'react-native';
 import { useConfirm } from '../components/Confirm';
 import { Rhythm } from '../components/Rhythm';
 import { Toggle } from '../components/controls';
-import { Body, Button, Choice, Muted, Rule, Screen, Section, TextLink, useColors } from '../components/ui';
+import { Button, Choice, Muted, Rule, Screen, Section, TextLink, useColors } from '../components/ui';
 import { exportAll } from '../data/repo';
 import { cueLimit } from '../domain/experiments';
 import { logicalDayKey } from '../domain/time';
-import { LESSONS } from '../domain/lessons';
+import { LESSONS, isApproved } from '../domain/lessons';
 import { t } from '../i18n';
 import { COMPANION_URL } from '../services/companion-client';
 import { useStore } from '../state/store';
@@ -29,6 +29,7 @@ export default function Settings() {
   const { reminders, profile, consent, saveReminders, saveProfile, saveConsent, wipe, setSample, sampleCount, experiment } = useStore();
   const limit = cueLimit(experiment, logicalDayKey(new Date(), reminders.window.startMinute));
   const confirm = useConfirm();
+  const waiting = LESSONS.filter((l) => !isApproved(l)).length;
   const [status, setStatus] = useState<string | null>(null);
 
   const exportData = async () => {
@@ -90,14 +91,10 @@ export default function Settings() {
           <Button label="Delete everything on this phone" quiet onPress={confirmWipe} style={{ borderColor: c.danger }} />
         </Section>
 
-        <Section title="Sources and approach">
-          <Muted>Most lessons are Return’s own words. Lessons that name a teacher are paraphrases and link to their source, so you can read the original.</Muted>
-          {LESSONS.filter((l) => l.sourceUrl).map((l) => (
-            <View key={l.id} style={{ gap: 2 }}>
-              <Body style={{ fontSize: 14 }}>{l.title}</Body>
-              <Muted raw>{l.attribution} · {l.sourceUrl}</Muted>
-            </View>
-          ))}
+        <Section title="Lessons and sources">
+          <Muted>Most lessons are Return’s own words. A lesson that names a teacher is a paraphrase, links to its source and appears only after a person has checked it.</Muted>
+          <TextLink label="Open the lessons" onPress={() => router.push('/lessons')} />
+          {waiting > 0 ? <Toggle label={t('Show {n} drafts waiting for approval', { n: waiting })} value={profile.showDrafts} onChange={(v) => void saveProfile({ ...profile, showDrafts: v })} /> : null}
         </Section>
 
         <Rule />

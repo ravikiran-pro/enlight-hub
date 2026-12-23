@@ -1,7 +1,8 @@
-import { getLesson, LESSONS } from './lessons';
+import { getLesson, isApproved, visibleLessons } from './lessons';
 import { PRACTICES, getPractice } from './practices';
 import type { PatternCard } from './patterns';
 import { labelOf } from './patterns';
+import { t } from '../i18n';
 import type { HelpStyle, Lesson, Practice, Profile } from './types';
 
 export interface CompanionRequest {
@@ -56,7 +57,7 @@ function tokens(text: string): string[] {
  */
 export function retrieve(question: string, limit = 2): { lessons: Lesson[]; practices: Practice[] } {
   const words = new Set(tokens(question));
-  const scored = LESSONS.map((lesson) => {
+  const scored = visibleLessons().map((lesson) => {
     let score = 0;
     for (const t of lesson.topics) if (words.has(t)) score += 2;
     for (const w of tokens(lesson.title)) if (words.has(w)) score += 1;
@@ -69,14 +70,13 @@ export function retrieve(question: string, limit = 2): { lessons: Lesson[]; prac
   const lessons = scored.slice(0, limit).map((x) => x.lesson);
   const practiceIds = new Set(lessons.flatMap((l) => l.practiceIds));
   const practices = PRACTICES.filter((p) => practiceIds.has(p.id) || p.situationTags.some((t) => words.has(t)))
-    .filter((p) => p.phase === 'First app' || p.phase === 'Pilot')
     .slice(0, 3);
   return { lessons, practices };
 }
 
 function attributionNote(lesson: Lesson): string {
   if (lesson.attribution === 'Return') return '';
-  return ` (${lesson.attribution}, paraphrased by Return. Read the source to check the wording and context.)`;
+  return ` (${t('{name}, paraphrased by Return. Read the source to check the wording and context.', { name: lesson.attribution })})`;
 }
 
 /**
@@ -96,7 +96,7 @@ export class LocalCompanion implements CompanionProvider {
 
     if (pattern && pattern.status !== 'rejected') {
       sourceIds.push(pattern.key);
-      parts.push(`${pattern.sentence} Does that match what happened, or is something missing?`);
+      parts.push(`${pattern.sentence} ${t('Does that match what happened, or is something missing?')}`);
     }
 
     if (lesson) {
@@ -105,27 +105,31 @@ export class LocalCompanion implements CompanionProvider {
 
     switch (req.style) {
       case 'gentle':
-        if (lesson) parts.unshift(`${lesson.title}. ${lesson.body}${attributionNote(lesson)}`);
-        if (practice) parts.push(`You could try “${practice.title}” for about ${Math.max(1, Math.round(practice.durationSec / 60))} minute${practice.durationSec > 60 ? 's' : ''}. Take it slowly.`);
+        if (lesson) parts.unshift(`${t(lesson.title)}. ${t(lesson.body)}${attributionNote(lesson)}`);
+        if (practice) parts.push(practice.durationSec > 0 ? t('You could try “{title}”, about {n} min. Take it slowly.', { title: t(practice.title), n: Math.max(1, Math.round(practice.durationSec / 60)) }) : t('You could try “{title}”. Take it slowly.', { title: t(practice.title) }));
         break;
       case 'direct':
-        if (practice) parts.push(`Test it: ${practice.invitation} Then answer: ${practice.followUp}`);
-        if (lesson) parts.push(`The idea behind it: ${lesson.body}${attributionNote(lesson)}`);
+        if (practice) parts.push(t('Test it: {a} Then answer: {b}', { a: t(practice.invitation), b: t(practice.followUp) }));
+        if (lesson) parts.push(`${t('The idea behind it:')} ${t(lesson.body)}${attributionNote(lesson)}`);
         break;
       case 'quiet':
-        if (practice) parts.push(`${practice.invitation}`);
+        if (practice) parts.push(t(practice.invitation));
         break;
       case 'comparative': {
-        const others = req.lessons.slice(0, 2);
+        // Two different voices when there are two, otherwise the two closest lessons.
+        const first = req.lessons[0];
+        const second = req.lessons.find((l) => l.attribution !== first?.attribution) ?? req.lessons[1];
+        const others = first && second ? [first, second] : [];
         if (others.length >= 2) {
           parts.push(
             others
-              .map((l) => `${l.title}: ${l.body}${attributionNote(l)}`)
-              .join(' Compare the two: which one fits the moment you described?'),
+              .map((l) => `${t(l.title)}: ${t(l.body)}${attributionNote(l)}`)
+              .join('\n\n')
+              .concat(`\n\n${t('They do not agree, and that is fine. Which one fits the moment you described?')}`),
           );
           others.forEach((l) => sourceIds.push(l.id));
         } else if (lesson) {
-          parts.push(`${lesson.title}. ${lesson.body}${attributionNote(lesson)} Would a second, different approach help?`);
+          parts.push(`${t(lesson.title)}. ${t(lesson.body)}${attributionNote(lesson)}${lesson.contraryView ? `\n\n${t('Another view:')} ${t(lesson.contraryView)}` : ''}`);
         }
         break;
       }
@@ -133,7 +137,7 @@ export class LocalCompanion implements CompanionProvider {
 
     if (parts.length === 0) {
       parts.push(
-        'I do not have a specific approach for that yet. Tell me about the last moment it came up: what happened just before, and what you did next. Meanwhile, try a short attention exercise.',
+        t('I do not have a specific approach for that yet. Tell me about the last moment it came up: what happened just before, and what you did next. Meanwhile, try a short attention exercise.'),
       );
       const fallback = getPractice('first-reading');
       if (fallback) sourceIds.push(fallback.id);
@@ -158,15 +162,15 @@ export function explainSources(sourceIds: string[], patterns: PatternCard[]): Ar
     if (lesson) {
       return {
         id,
-        title: lesson.title,
+        title: t(lesson.title),
         detail: lesson.attribution === 'Return'
-          ? 'An approved Return lesson, written in original words.'
-          : `An approved lesson paraphrasing ${lesson.attribution}. Source: ${lesson.sourceUrl ?? 'not recorded'}`,
+          ? t('A Return lesson, in our own words.')
+          : `${isApproved(lesson) ? '' : `${t('Draft, not yet approved.')} `}${t('Our paraphrase of {name}. Source: {url}', { name: lesson.attribution, url: lesson.sourceUrl ?? '' })}`,
       };
     }
     const practice = getPractice(id);
     if (practice) {
-      return { id, title: practice.title, detail: `A practice from the ${practice.area} area (${practice.phase}).` };
+      return { id, title: t(practice.title), detail: t('A practice from the Return library.') };
     }
     const pattern = patterns.find((p) => p.key === id);
     if (pattern) {
@@ -176,6 +180,6 @@ export function explainSources(sourceIds: string[], patterns: PatternCard[]): Ar
         detail: pattern.sentence,
       };
     }
-    return { id, title: id, detail: 'Source not found in the current library.' };
+    return { id, title: id, detail: t('Source not found in the current library.') };
   });
 }

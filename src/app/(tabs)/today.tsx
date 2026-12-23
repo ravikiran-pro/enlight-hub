@@ -9,6 +9,7 @@ import { EveningCard } from '../../components/EveningCard';
 import { fewer, shouldOfferFewer } from '../../domain/cues';
 import { isEvening } from '../../domain/time';
 import { t } from '../../i18n';
+import { lessonFor } from '../../domain/lessons';
 import { chooseToday } from '../../domain/today';
 import { explainSources } from '../../domain/companion';
 import { derivePatterns } from '../../domain/patterns';
@@ -31,6 +32,7 @@ export default function Today() {
     [profile, entries, decisions, recent, skipped, sessions],
   );
 
+  const lesson = lessonFor(choice.practice.id, choice.practice.lessonId);
   const now = useNow();
   const hour = now.getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
@@ -83,6 +85,7 @@ export default function Today() {
                 </Pressable>
               ) : null}
             </View>
+            {lesson ? <TextLink label={t('A short lesson: {title}', { title: t(lesson.title) })} onPress={() => router.push(`/lessons?id=${lesson.id}`)} /> : null}
             {showWhy && basis ? (
               <View style={{ gap: space.xs }}>
                 <Body style={{ fontSize: 15 }}>{basis.sentence}</Body>

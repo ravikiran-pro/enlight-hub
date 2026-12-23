@@ -71,6 +71,20 @@ export interface Lesson {
   topics: string[];
   /** Practice ids this lesson leads to. */
   practiceIds: string[];
+  /** Another way to see it. Required when a teacher is named. */
+  contraryView?: string;
+  /** What this idea cannot tell you. Required when a teacher is named. */
+  limits?: string;
+  /** Exactly where in the source the idea is found. */
+  sourceNote?: string;
+  /** What may be reused from the source. */
+  rights?: string;
+  review?: {
+    /** The day the paraphrase was compared with the source page. */
+    comparedOn: string;
+    /** Who read and approved it. Null keeps it out of the app. */
+    approvedBy: string | null;
+  };
 }
 
 export type ReasonForExploring =
@@ -157,6 +171,8 @@ export interface Profile {
   themeMode: 'system' | 'light' | 'dark';
   hapticsOn: boolean;
   sound: SoundSettings;
+  /** Show lessons that are still waiting for approval, marked as drafts. */
+  showDrafts: boolean;
 }
 
 export interface SoundSettings {

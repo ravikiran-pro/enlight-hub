@@ -174,7 +174,7 @@ export const PRACTICES: Practice[] = [
     followUp: 'Which helped in this context? Did effort create strain?',
     area: 'Inquiry',
     phase: 'Pilot',
-    lessonId: 'return-effort',
+    lessonId: 'return-two-ways',
     stages: [
       { at: 0, text: 'Bring attention back on purpose, each time it leaves.' },
       { at: 0.5, text: 'Now stop steering. Let attention go where it goes, and watch.' },
