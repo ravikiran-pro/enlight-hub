@@ -68,7 +68,7 @@ export default function ExperimentScreen() {
 
 function Start({ today, onStart }: { today: string; onStart: (x: Experiment) => Promise<void> }) {
   const { profile } = useStore();
-  const [defId, setDefId] = useState(EXPERIMENTS[0]!.id);
+  const [defId, setDefId] = useState('fade-14');
   const [situation, setSituation] = useState('');
   const [intention, setIntention] = useState('');
   const options = [...new Set([...profile.preferredPracticeIds.filter((p) => p !== 'first-reading'), ...CHOICES])].slice(0, 8);
@@ -86,10 +86,12 @@ function Start({ today, onStart }: { today: string; onStart: (x: Experiment) => 
       </View>
       <Field label="Which situation do you want to watch?" value={situation} onChangeText={setSituation} placeholder="After I reply to a message" />
       <Field label="What would you like to do instead?" value={intention} onChangeText={setIntention} placeholder="Put the phone down" />
-      <View style={{ gap: space.sm }}>
-        <Muted>One practice to try</Muted>
-        <View style={styles.chips}>{options.map((id) => <Chip key={id} label={getPractice(id)?.title ?? id} selected={practiceId === id} onPress={() => setPracticeId(id)} />)}</View>
-      </View>
+      {def.ownPractice ? (
+        <View style={{ gap: space.sm }}>
+          <Muted>One practice to try</Muted>
+          <View style={styles.chips}>{options.map((id) => <Chip key={id} label={getPractice(id)?.title ?? id} selected={practiceId === id} onPress={() => setPracticeId(id)} />)}</View>
+        </View>
+      ) : null}
       <Button label="Start today" disabled={!situation.trim()} onPress={() => void onStart({ id: `x-${Date.now()}`, defId, situation: situation.trim(), intention: intention.trim(), practiceId, startDay: today, status: 'running', fadeAgreed: null, pausedOn: null, pausedDays: 0, createdAt: Date.now() })} />
       <Muted>You can pause or stop at any time, and nothing is lost. A missed day is only a missed day.</Muted>
     </View>

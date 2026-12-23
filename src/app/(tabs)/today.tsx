@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Body, Button, Display, Heading, Label, Lamp, Muted, Rule, Screen, TextLink, useColors } from '../../components/ui';
 import { useNow } from '../../components/useNow';
 import { ExperimentCard } from '../../components/ExperimentCard';
+import { RevisitCard } from '../../components/RevisitCard';
 import { ResumeCard } from '../../components/ResumeCard';
 import { EveningCard } from '../../components/EveningCard';
 import { fewer, shouldOfferFewer } from '../../domain/cues';
@@ -64,6 +65,7 @@ export default function Today() {
         ) : null}
 
         {isEvening(now, reminders.window) ? <EveningCard now={now} /> : null}
+        <RevisitCard now={now} />
 
         <View style={[styles.block, { borderColor: c.line }]}>
           <Label>{experiment ? 'Or, if you like' : 'Today’s practice'}</Label>
@@ -76,11 +78,11 @@ export default function Today() {
           <View style={{ gap: space.sm, marginTop: space.sm }}>
             <Button label="Start" quiet={experiment !== null} onPress={() => router.push(`/practice/${choice.practice.id}`)} />
             <View style={styles.row}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Choose a different experiment" onPress={() => setSkipped(choice.practice.id)} hitSlop={10}>
+              <Pressable accessibilityRole="button" accessibilityLabel={t('Different one')} onPress={() => setSkipped(choice.practice.id)} hitSlop={10}>
                 <Muted style={{ color: c.accent }}>Different one</Muted>
               </Pressable>
               {basis ? (
-                <Pressable accessibilityRole="button" accessibilityLabel="Why is this suggested?" onPress={() => setShowWhy((v) => !v)} hitSlop={10}>
+                <Pressable accessibilityRole="button" accessibilityLabel={t('Why this?')} onPress={() => setShowWhy((v) => !v)} hitSlop={10}>
                   <Muted style={{ color: c.accent }}>{showWhy ? 'Hide why' : 'Why this?'}</Muted>
                 </Pressable>
               ) : null}
@@ -104,12 +106,12 @@ export default function Today() {
               <Pressable
                 key={p.id}
                 accessibilityRole="button"
-                accessibilityLabel={`Start ${p.title}`}
+                accessibilityLabel={`${t('Start')}: ${t(p.title)}`}
                 onPress={() => router.push(`/practice/${p.id}`)}
                 style={[styles.alt, { borderColor: c.line }]}
               >
                 <Body>{p.title}</Body>
-                <Muted>{p.area}{p.durationSec > 0 ? ` · ${Math.max(1, Math.round(p.durationSec / 60))} min` : ''}</Muted>
+                <Muted raw>{t(p.area)}{p.durationSec > 0 ? ` · ${t('{n} min', { n: Math.max(1, Math.round(p.durationSec / 60)) })}` : ''}</Muted>
               </Pressable>
             ))}
           </View>
@@ -117,10 +119,11 @@ export default function Today() {
 
         <Rule />
         {experiment ? null : <TextLink label="Try something over several days" onPress={() => router.push('/experiment')} />}
-        <Pressable accessibilityRole="button" accessibilityLabel="Ask the guide about today" onPress={() => router.push('/(tabs)/guide')} style={{ paddingVertical: space.sm }}>
+        <TextLink label="What you have done and found" onPress={() => router.push('/history')} />
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Ask the guide something')} onPress={() => router.push('/(tabs)/guide')} style={{ paddingVertical: space.sm }}>
           <Body style={{ color: c.accent }}>Ask the guide something →</Body>
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open settings" onPress={() => router.push('/settings')} style={{ paddingVertical: space.sm }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Settings, privacy and your data')} onPress={() => router.push('/settings')} style={{ paddingVertical: space.sm }}>
           <Muted>Settings, privacy and your data</Muted>
         </Pressable>
       </ScrollView>

@@ -169,10 +169,22 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    // Module 12: looking again at something found about a month ago.
+    version: 8,
+    up: `
+      CREATE TABLE revisits (
+        target_id TEXT PRIMARY KEY NOT NULL,
+        answer TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        created_at INTEGER NOT NULL
+      );
+    `,
+  },
 ];
 
 /** Every table that holds the person's data. Export, restore and full deletion use this list. */
-export const TABLES = ['kv', 'entries', 'sessions', 'decisions', 'messages', 'day_checks', 'cue_events', 'experiments', 'review_views'] as const;
+export const TABLES = ['kv', 'entries', 'sessions', 'decisions', 'messages', 'day_checks', 'cue_events', 'experiments', 'review_views', 'revisits'] as const;
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');

@@ -8,6 +8,7 @@ import { Body, Button, Chip, Choice, Display, Field, Heading, Label, Muted, Scre
 import { BodyOutline, PracticeVisual } from '../../components/visuals';
 import { newEntry } from '../../domain/entry';
 import { getPractice } from '../../domain/practices';
+import { guidanceLevel } from '../../domain/history';
 import { STOP_REASONS, newSession, stageAt } from '../../domain/session';
 import { logicalDayKey } from '../../domain/time';
 import { APPROACH_TEXT, approachFor } from '../../domain/experiments';
@@ -59,7 +60,7 @@ function leave() {
  * starts, so a call or a closed app never loses it.
  */
 function Runner({ practice, resumed, approach }: { practice: Practice; resumed: PracticeSession | null; approach: Approach | null }) {
-  const { reminders, saveSession, removeSession, addEntry, profile, saveProfile } = useStore();
+  const { reminders, sessions, saveSession, removeSession, addEntry, profile, saveProfile } = useStore();
   const c = useColors();
   const timed = practice.kind === 'timer' || practice.kind === 'urge' || practice.kind === 'observe';
 
@@ -75,7 +76,9 @@ function Runner({ practice, resumed, approach }: { practice: Practice; resumed: 
 
   const timer = useCountdown(plannedSec, resumed?.actualSec ?? 0);
   const sound = profile.sound;
-  const guidance = stageAt(practice, timer.elapsedSec, plannedSec);
+  // Instructions step back as the practice becomes familiar. They are one tap away.
+  const [level, setLevel] = useState(() => guidanceLevel(sessions, practice.id));
+  const guidance = level === 'quiet' ? null : stageAt(practice, timer.elapsedSec, plannedSec);
   const fields = practice.fields ?? DEFAULT_FIELDS;
 
   // Keep what has happened so far, every 15 seconds and whenever the app is left.
@@ -196,7 +199,12 @@ function Runner({ practice, resumed, approach }: { practice: Practice; resumed: 
                 <Muted>{APPROACH_TEXT[draft.approach].text}</Muted>
               </View>
             ) : null}
-            <Steps steps={practice.steps} />
+            {level === 'full' ? <Steps steps={practice.steps} /> : (
+              <View style={{ gap: space.xs }}>
+                <Muted>{level === 'quiet' ? 'You know this one, so it stays quiet now.' : 'You have done this before, so here is only the short version.'}</Muted>
+                <TextLink label="Guide me again" onPress={() => setLevel('full')} />
+              </View>
+            )}
             {practice.care ? <Muted>{practice.care}</Muted> : null}
             {practice.insteadId ? <TextLink label="Try something else instead" onPress={() => router.replace(`/practice/${practice.insteadId}`)} /> : null}
 
@@ -268,8 +276,10 @@ function Runner({ practice, resumed, approach }: { practice: Practice; resumed: 
               <Heading accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>{guidance}</Heading>
             ) : practice.phoneAway ? (
               <Heading style={{ textAlign: 'center' }}>Put the phone away now. It vibrates at the end.</Heading>
-            ) : (
+            ) : level === 'full' ? (
               <Steps steps={practice.steps} center />
+            ) : (
+              <TextLink label="Guide me again" onPress={() => setLevel('full')} />
             )}
             {practice.tap && !timer.done ? (
               <View style={{ alignSelf: 'stretch', gap: space.sm }}>

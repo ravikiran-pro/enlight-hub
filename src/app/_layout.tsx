@@ -35,6 +35,7 @@ const PAGES: Array<[string, string]> = [
   ['lessons', 'Lessons'],
   ['privacy', 'Privacy'],
   ['share', 'Share'],
+  ['history', 'What you found'],
 ];
 
 /** Side effects that depend on stored settings: cue scheduling, haptics and notification taps. */

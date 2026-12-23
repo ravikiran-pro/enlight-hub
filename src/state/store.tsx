@@ -5,7 +5,7 @@ import * as repo from '../data/repo';
 import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
 import { sampleJourney } from '../domain/sample';
-import type { Consent, CueEvent, DayCheck, Entry, PatternDecision, PracticeSession, Profile, ReminderSettings, ReviewView } from '../domain/types';
+import type { Consent, CueEvent, DayCheck, Entry, PatternDecision, PracticeSession, Profile, ReminderSettings, ReviewView, Revisit } from '../domain/types';
 
 /**
  * App-wide data. Everything is read from SQLite and kept in memory for rendering.
@@ -29,6 +29,7 @@ export interface StoreState {
   /** The experiment that is running or paused, if any. */
   experiment: Experiment | null;
   reviews: ReviewView[];
+  revisits: Revisit[];
   sampleCount: number;
 }
 
@@ -47,6 +48,7 @@ export interface StoreActions {
   /** Change part of a decision about a pattern. The rest is kept. */
   decide(key: string, change: Partial<Omit<PatternDecision, 'key'>>): Promise<void>;
   saveReviewView(v: ReviewView): Promise<void>;
+  saveRevisit(r: Revisit): Promise<void>;
   setSample(on: boolean): Promise<void>;
   wipe(): Promise<void>;
   /** Replace everything on this phone with a checked backup. */
@@ -71,6 +73,7 @@ const EMPTY: StoreState = {
   experiments: [],
   experiment: null,
   reviews: [],
+  revisits: [],
   sampleCount: 0,
 };
 
@@ -79,7 +82,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<StoreState>(EMPTY);
 
   const reload = useCallback(async () => {
-    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, experiments, reviews, sampleCount] = await Promise.all([
+    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, experiments, reviews, revisits, sampleCount] = await Promise.all([
       repo.loadProfile(db),
       repo.loadReminders(db),
       repo.loadConsent(db),
@@ -90,9 +93,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       repo.listCueEvents(db),
       repo.listExperiments(db),
       repo.listReviewViews(db),
+      repo.listRevisits(db),
       repo.loadSampleMode(db),
     ]);
-    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, experiments, experiment: experiments.find((x) => x.status === 'running' || x.status === 'paused') ?? null, reviews, sampleCount });
+    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, experiments, experiment: experiments.find((x) => x.status === 'running' || x.status === 'paused') ?? null, reviews, revisits, sampleCount });
   }, [db]);
 
   useEffect(() => {
@@ -121,6 +125,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const now = state.decisions.find((d) => d.key === key) ?? { key, status: 'suggested', wording: '', exceptionIds: [], firstMoment: null, updatedAt: 0 };
         return run(() => repo.saveDecision(db, { ...now, ...change, updatedAt: Date.now() }))();
       },
+      saveRevisit: (r) => run(() => repo.saveRevisit(db, r))(),
       saveReviewView: (v) => run(() => repo.saveReviewView(db, v))(),
       setSample: (on) =>
         run(async () => {

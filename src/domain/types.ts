@@ -301,6 +301,15 @@ export interface ReviewView {
   createdAt: number;
 }
 
+/** A discovery looked at again after about a month. */
+export interface Revisit {
+  /** The session or moment it belongs to. */
+  targetId: string;
+  answer: 'same' | 'changed' | 'later';
+  note: string;
+  createdAt: number;
+}
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'companion';

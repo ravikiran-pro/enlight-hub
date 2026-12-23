@@ -12,6 +12,7 @@ import type {
   Profile,
   ReminderSettings,
   ReviewView,
+  Revisit,
   LinkStatus,
 } from '../domain/types';
 
@@ -420,6 +421,13 @@ export async function listReviewViews(db: SQLiteDatabase): Promise<ReviewView[]>
     changed: r.changed as ReviewView['changed'],
     createdAt: r.created_at as number,
   }));
+}
+
+export const saveRevisit = (db: SQLiteDatabase, r: Revisit) => put(db, 'revisits', { target_id: r.targetId, answer: r.answer, note: r.note, created_at: r.createdAt });
+
+export async function listRevisits(db: SQLiteDatabase): Promise<Revisit[]> {
+  const rows = await db.getAllAsync<Row>('SELECT * FROM revisits ORDER BY created_at DESC');
+  return rows.map((r) => ({ targetId: r.target_id as string, answer: r.answer as Revisit['answer'], note: r.note as string, createdAt: r.created_at as number }));
 }
 
 /* ---------- chat ---------- */
