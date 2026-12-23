@@ -63,6 +63,12 @@
         }
       ],
       "./plugins/with-nfc-links"
-    ]
+    ],
+    "owner": "ravikiranms1",
+    "extra": {
+      "eas": {
+        "projectId": "00df9369-575e-4c86-bee0-3a4e00456457"
+      }
+    }
   }
 }
