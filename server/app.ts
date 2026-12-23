@@ -16,6 +16,8 @@ export interface AppOptions {
   /** Set when a hosting service’s own proxy sits in front. */
   trustProxy?: boolean;
   /** Other parts of the service, such as circles. Returns true when it answered. */
+  /** Remove this install from those other parts too. */
+  forget?: (token: string) => void;
   also?: (req: IncomingMessage, res: ServerResponse, body: unknown) => Promise<boolean>;
 }
 
@@ -85,6 +87,7 @@ export function createApp(o: AppOptions): Server {
           return token ? send(res, 200, { token }) : send(res, 429, { error: 'day' });
         }
         if (req.method === 'DELETE' && path === '/install') {
+          o.forget?.(bearer(req));
           o.ledger.leave(bearer(req));
           return send(res, 200, { ok: true });
         }

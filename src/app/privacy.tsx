@@ -18,7 +18,7 @@ export default function Privacy() {
         <Section title="What can leave it">
           <Body>Only what you send yourself: an export, a summary or a problem report. You see all of it before it goes, and you choose who gets it.</Body>
           <Body>AI replies are off until you turn them on. When they are on, you see the exact text before each question is sent. You can turn them off again at any time.</Body>
-          <Body>Circles are optional. If you join one, it receives the name you choose and the counts you agree to share. Nothing you write is included.</Body>
+          <Body>Circles are optional. If you join one, it receives the name you choose, a set phrase and the number you agree to share. Nothing you write in the app is included.</Body>
         </Section>
         <Section title="Permissions">
           <Body>Notifications, for reminders. The microphone, only while you record a voice note. Phone usage, only if you turn it on. Everything else works without them.</Body>

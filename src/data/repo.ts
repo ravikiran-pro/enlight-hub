@@ -3,6 +3,7 @@ import type { Routine, RoutineStep } from '../domain/routines';
 import { dateKey } from '../domain/time';
 import type { UsageTotal } from '../domain/usage';
 import type { MemoryFact } from '../domain/ai-request';
+import type { Retreat } from '../domain/retreat';
 import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
 import type {
@@ -491,6 +492,11 @@ export const saveInstall = (db: SQLiteDatabase, token: string) => setKV(db, 'ins
 export async function forgetInstall(db: SQLiteDatabase): Promise<void> {
   await db.runAsync("DELETE FROM kv WHERE key = 'install'");
 }
+
+/* ---------- a quiet half day ---------- */
+
+export const loadRetreat = async (db: SQLiteDatabase): Promise<Retreat | null> => (await getKV<{ now: Retreat | null }>(db, 'retreat', { now: null })).now;
+export const saveRetreat = (db: SQLiteDatabase, r: Retreat | null) => setKV(db, 'retreat', { now: r });
 
 /* ---------- chat ---------- */
 

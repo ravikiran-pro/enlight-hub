@@ -20,7 +20,7 @@ const WHEN = { before: 'Before the action', during: 'During the action', after: 
  */
 export default function Pause() {
   const c = useColors();
-  const { reminders, addEntry, routines } = useStore();
+  const { reminders, addEntry, routines, retreat } = useStore();
   const [timing, setTiming] = useState<'before' | 'during' | 'after' | null>(null);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
@@ -85,6 +85,8 @@ export default function Pause() {
             </View>
           ))}
           <TextLink label="Make a sequence" onPress={() => router.push('/routine')} />
+          <TextLink label={retreat ? 'Go back to your quiet half day' : 'A quiet half day'} onPress={() => router.push('/retreat')} />
+          <TextLink label="Practise alongside others" onPress={() => router.push('/circles')} />
         </View>
         <Rule />
 

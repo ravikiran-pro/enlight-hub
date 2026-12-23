@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { forgetInstall, loadInstall, saveInstall } from '../data/repo';
+import type { CircleView } from '../domain/circles';
 import { checkReply, type AiReply, type AiRequest } from '../domain/ai';
 
 /**
@@ -17,7 +18,7 @@ const NOTICE: Record<string, string> = {
 };
 const OTHERWISE = 'The service did not give a good answer. This one comes from your phone.';
 
-async function call(path: string, method: string, token: string | null, body?: unknown, ms = 30_000): Promise<Response> {
+export async function call(path: string, method: string, token: string | null, body?: unknown, ms = 30_000): Promise<Response> {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), ms);
   try {
@@ -59,6 +60,21 @@ export async function askService(db: SQLiteDatabase, request: AiRequest): Promis
 }
 
 /** Ask the service to forget this install. The phone forgets it either way. */
+/** One request about circles. Returns null when there is no connection, or a short reason. */
+export async function askCircles(db: SQLiteDatabase, path: string, body?: unknown): Promise<{ circles: CircleView[] } | { error: string }> {
+  if (!COMPANION_URL) return { error: 'off' };
+  try {
+    const token = await installToken(db);
+    if (!token) return { error: 'day' };
+    const res = await call(`/circles${path}`, body === undefined ? 'GET' : 'POST', token, body, 12_000);
+    const data = (await res.json()) as { circles?: CircleView[]; error?: string };
+    if (res.status === 401) await forgetInstall(db);
+    return res.ok && data.circles ? { circles: data.circles } : { error: data.error ?? 'other' };
+  } catch {
+    return { error: 'offline' };
+  }
+}
+
 export async function leaveService(db: SQLiteDatabase): Promise<void> {
   const token = await loadInstall(db);
   if (token && COMPANION_URL) await call('/install', 'DELETE', token, undefined, 5000).catch(() => undefined);

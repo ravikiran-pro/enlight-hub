@@ -60,6 +60,10 @@ export class Ledger {
     return token;
   }
 
+  knows(token: string): boolean {
+    return token !== '' && hash(token) in this.state.installs;
+  }
+
   leave(token: string): void {
     delete this.state.installs[hash(token)];
     this.save();

@@ -8,6 +8,7 @@ import { emptyProfile } from '../domain/onboarding';
 import type { Routine } from '../domain/routines';
 import type { MemoryFact } from '../domain/ai-request';
 import { leaveService } from '../services/companion-client';
+import type { Retreat } from '../domain/retreat';
 import type { UsageTotal } from '../domain/usage';
 import { sampleJourney } from '../domain/sample';
 import type { Consent, CueEvent, DayCheck, Entry, PatternDecision, PracticeSession, Profile, ReminderSettings, ReviewView, Revisit } from '../domain/types';
@@ -38,6 +39,7 @@ export interface StoreState {
   routines: Routine[];
   usage: UsageTotal[];
   facts: MemoryFact[];
+  retreat: Retreat | null;
   sampleCount: number;
 }
 
@@ -63,6 +65,7 @@ export interface StoreActions {
   decide(key: string, change: Partial<Omit<PatternDecision, 'key'>>): Promise<void>;
   saveReviewView(v: ReviewView): Promise<void>;
   saveRevisit(r: Revisit): Promise<void>;
+  saveRetreat(r: Retreat | null): Promise<void>;
   saveFact(f: MemoryFact): Promise<void>;
   removeFact(id: string): Promise<void>;
   saveUsage(rows: UsageTotal[]): Promise<void>;
@@ -97,6 +100,7 @@ const EMPTY: StoreState = {
   routines: [],
   usage: [],
   facts: [],
+  retreat: null,
   sampleCount: 0,
 };
 
@@ -105,7 +109,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<StoreState>(EMPTY);
 
   const reload = useCallback(async () => {
-    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, experiments, reviews, revisits, routines, usage, facts, sampleCount] = await Promise.all([
+    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, experiments, reviews, revisits, routines, usage, facts, retreat, sampleCount] = await Promise.all([
       repo.loadProfile(db),
       repo.loadReminders(db),
       repo.loadConsent(db),
@@ -120,9 +124,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       repo.listRoutines(db),
       repo.listUsage(db),
       repo.listFacts(db),
+      repo.loadRetreat(db),
       repo.loadSampleMode(db),
     ]);
-    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, experiments, experiment: experiments.find((x) => x.status === 'running' || x.status === 'paused') ?? null, reviews, revisits, routines, usage, facts, sampleCount });
+    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, experiments, experiment: experiments.find((x) => x.status === 'running' || x.status === 'paused') ?? null, reviews, revisits, routines, usage, facts, retreat, sampleCount });
   }, [db]);
 
   useEffect(() => {
@@ -164,6 +169,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const now = state.decisions.find((d) => d.key === key) ?? { key, status: 'suggested', wording: '', exceptionIds: [], firstMoment: null, updatedAt: 0 };
         return run(() => repo.saveDecision(db, { ...now, ...change, updatedAt: Date.now() }))();
       },
+      saveRetreat: (r) => run(() => repo.saveRetreat(db, r))(),
       saveFact: (f) => run(async () => { await repo.saveFact(db, f); checkCare(f.text); })(),
       removeFact: (id) => run(() => repo.deleteFact(db, id))(),
       saveUsage: (rows) => run(() => repo.saveUsage(db, rows))(),
