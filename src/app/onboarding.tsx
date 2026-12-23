@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Pressable, View } from 'react-native';
 import { Body, Button, Chip, Display, Field, Heading, Lamp, Label, Muted, Screen, Title, buzz, useColors } from '../components/ui';
+import { newSession } from '../domain/session';
 import { formatClock, useCountdown } from '../components/timer';
 import { getPractice } from '../domain/practices';
 import { FEELING_OPTIONS, HELP_OPTIONS, ONBOARDING_STEPS, REASON_OPTIONS, TRIED_OPTIONS, buildPlan, type OnboardingStep } from '../domain/onboarding';
@@ -168,19 +169,7 @@ export default function Onboarding() {
           <FirstPractice
             onDone={async (note, status, actualSec, plannedSec) => {
               const now = Date.now();
-              await store.addSession({
-                id: `s-${now}`,
-                practiceId: 'first-reading',
-                startedAt: now - actualSec * 1000,
-                endedAt: now,
-                plannedSec,
-                actualSec,
-                status,
-                note,
-                star: false,
-                urgeBefore: null,
-                urgeAfter: null,
-              });
+              await store.saveSession(newSession({ id: `s-${now}`, practiceId: 'first-reading', startedAt: now - actualSec * 1000, endedAt: now, plannedSec, actualSec, status, note }));
               setPracticeNote(note);
               await goTo(step + 1);
             }}

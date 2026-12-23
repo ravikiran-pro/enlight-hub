@@ -1,3 +1,4 @@
+import { newSession } from '../src/domain/session';
 import { newEntry } from '../src/domain/entry';
 import { buildPlan, emptyProfile } from '../src/domain/onboarding';
 import { LESSONS, getLesson } from '../src/domain/lessons';
@@ -205,8 +206,8 @@ describe('weekly review', () => {
 
   it('counts recorded entries and completed practice, ignoring stopped sessions', () => {
     const sessions: PracticeSession[] = [
-      { id: 's1', practiceId: 'silent-sitting', startedAt: NOW - DAY, endedAt: NOW - DAY + 300_000, plannedSec: 300, actualSec: 300, status: 'completed', note: '', star: true, urgeBefore: null, urgeAfter: null },
-      { id: 's2', practiceId: 'silent-sitting', startedAt: NOW - DAY, endedAt: NOW - DAY + 70_000, plannedSec: 300, actualSec: 70, status: 'stopped_early', note: '', star: false, urgeBefore: null, urgeAfter: null },
+      newSession({ id: 's1', practiceId: 'silent-sitting', startedAt: NOW - DAY, endedAt: NOW - DAY + 300_000, plannedSec: 300, actualSec: 300, status: 'completed', star: true }),
+      newSession({ id: 's2', practiceId: 'silent-sitting', startedAt: NOW - DAY, endedAt: NOW - DAY + 70_000, plannedSec: 300, actualSec: 70, status: 'stopped_early', star: false }),
     ];
     const review = buildWeeklyReview({ entries: [], sessions, decisions: [], now: NOW });
     expect(review.completedCount).toBe(1);

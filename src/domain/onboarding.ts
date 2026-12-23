@@ -45,6 +45,7 @@ export function emptyProfile(): Profile {
     onboardingStep: 0,
     themeMode: 'system',
     hapticsOn: true,
+    sound: { startBell: false, endBell: true, interval: 0, rain: false },
   };
 }
 

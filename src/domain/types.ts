@@ -40,6 +40,22 @@ export interface Practice {
   lessonId?: string;
   /** Situation tags that make this practice relevant (see patterns.ts). */
   situationTags: string[];
+  /** What is shown while it runs. The lamp by default. */
+  visual?: 'breath' | 'point' | 'edges' | 'rest';
+  /** Written practices: which part of the moment each box fills in. */
+  fields?: Array<{ part: EntryPart; label: string; placeholder: string }>;
+  /** Guidance that changes during the session, at a fraction of its length. */
+  stages?: Array<{ at: number; text: string }>;
+  /** Taps with an optional label, for noticing something that comes and goes. */
+  tap?: { label: string; kinds: string[] };
+  /** Offers the body outline when it ends. */
+  body?: boolean;
+  /** Works with the phone put away. It vibrates at the end. */
+  phoneAway?: boolean;
+  /** Something else to offer when this one is uncomfortable. */
+  insteadId?: string;
+  /** One line of care shown before starting. */
+  care?: string;
 }
 
 export interface Lesson {
@@ -140,6 +156,15 @@ export interface Profile {
   onboardingStep: number;
   themeMode: 'system' | 'light' | 'dark';
   hapticsOn: boolean;
+  sound: SoundSettings;
+}
+
+export interface SoundSettings {
+  startBell: boolean;
+  endBell: boolean;
+  /** Minutes between bells. 0 is off. */
+  interval: number;
+  rain: boolean;
 }
 
 export type EntryKind = 'incident' | 'return' | 'daily' | 'screen_time';
@@ -185,6 +210,8 @@ export interface Entry {
   prompted: boolean | null;
   /** Themes the app noticed that the person removed. */
   mutedTags: string[];
+  /** Places on the body outline, only when the person marked them. */
+  bodyMarks: Record<string, BodyMark>;
   /** The person's own order. Empty means the usual order. */
   partOrder: EntryPart[];
   editedAt: number | null;
@@ -199,7 +226,8 @@ export interface PracticeSession {
   endedAt: number;
   plannedSec: number;
   actualSec: number;
-  status: 'completed' | 'stopped_early' | 'skipped';
+  /** 'active' while it runs, so an interrupted practice can be picked up again. */
+  status: 'active' | 'completed' | 'stopped_early' | 'skipped';
   /** Answer to the practice's follow-up question, if given. */
   note: string;
   /** Private milestone: attempted, discovery or minute of silence. Never a score. */
@@ -207,7 +235,23 @@ export interface PracticeSession {
   /** Urge rating before/after, 0-10, for urge practices. */
   urgeBefore: number | null;
   urgeAfter: number | null;
+  stopReason: StopReason | null;
+  /** How often the person tapped. A record, never a score. */
+  taps: number;
+  labels: string[];
+  /** Did anything carry into the next ordinary task? */
+  carried: 'yes' | 'little' | 'no' | 'early' | null;
+  approach: Approach | null;
+  /** 0 to 10, how much strain it took. */
+  strain: number | null;
 }
+
+export type StopReason = 'discomfort' | 'sleepy' | 'interrupted' | 'restless' | 'bored' | 'other';
+
+/** Two ways of practising, compared by the person and never ranked by the app. */
+export type Approach = 'return' | 'observe';
+
+export type BodyMark = 'neutral' | 'tense' | 'pleasant';
 
 export type LinkStatus = 'suggested' | 'confirmed' | 'unclear' | 'rejected';
 

@@ -120,6 +120,19 @@ export const MIGRATIONS: Migration[] = [
       CREATE INDEX cue_events_planned ON cue_events(planned_at);
     `,
   },
+  {
+    // Module 4: practices that can be resumed, reasons for stopping, and body marks.
+    version: 5,
+    up: `
+      ALTER TABLE sessions ADD COLUMN stop_reason TEXT;
+      ALTER TABLE sessions ADD COLUMN taps INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE sessions ADD COLUMN labels TEXT NOT NULL DEFAULT '[]';
+      ALTER TABLE sessions ADD COLUMN carried TEXT;
+      ALTER TABLE sessions ADD COLUMN approach TEXT;
+      ALTER TABLE sessions ADD COLUMN strain INTEGER;
+      ALTER TABLE entries ADD COLUMN body_marks TEXT NOT NULL DEFAULT '{}';
+    `,
+  },
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

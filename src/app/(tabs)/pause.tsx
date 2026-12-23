@@ -1,27 +1,21 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Body, Button, Chip, Display, Field, Heading, Label, Muted, Rule, Screen, useColors } from '../../components/ui';
-import { PRACTICES } from '../../domain/practices';
+import { Body, Button, Chip, Display, Field, Heading, Label, Muted, Rule, Screen, TextLink, Title, useColors } from '../../components/ui';
+import { ResumeCard } from '../../components/ResumeCard';
+import { PRACTICES, getPractice } from '../../domain/practices';
+import { SITUATIONS } from '../../domain/situations';
+import { t } from '../../i18n';
 import { logicalDayKey } from '../../domain/time';
 import { newEntry } from '../../domain/entry';
 import { useStore } from '../../state/store';
 import { space } from '../../theme';
 
-const FAMILY_LABEL: Record<string, string> = {
-  meditation: 'Meditation',
-  attention: 'Attention',
-  habits: 'Habits',
-  daily_life: 'Daily life',
-  inquiry: 'Inquiry',
-  daily_rhythm: 'Daily rhythm',
-  onboarding: 'Start',
-  map_and_ai: 'Map',
-};
+const WHEN = { before: 'Before the action', during: 'During the action', after: 'After the action' } as const;
 
 /**
  * Pause: start an interactive practice, or record a return you made on your own.
- * Only practices in the First app and Pilot phases are shown.
+ * Practices are arranged by what is happening. The full library is one tap away.
  */
 export default function Pause() {
   const c = useColors();
@@ -30,8 +24,7 @@ export default function Pause() {
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
 
-  const reachable = PRACTICES.filter((p) => p.phase === 'First app' || p.phase === 'Pilot');
-  const families = Array.from(new Set(reachable.map((p) => p.family)));
+  const [open, setOpen] = useState<string | null>(null);
 
   const saveReturn = async () => {
     const now = Date.now();
@@ -59,19 +52,29 @@ export default function Pause() {
         <Label>Pause</Label>
         <Display>Stop for a moment.</Display>
 
-        <View style={{ gap: space.sm }}>
-          <Button label="Start an intention before opening an app" quiet onPress={() => router.push('/practice/intention-before-opening')} />
-          <Button label="Pause after sending a message" quiet onPress={() => router.push('/practice/after-send')} />
+        <ResumeCard />
+        <View>
+          <Label>What is happening right now?</Label>
+          {SITUATIONS.map((sit) => (
+            <View key={sit.id} style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.line }}>
+              <Pressable accessibilityRole="button" accessibilityState={{ expanded: open === sit.id }} onPress={() => setOpen(open === sit.id ? null : sit.id)} style={styles.situation}>
+                <Title style={{ flex: 1, fontSize: 21 }}>{sit.title}</Title>
+                <Heading raw style={{ color: c.muted }}>{open === sit.id ? '−' : '+'}</Heading>
+              </Pressable>
+              {open === sit.id ? <View style={{ gap: space.sm, paddingBottom: space.md }}>{sit.practiceIds.map((id) => <PracticeRow key={id} id={id} />)}</View> : null}
+            </View>
+          ))}
         </View>
-
+        <TextLink label={open === 'all' ? 'Hide the full library' : 'See the full library'} onPress={() => setOpen(open === 'all' ? null : 'all')} />
+        {open === 'all' ? <View style={{ gap: space.sm }}>{PRACTICES.map((p) => <PracticeRow key={p.id} id={p.id} />)}</View> : null}
         <Rule />
 
         <View style={{ gap: space.md }}>
           <Heading>I noticed on my own</Heading>
           <Muted>Record a return you made without a prompt. Missing answers are fine.</Muted>
           <View style={styles.chips}>
-            {(['before', 'during', 'after'] as const).map((t) => (
-              <Chip key={t} label={`${t[0]!.toUpperCase()}${t.slice(1)} the action`} selected={timing === t} onPress={() => setTiming(t)} />
+            {(['before', 'during', 'after'] as const).map((w) => (
+              <Chip key={w} label={WHEN[w]} selected={timing === w} onPress={() => setTiming(w)} />
             ))}
           </View>
           <Field label="In a few words (optional)" value={note} onChangeText={setNote} placeholder="I stood up and filled my water first." />
@@ -82,42 +85,28 @@ export default function Pause() {
           )}
         </View>
 
-        <Rule />
-
-        {families.map((f) => (
-          <View key={f} style={{ gap: space.sm }}>
-            <Label>{FAMILY_LABEL[f] ?? f}</Label>
-            {reachable
-              .filter((p) => p.family === f)
-              .map((p) => (
-                <Pressable
-                  key={p.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Start ${p.title}`}
-                  onPress={() => router.push(`/practice/${p.id}`)}
-                  style={[styles.row, { borderColor: c.line }]}
-                >
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Body>{p.title}</Body>
-                    <Muted>{p.invitation}</Muted>
-                  </View>
-                  <Muted>{p.durationSec > 0 ? `${Math.max(1, Math.round(p.durationSec / 60))}m` : 'Open'}</Muted>
-                </Pressable>
-              ))}
-          </View>
-        ))}
-        <Muted>Dates and times here use your personal day, which runs from {formatStart(reminders.window.startMinute)}.</Muted>
       </ScrollView>
     </Screen>
   );
 }
 
-function formatStart(m: number) {
-  const h = Math.floor(m / 60);
-  return `${h < 10 ? `0${h}` : h}:00`;
+function PracticeRow({ id }: { id: string }) {
+  const c = useColors();
+  const p = getPractice(id);
+  if (!p) return null;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={t('Start {title}', { title: t(p.title) })} onPress={() => router.push(`/practice/${p.id}`)} style={[styles.row, { borderColor: c.line }]}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Body>{p.title}</Body>
+        <Muted>{p.invitation}</Muted>
+      </View>
+      <Muted raw>{p.durationSec > 0 && p.kind !== 'write' ? (p.durationSec < 60 ? t('{n} sec', { n: p.durationSec }) : t('{n} min', { n: Math.round(p.durationSec / 60) })) : ''}</Muted>
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({
+  situation: { flexDirection: 'row', alignItems: 'center', minHeight: 60, gap: space.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 14, padding: space.md, minHeight: 56 },
 });

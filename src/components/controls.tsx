@@ -9,7 +9,7 @@ export function Toggle({ label, value, onChange }: { label: string; value: boole
   return (
     <View style={[styles.row, { borderColor: c.line }]}>
       <Body style={{ flex: 1 }}>{label}</Body>
-      <Switch accessibilityLabel={t(label)} value={value} onValueChange={onChange} trackColor={{ false: c.line, true: c.accent }} thumbColor={c.bg} />
+      <Switch accessibilityLabel={t(label)} value={value} onValueChange={onChange} trackColor={{ false: c.line, true: c.accent }} thumbColor={c.bg} {...({ activeThumbColor: c.bg } as object)} />
     </View>
   );
 }

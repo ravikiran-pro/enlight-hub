@@ -1,4 +1,5 @@
 import { newEntry, entryTitle } from '../src/domain/entry';
+import { newSession } from '../src/domain/session';
 import { buildWeeklyReview } from '../src/domain/review';
 import { contextTags, derivePatterns, experimentFor } from '../src/domain/patterns';
 import { sampleJourney } from '../src/domain/sample';
@@ -77,7 +78,7 @@ describe('storage', () => {
   it('exports every session and the settings', async () => {
     const db = await migratedDb();
     for (let i = 0; i < 510; i++) {
-      await repo.insertSession(db, { id: `s${i}`, practiceId: 'boredom', startedAt: i, endedAt: i, plannedSec: 60, actualSec: 60, status: 'completed', note: '', star: false, urgeBefore: null, urgeAfter: null });
+      await repo.saveSession(db, newSession({ id: `s${i}`, practiceId: 'boredom', startedAt: i, endedAt: i, status: 'completed' }));
     }
     await repo.saveReminders(db, { ...repo.DEFAULT_REMINDERS, pauseAll: true });
     const out = JSON.parse(await repo.exportAll(db));

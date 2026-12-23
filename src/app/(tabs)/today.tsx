@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Body, Button, Display, Heading, Label, Lamp, Muted, Rule, Screen, TextLink, useColors } from '../../components/ui';
+import { ResumeCard } from '../../components/ResumeCard';
 import { EveningCard } from '../../components/EveningCard';
 import { fewer, shouldOfferFewer } from '../../domain/cues';
 import { isEvening } from '../../domain/time';
@@ -24,8 +25,8 @@ export default function Today() {
 
   const recent = useMemo(() => sessions.slice(0, 3).map((s) => s.practiceId), [sessions]);
   const choice = useMemo(
-    () => chooseToday({ profile, entries, decisions, recentPracticeIds: recent, skippedPracticeId: skipped }),
-    [profile, entries, decisions, recent, skipped],
+    () => chooseToday({ profile, entries, decisions, recentPracticeIds: recent, skippedPracticeId: skipped, lastSession: sessions[0] ?? null }),
+    [profile, entries, decisions, recent, skipped, sessions],
   );
 
   const now = new Date();
@@ -46,6 +47,7 @@ export default function Today() {
 
         <Display raw>{profile.focusText ? trimTo(profile.focusText, 80) : t('What are you noticing today?')}</Display>
 
+        <ResumeCard />
         {shouldOfferFewer(cues, reminders, now.getTime()) ? (
           <View style={{ gap: space.sm }}>
             <Body>The last five cues passed without an answer. That is fine. Would fewer be better?</Body>

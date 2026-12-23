@@ -1,7 +1,8 @@
 import { getPractice, PRACTICES } from './practices';
 import { derivePatterns, experimentFor, labelOf, themesOf, type PatternCard } from './patterns';
 import { t } from '../i18n';
-import type { Entry, PatternDecision, Practice, Profile } from './types';
+import { afterStopping } from './session';
+import type { Entry, PatternDecision, Practice, PracticeSession, Profile } from './types';
 
 export interface TodayChoice {
   practice: Practice;
@@ -16,10 +17,11 @@ export interface TodayChoice {
  * Choose today's single experiment.
  *
  * Priority:
- * 1. What the person said happened after a moment in the last two days.
- * 2. A pattern the person has not rejected, if it points to a practice.
- * 3. A practice from their starting plan that they have not done recently.
- * 4. A neutral attention practice.
+ * 1. Why the last practice was stopped, if it was, in the last two days.
+ * 2. What the person said happened after a moment in the last two days.
+ * 3. A pattern the person has not rejected, if it points to a practice.
+ * 4. A practice from their starting plan that they have not done recently.
+ * 5. A neutral attention practice.
  *
  * `recentPracticeIds` are excluded so the choice does not repeat unless nothing else is available.
  */
@@ -31,12 +33,22 @@ export function chooseToday(input: {
   /** The practice the person asked to swap away from today, if any. */
   skippedPracticeId?: string | null;
   now?: number;
+  /** The newest finished session. */
+  lastSession?: PracticeSession | null;
 }): TodayChoice {
   const { profile, entries, decisions, recentPracticeIds, skippedPracticeId } = input;
   const exclude = new Set([...recentPracticeIds, ...(skippedPracticeId ? [skippedPracticeId] : [])]);
   const patterns = derivePatterns(entries, decisions);
 
-  const answerChoice = fromLatestAnswer(entries, exclude, input.now ?? Date.now());
+  const now = input.now ?? Date.now();
+  const last = input.lastSession;
+  const stopped = last && now - last.endedAt <= TWO_DAYS ? afterStopping(last) : null;
+  const stoppedPractice = stopped ? getPractice(stopped.practiceId) : undefined;
+  if (stopped && stoppedPractice && stopped.practiceId !== skippedPracticeId) {
+    return { practice: stoppedPractice, reason: stopped.reason, alternatives: alternativesFor(stoppedPractice, exclude), fromPatternKey: null };
+  }
+
+  const answerChoice = fromLatestAnswer(entries, exclude, now);
   if (answerChoice) return answerChoice;
 
   const patternChoice = firstPatternChoice(patterns, exclude);

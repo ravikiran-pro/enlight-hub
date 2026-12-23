@@ -6,8 +6,7 @@ import type { Practice } from './types';
  * `kind`, `durationSec`, `steps` and `followUp` and renders the right controls.
  *
  * Content is drawn from the Feature catalogue (Notion). `area` and `phase`
- * keep that provenance. Only phases 'First app' and 'Pilot' are reachable in
- * the first build; 'Next test' items are included as ready-to-enable content.
+ * keep that provenance.
  */
 export const PRACTICES: Practice[] = [
   {
@@ -44,6 +43,7 @@ export const PRACTICES: Practice[] = [
     area: 'Meditation',
     phase: 'First app',
     lessonId: 'return-observe-without-control',
+    insteadId: 'sound-silence',
     situationTags: ['restless', 'tense', 'stillness'],
   },
   {
@@ -134,6 +134,11 @@ export const PRACTICES: Practice[] = [
     area: 'Habits',
     phase: 'Pilot',
     lessonId: 'return-turning-points',
+    fields: [
+      { part: 'situation', label: 'Just before', placeholder: 'Where you were, what had just ended…' },
+      { part: 'action', label: 'What you did, and what it gave you', placeholder: 'Opened the feed. A moment of relief.' },
+      { part: 'consequence', label: 'What happened later', placeholder: 'And where a different choice was possible' },
+    ],
     situationTags: ['turning point', 'scroll', 'reels'],
   },
   {
@@ -170,6 +175,10 @@ export const PRACTICES: Practice[] = [
     area: 'Inquiry',
     phase: 'Pilot',
     lessonId: 'return-effort',
+    stages: [
+      { at: 0, text: 'Bring attention back on purpose, each time it leaves.' },
+      { at: 0.5, text: 'Now stop steering. Let attention go where it goes, and watch.' },
+    ],
     situationTags: ['work', 'stuck', 'tense', 'effort'],
   },
   {
@@ -223,6 +232,10 @@ export const PRACTICES: Practice[] = [
     area: 'Daily life',
     phase: 'Pilot',
     lessonId: 'return-next-step',
+    fields: [
+      { part: 'situation', label: 'What you are stuck on', placeholder: 'The report, a bug, a call…' },
+      { part: 'intention', label: 'The smallest next action', placeholder: 'Open the file and write one line' },
+    ],
     situationTags: ['work', 'stuck', 'task', 'avoid'],
   },
   {
@@ -240,6 +253,10 @@ export const PRACTICES: Practice[] = [
     followUp: 'Can you name a concrete cue for it?',
     area: 'Daily rhythm',
     phase: 'Pilot',
+    fields: [
+      { part: 'situation', label: 'The situation to watch for', placeholder: 'After I send a message…' },
+      { part: 'intention', label: 'One response to try', placeholder: 'Put the phone down for one breath' },
+    ],
     situationTags: ['morning', 'intention'],
   },
   {
@@ -258,6 +275,11 @@ export const PRACTICES: Practice[] = [
     area: 'Daily rhythm',
     phase: 'Pilot',
     lessonId: 'return-turning-points',
+    fields: [
+      { part: 'situation', label: 'What was happening just before', placeholder: 'One moment is enough' },
+      { part: 'action', label: 'What you did', placeholder: 'In plain words' },
+      { part: 'intention', label: 'What you want to try next time', placeholder: 'Optional' },
+    ],
     situationTags: ['evening', 'review'],
   },
   {
@@ -293,6 +315,15 @@ export const PRACTICES: Practice[] = [
     followUp: 'Where did you notice tension? What changed when you noticed it?',
     area: 'Meditation',
     phase: 'Next test',
+    body: true,
+    insteadId: 'sound-silence',
+    care: 'If the body is not a comfortable place today, listen to sounds instead. You can leave at any moment.',
+    stages: [
+      { at: 0, text: 'Feet and legs' },
+      { at: 0.25, text: 'Hips and belly' },
+      { at: 0.5, text: 'Chest, shoulders and hands' },
+      { at: 0.75, text: 'Neck, jaw and face' },
+    ],
     situationTags: ['tense', 'body', 'anger'],
   },
   {
@@ -328,6 +359,11 @@ export const PRACTICES: Practice[] = [
     area: 'Inquiry',
     phase: 'Next test',
     lessonId: 'return-inquiry',
+    fields: [
+      { part: 'thought', label: 'The belief, in one sentence', placeholder: 'People will think I am lazy' },
+      { part: 'situation', label: 'Where it came from', placeholder: 'Who first said it, or when you first felt it' },
+      { part: 'consequence', label: 'One time it was not true', placeholder: '“I don’t know” is an answer' },
+    ],
     situationTags: ['belief', 'fear', 'identity'],
   },
   {
@@ -346,6 +382,11 @@ export const PRACTICES: Practice[] = [
     area: 'Map and AI',
     phase: 'Pilot',
     lessonId: 'return-inquiry',
+    fields: [
+      { part: 'situation', label: 'A time the pattern was there', placeholder: 'What came before' },
+      { part: 'action', label: 'A time it was not', placeholder: 'What was different' },
+      { part: 'thought', label: 'Does the explanation still fit?', placeholder: 'Yes, partly, no, don’t know' },
+    ],
     situationTags: ['pattern', 'exception'],
   },
   {
@@ -363,7 +404,90 @@ export const PRACTICES: Practice[] = [
     followUp: 'How did attention change when the sound stopped?',
     area: 'Meditation',
     phase: 'Next test',
+    stages: [
+      { at: 0, text: 'Find one sound and hear where it begins.' },
+      { at: 0.4, text: 'Follow a sound until it is gone.' },
+      { at: 0.7, text: 'Rest in what is left.' },
+    ],
     situationTags: ['sound', 'restless', 'listening'],
+  },
+  {
+    id: 'breathing',
+    title: 'Follow the breath',
+    family: 'meditation',
+    kind: 'timer',
+    durationSec: 120,
+    invitation: 'A circle opens and closes slowly. Follow it, or let your own breath lead and ignore it.',
+    steps: [
+      'Breathe in as the circle opens and out as it closes.',
+      'There is nothing to hold and no count to reach.',
+      'If your breath wants another pace, follow your breath.',
+    ],
+    followUp: 'Was it easier to follow the circle or your own breath?',
+    area: 'Meditation',
+    phase: 'Next test',
+    visual: 'breath',
+    insteadId: 'sound-silence',
+    care: 'If watching the breath makes you uneasy, stop and listen to sounds instead.',
+    situationTags: ['restless', 'tense', 'breath'],
+  },
+  {
+    id: 'stillness',
+    title: 'The urge to move',
+    family: 'meditation',
+    kind: 'timer',
+    durationSec: 60,
+    invitation: 'Sit as you are. When you want to move, look at the wanting first. Then move freely.',
+    steps: [
+      'Sit in any position that is comfortable.',
+      'Notice the first wish to shift, scratch or reach.',
+      'Look at it for one breath, then move whenever you like.',
+    ],
+    followUp: 'What came before the movement?',
+    area: 'Meditation',
+    phase: 'Next test',
+    insteadId: 'walking',
+    care: 'This is not about enduring pain. If something hurts, move.',
+    tap: { label: 'I wanted to move', kinds: [] },
+    situationTags: ['restless', 'stillness', 'urge'],
+  },
+  {
+    id: 'walking',
+    title: 'Walk without the phone',
+    family: 'daily_life',
+    kind: 'timer',
+    durationSec: 300,
+    invitation: 'Put the phone in a pocket and walk. It vibrates when the time is over.',
+    steps: [
+      'Keep your eyes up and stay aware of people and traffic.',
+      'Feel each foot meet the ground.',
+      'When you notice you have been elsewhere, feel the next step.',
+    ],
+    followUp: 'What brought you back, and to what?',
+    area: 'Daily life',
+    phase: 'Next test',
+    phoneAway: true,
+    care: 'Your surroundings come first. Stop practising whenever you need to cross a road.',
+    situationTags: ['walk', 'restless', 'outside'],
+  },
+  {
+    id: 'eating',
+    title: 'One conscious bite',
+    family: 'daily_life',
+    kind: 'timer',
+    durationSec: 120,
+    invitation: 'Eat the way you normally do. For one bite, notice everything about it.',
+    steps: [
+      'Put the phone face down, out of reach.',
+      'Notice the taste and texture of one bite.',
+      'Notice when your hand reaches for the phone or the next bite by itself.',
+    ],
+    followUp: 'Which part happened by itself?',
+    area: 'Daily life',
+    phase: 'Next test',
+    phoneAway: true,
+    care: 'This is about attention, not about what or how much you eat.',
+    situationTags: ['eat', 'phone', 'automatic'],
   },
 ];
 

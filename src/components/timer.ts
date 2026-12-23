@@ -6,10 +6,10 @@ import { AppState } from 'react-native';
  * Elapsed time is computed from timestamps, never from counting ticks, so a
  * phone call or a switched app does not stretch or shorten the practice.
  */
-export function useCountdown(totalSec: number) {
-  const [elapsedMs, setElapsedMs] = useState(0);
+export function useCountdown(totalSec: number, startFromSec = 0) {
+  const [elapsedMs, setElapsedMs] = useState(startFromSec * 1000);
   const [running, setRunning] = useState(false);
-  const accumulated = useRef(0);
+  const accumulated = useRef(startFromSec * 1000);
   const startedAt = useRef<number | null>(null);
 
   const currentElapsed = useCallback(() => {

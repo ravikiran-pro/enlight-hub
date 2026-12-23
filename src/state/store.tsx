@@ -16,7 +16,10 @@ export interface StoreState {
   reminders: ReminderSettings;
   consent: Consent;
   entries: Entry[];
+  /** Finished practices, newest first. */
   sessions: PracticeSession[];
+  /** A practice that was started and never finished. */
+  activeSession: PracticeSession | null;
   decisions: PatternDecision[];
   dayChecks: DayCheck[];
   cues: CueEvent[];
@@ -32,7 +35,8 @@ export interface StoreActions {
   updateEntry(e: Entry): Promise<void>;
   saveDayCheck(d: DayCheck): Promise<void>;
   removeEntry(id: string): Promise<void>;
-  addSession(s: PracticeSession): Promise<void>;
+  saveSession(s: PracticeSession): Promise<void>;
+  removeSession(id: string): Promise<void>;
   decide(key: string, status: LinkStatus): Promise<void>;
   setSample(on: boolean): Promise<void>;
   wipe(): Promise<void>;
@@ -49,6 +53,7 @@ const EMPTY: StoreState = {
   consent: repo.DEFAULT_CONSENT,
   entries: [],
   sessions: [],
+  activeSession: null,
   decisions: [],
   dayChecks: [],
   cues: [],
@@ -60,7 +65,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<StoreState>(EMPTY);
 
   const reload = useCallback(async () => {
-    const [profile, reminders, consent, entries, sessions, decisions, dayChecks, cues, sampleCount] = await Promise.all([
+    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, sampleCount] = await Promise.all([
       repo.loadProfile(db),
       repo.loadReminders(db),
       repo.loadConsent(db),
@@ -71,7 +76,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       repo.listCueEvents(db),
       repo.loadSampleMode(db),
     ]);
-    setState({ ready: true, profile, reminders, consent, entries, sessions, decisions, dayChecks, cues, sampleCount });
+    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, sampleCount });
   }, [db]);
 
   useEffect(() => {
@@ -93,7 +98,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       updateEntry: (e) => run(() => repo.updateEntry(db, e))(),
       saveDayCheck: (d) => run(() => repo.saveDayCheck(db, d))(),
       removeEntry: (id) => run(() => repo.deleteEntry(db, id))(),
-      addSession: (s) => run(() => repo.insertSession(db, s))(),
+      saveSession: (s) => run(() => repo.saveSession(db, s))(),
+      removeSession: (id) => run(() => repo.deleteSession(db, id))(),
       decide: (key, status) => run(() => repo.setDecision(db, key, status))(),
       setSample: (on) =>
         run(async () => {

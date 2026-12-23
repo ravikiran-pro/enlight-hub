@@ -24,6 +24,7 @@ export function newEntry(partial: Partial<Entry> & Pick<Entry, 'id' | 'kind' | '
     noticedWhen: null,
     prompted: null,
     mutedTags: [],
+    bodyMarks: {},
     partOrder: [],
     editedAt: null,
     ...partial,

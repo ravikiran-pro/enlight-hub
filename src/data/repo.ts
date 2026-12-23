@@ -74,6 +74,15 @@ function safeArray<T extends string = string>(raw: Cell | undefined): T[] {
   }
 }
 
+function safeObject<T extends object>(raw: Cell | undefined): T {
+  try {
+    const v: unknown = JSON.parse(String(raw));
+    return (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as T;
+  } catch {
+    return {} as T;
+  }
+}
+
 /** Insert or replace one row. Column names come from this file only, never from input. */
 async function put(db: SQLiteDatabase, table: string, row: Row): Promise<void> {
   const cols = Object.keys(row);
@@ -108,6 +117,7 @@ function toEntry(r: Row): Entry {
     noticedWhen: r.noticed_when as Entry['noticedWhen'],
     prompted: bool(r.prompted),
     mutedTags: safeArray(r.muted_tags),
+    bodyMarks: safeObject(r.body_marks),
     partOrder: safeArray(r.part_order),
     editedAt: r.edited_at as number | null,
   };
@@ -138,6 +148,7 @@ function fromEntry(e: Entry): Row {
     noticed_when: e.noticedWhen,
     prompted: bit(e.prompted),
     muted_tags: JSON.stringify(e.mutedTags),
+    body_marks: JSON.stringify(e.bodyMarks),
     part_order: JSON.stringify(e.partOrder),
     edited_at: e.editedAt,
   };
@@ -205,42 +216,54 @@ export async function removeSampleEntries(db: SQLiteDatabase): Promise<void> {
 
 /* ---------- sessions ---------- */
 
-interface SessionRow {
-  id: string;
-  practice_id: string;
-  started_at: number;
-  ended_at: number;
-  planned_sec: number;
-  actual_sec: number;
-  status: PracticeSession['status'];
-  note: string;
-  star: number;
-  urge_before: number | null;
-  urge_after: number | null;
+/** Saves a new session or updates the same one, so a running practice is never lost. */
+export async function saveSession(db: SQLiteDatabase, s: PracticeSession): Promise<void> {
+  await put(db, 'sessions', {
+    id: s.id,
+    practice_id: s.practiceId,
+    started_at: s.startedAt,
+    ended_at: s.endedAt,
+    planned_sec: s.plannedSec,
+    actual_sec: s.actualSec,
+    status: s.status,
+    note: s.note,
+    star: bit(s.star),
+    urge_before: s.urgeBefore,
+    urge_after: s.urgeAfter,
+    stop_reason: s.stopReason,
+    taps: s.taps,
+    labels: JSON.stringify(s.labels),
+    carried: s.carried,
+    approach: s.approach,
+    strain: s.strain,
+  });
 }
 
-export async function insertSession(db: SQLiteDatabase, s: PracticeSession): Promise<void> {
-  await db.runAsync(
-    `INSERT INTO sessions (id, practice_id, started_at, ended_at, planned_sec, actual_sec, status, note, star, urge_before, urge_after)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [s.id, s.practiceId, s.startedAt, s.endedAt, s.plannedSec, s.actualSec, s.status, s.note, s.star ? 1 : 0, s.urgeBefore, s.urgeAfter],
-  );
+export async function deleteSession(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync('DELETE FROM sessions WHERE id = ?', [id]);
 }
 
+/** Every session, newest first, including one that is still running. */
 export async function listSessions(db: SQLiteDatabase): Promise<PracticeSession[]> {
-  const rows = await db.getAllAsync<SessionRow>('SELECT * FROM sessions ORDER BY ended_at DESC');
+  const rows = await db.getAllAsync<Row>('SELECT * FROM sessions ORDER BY ended_at DESC');
   return rows.map((r) => ({
-    id: r.id,
-    practiceId: r.practice_id,
-    startedAt: r.started_at,
-    endedAt: r.ended_at,
-    plannedSec: r.planned_sec,
-    actualSec: r.actual_sec,
-    status: r.status,
-    note: r.note,
+    id: r.id as string,
+    practiceId: r.practice_id as string,
+    startedAt: r.started_at as number,
+    endedAt: r.ended_at as number,
+    plannedSec: r.planned_sec as number,
+    actualSec: r.actual_sec as number,
+    status: r.status as PracticeSession['status'],
+    note: r.note as string,
     star: r.star === 1,
-    urgeBefore: r.urge_before,
-    urgeAfter: r.urge_after,
+    urgeBefore: r.urge_before as number | null,
+    urgeAfter: r.urge_after as number | null,
+    stopReason: r.stop_reason as PracticeSession['stopReason'],
+    taps: r.taps as number,
+    labels: safeArray(r.labels),
+    carried: r.carried as PracticeSession['carried'],
+    approach: r.approach as PracticeSession['approach'],
+    strain: r.strain as number | null,
   }));
 }
 

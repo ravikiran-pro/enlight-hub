@@ -37,7 +37,14 @@
           "color": "#E9B872"
         }
       ],
-      "expo-splash-screen"
+      "expo-splash-screen",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Return uses the microphone only when you record a voice note. The recording stays on this phone.",
+          "enableBackgroundPlayback": true
+        }
+      ]
     ]
   }
 }

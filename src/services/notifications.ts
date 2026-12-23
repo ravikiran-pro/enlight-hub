@@ -136,3 +136,31 @@ export async function handleCueAnswer(db: SQLiteDatabase, settings: ReminderSett
   }
   return answerCue(db, cueId, 'opened');
 }
+
+/* ---------- the end of a practice, for when the screen is locked ---------- */
+
+const END_CHANNEL = 'practice-end';
+
+/** Tells the person a practice is over, even with the screen locked. Quietly does nothing without permission. */
+export async function scheduleEnd(id: string, title: string, seconds: number): Promise<void> {
+  if (Platform.OS === 'web' || seconds < 5) return;
+  try {
+    if ((await getPermission()) !== 'granted') return;
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync(END_CHANNEL, { name: t('End of a practice'), importance: Notifications.AndroidImportance.HIGH, sound: null, vibrationPattern: [0, 500, 250, 500] });
+    }
+    await Notifications.scheduleNotificationAsync({
+      identifier: `sit-${id}`,
+      content: { title: t('Time is up'), body: t(title), data: { route: '/pause' }, sound: false },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + seconds * 1000), channelId: END_CHANNEL },
+    });
+  } catch {
+    /* The timer on screen still works. */
+  }
+}
+
+export async function cancelEnd(id: string): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await Notifications.cancelScheduledNotificationAsync(`sit-${id}`).catch(() => undefined);
+  await Notifications.dismissNotificationAsync(`sit-${id}`).catch(() => undefined);
+}
