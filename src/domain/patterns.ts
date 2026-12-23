@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import type { Entry, LinkStatus, PatternDecision } from './types';
+import type { Entry, FirstMoment, LinkStatus, PatternDecision } from './types';
 
 /**
  * Words the person writes, mapped to a small shared vocabulary of tags.
@@ -73,8 +73,10 @@ export interface PatternCard {
   /** Entries that show the pattern. */
   exampleEntryIds: string[];
   status: LinkStatus;
-  /** Plain-language description. Always phrased as an observation, never a cause. */
+  /** The person's own wording, or a plain description that never claims a cause. */
   sentence: string;
+  reworded: boolean;
+  firstMoment: FirstMoment | null;
 }
 
 /** Minimum number of supporting entries before a pattern is shown at all. */
@@ -91,7 +93,7 @@ export function derivePatterns(entries: Entry[], decisions: PatternDecision[]): 
   const recorded = entries.filter((e) => !e.deleted && e.kind !== 'screen_time');
   const live = recorded.filter((e) => !e.planned);
   const planned = recorded.filter((e) => e.planned);
-  const decisionByKey = new Map(decisions.map((d) => [d.key, d.status]));
+  const decisionByKey = new Map(decisions.map((d) => [d.key, d]));
 
   // Each (context, behaviour) pair collects the entries where both appear.
   const byKey = new Map<string, { context: string; behaviour: string; matched: string[] }>();
@@ -110,26 +112,27 @@ export function derivePatterns(entries: Entry[], decisions: PatternDecision[]): 
     }
   }
 
-  // Exceptions for a pair: entries with the context but without the behaviour.
   const cards: PatternCard[] = [];
   for (const [key, slot] of byKey) {
-    const contextEntries = live.filter((e) => contextTags(e).includes(slot.context));
-    const exceptionIds = contextEntries
-      .filter((e) => !behaviourTags(e).includes(slot.behaviour))
-      .map((e) => e.id);
-    const matched = uniq(slot.matched);
+    const decision = decisionByKey.get(key);
+    // An exception the person added counts as evidence, even if its words did not match.
+    const added = live.filter((e) => decision?.exceptionIds.includes(e.id)).map((e) => e.id);
+    const matched = uniq(slot.matched).filter((id) => !added.includes(id));
     if (matched.length < MIN_SUPPORT) continue;
+    const contextIds = uniq([...live.filter((e) => contextTags(e).includes(slot.context)).map((e) => e.id), ...added]);
     cards.push({
       key,
       context: slot.context,
       behaviour: slot.behaviour,
-      contextCount: contextEntries.length,
+      contextCount: contextIds.length,
       matchCount: matched.length,
-      exceptionEntryIds: exceptionIds,
+      exceptionEntryIds: contextIds.filter((id) => !matched.includes(id)),
       plannedEntryIds: planned.filter((e) => contextTags(e).includes(slot.context)).map((e) => e.id),
       exampleEntryIds: matched,
-      status: decisionByKey.get(key) ?? 'suggested',
-      sentence: describeObservation(slot.context, slot.behaviour, matched.length, contextEntries.length),
+      status: decision?.status ?? 'suggested',
+      firstMoment: decision?.firstMoment ?? null,
+      reworded: Boolean(decision?.wording.trim()),
+      sentence: decision?.wording.trim() || describeObservation(slot.context, slot.behaviour, matched.length, contextIds.length),
     });
   }
 
@@ -144,7 +147,7 @@ export function rejectedPatternKeys(decisions: PatternDecision[]): string[] {
 }
 
 export function describeObservation(context: string, behaviour: string, matches: number, contextTotal: number): string {
-  return t('In {n} of the {total} entries that mention “{a}”, “{b}” also appears. This is an observation, not a cause.', {
+  return t('In {n} of the {total} moments that mention “{a}”, “{b}” also appears. This is an observation, not a cause.', {
     n: matches,
     total: contextTotal,
     a: labelOf(context),
@@ -170,13 +173,24 @@ export function labelOf(tag: string): string {
   }
 }
 
+/** Where a pattern may really start. */
+export const FIRST_MOMENTS: Array<{ id: FirstMoment; label: string }> = [
+  { id: 'work', label: 'Getting stuck on something' },
+  { id: 'reply', label: 'Just after I reply' },
+  { id: 'bored', label: 'Nothing to do' },
+  { id: 'tense', label: 'Feeling tense' },
+  { id: 'open', label: 'Opening it without a reason' },
+];
+
 /**
  * Decide which practice the pattern points to. What came before decides first:
  * scrolling after difficult work needs a next step, scrolling after a reply needs
  * a pause at the moment of sending.
  */
-export function experimentFor(card: Pick<PatternCard, 'context' | 'behaviour'>): string {
-  const { context, behaviour } = card;
+export function experimentFor(card: Pick<PatternCard, 'context' | 'behaviour'> & { firstMoment?: FirstMoment | null }): string {
+  const { behaviour } = card;
+  if (card.firstMoment === 'open') return 'intention-before-opening';
+  const context = card.firstMoment ?? card.context;
   if (context === 'work' || context === 'avoid') return 'next-action';
   if (context === 'interrupt' || behaviour === 'interrupt') return 'urge-to-interrupt';
   if (context === 'reply' || context === 'friend' || behaviour === 'reply') return 'after-send';

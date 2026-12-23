@@ -153,6 +153,22 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE day_checks ADD COLUMN trial_day INTEGER;
     `,
   },
+  {
+    // Module 7: patterns in the person's own words, and which weekly review helped.
+    version: 7,
+    up: `
+      ALTER TABLE decisions ADD COLUMN wording TEXT NOT NULL DEFAULT '';
+      ALTER TABLE decisions ADD COLUMN exception_ids TEXT NOT NULL DEFAULT '[]';
+      ALTER TABLE decisions ADD COLUMN first_moment TEXT;
+      CREATE TABLE review_views (
+        week_key TEXT PRIMARY KEY NOT NULL,
+        version TEXT NOT NULL,
+        practice_id TEXT,
+        changed TEXT,
+        created_at INTEGER NOT NULL
+      );
+    `,
+  },
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

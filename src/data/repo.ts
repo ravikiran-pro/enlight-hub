@@ -11,6 +11,7 @@ import type {
   PracticeSession,
   Profile,
   ReminderSettings,
+  ReviewView,
   LinkStatus,
 } from '../domain/types';
 
@@ -175,6 +176,7 @@ export async function listEntries(db: SQLiteDatabase): Promise<Entry[]> {
 
 /** Shown in place of a guide reply that used a moment the person later deleted. */
 export const REMOVED_REPLY = 'This reply was removed because it used a moment you deleted.';
+export const CORRECTED_REPLY = 'This reply was removed because you corrected the pattern it used.';
 export const EDITED_REPLY = 'This reply was removed because you changed a moment it used.';
 
 /**
@@ -374,16 +376,50 @@ export async function listCueEvents(db: SQLiteDatabase): Promise<CueEvent[]> {
 
 /* ---------- pattern decisions ---------- */
 
-export async function setDecision(db: SQLiteDatabase, key: string, status: LinkStatus): Promise<void> {
-  await db.runAsync(
-    'INSERT INTO decisions (key, status, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at',
-    [key, status, Date.now()],
-  );
+/**
+ * Save what the person decided about a pattern. If they rejected or reworded it,
+ * guide replies that repeated the old version are cleared.
+ */
+export async function saveDecision(db: SQLiteDatabase, d: PatternDecision): Promise<void> {
+  const before = (await listDecisions(db)).find((x) => x.key === d.key);
+  await db.withTransactionAsync(async () => {
+    await put(db, 'decisions', { key: d.key, status: d.status, updated_at: d.updatedAt, wording: d.wording, exception_ids: JSON.stringify(d.exceptionIds), first_moment: d.firstMoment });
+    if (d.status === 'rejected' || d.wording !== (before?.wording ?? '')) {
+      const rows = await db.getAllAsync<Row>("SELECT id, source_ids FROM messages WHERE role = 'companion'");
+      for (const r of rows) {
+        if (safeArray(r.source_ids).includes(d.key)) {
+          await db.runAsync("UPDATE messages SET content = ?, source_ids = '[]', entry_ids = '[]' WHERE id = ?", [CORRECTED_REPLY, r.id as string]);
+        }
+      }
+    }
+  });
 }
 
 export async function listDecisions(db: SQLiteDatabase): Promise<PatternDecision[]> {
-  const rows = await db.getAllAsync<{ key: string; status: LinkStatus; updated_at: number }>('SELECT * FROM decisions');
-  return rows.map((r) => ({ key: r.key, status: r.status, updatedAt: r.updated_at }));
+  const rows = await db.getAllAsync<Row>('SELECT * FROM decisions');
+  return rows.map((r) => ({
+    key: r.key as string,
+    status: r.status as LinkStatus,
+    updatedAt: r.updated_at as number,
+    wording: r.wording as string,
+    exceptionIds: safeArray(r.exception_ids),
+    firstMoment: r.first_moment as PatternDecision['firstMoment'],
+  }));
+}
+
+export async function saveReviewView(db: SQLiteDatabase, v: ReviewView): Promise<void> {
+  await put(db, 'review_views', { week_key: v.weekKey, version: v.version, practice_id: v.practiceId, changed: v.changed, created_at: v.createdAt });
+}
+
+export async function listReviewViews(db: SQLiteDatabase): Promise<ReviewView[]> {
+  const rows = await db.getAllAsync<Row>('SELECT * FROM review_views ORDER BY week_key DESC');
+  return rows.map((r) => ({
+    weekKey: r.week_key as string,
+    version: r.version as ReviewView['version'],
+    practiceId: r.practice_id as string | null,
+    changed: r.changed as ReviewView['changed'],
+    createdAt: r.created_at as number,
+  }));
 }
 
 /* ---------- chat ---------- */
@@ -418,9 +454,10 @@ export async function exportAll(db: SQLiteDatabase): Promise<string> {
   const consent = await loadConsent(db);
   const dayChecks = await listDayChecks(db);
   const experiments = await listExperiments(db);
+  const reviews = await listReviewViews(db);
   const cues = (await listCueEvents(db)).filter((c) => c.plannedAt <= Date.now());
   return JSON.stringify(
-    { exportedAt: new Date().toISOString(), profile, reminders, consent, entries, sessions, decisions, dayChecks, experiments, cues, messages },
+    { exportedAt: new Date().toISOString(), profile, reminders, consent, entries, sessions, decisions, dayChecks, experiments, reviews, cues, messages },
     null,
     2,
   );
@@ -429,6 +466,6 @@ export async function exportAll(db: SQLiteDatabase): Promise<string> {
 /** Delete originals and everything derived from them: entries, sessions, decisions, chat and settings. */
 export async function deleteEverything(db: SQLiteDatabase): Promise<void> {
   await db.withTransactionAsync(async () => {
-    await db.execAsync('DELETE FROM entries; DELETE FROM sessions; DELETE FROM decisions; DELETE FROM messages; DELETE FROM kv; DELETE FROM day_checks; DELETE FROM cue_events; DELETE FROM experiments;');
+    await db.execAsync('DELETE FROM entries; DELETE FROM sessions; DELETE FROM decisions; DELETE FROM messages; DELETE FROM kv; DELETE FROM day_checks; DELETE FROM cue_events; DELETE FROM experiments; DELETE FROM review_views;');
   });
 }

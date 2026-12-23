@@ -275,6 +275,23 @@ export interface PatternDecision {
   key: string;
   status: LinkStatus;
   updatedAt: number;
+  /** The person's own wording. It replaces the generated sentence everywhere. */
+  wording: string;
+  /** Moments the person added as exceptions. */
+  exceptionIds: string[];
+  /** Where they think it really starts. This decides the next practice. */
+  firstMoment: FirstMoment | null;
+}
+
+export type FirstMoment = 'work' | 'reply' | 'bored' | 'open' | 'tense';
+
+/** Which kind of weekly review was shown, and whether it changed anything. */
+export interface ReviewView {
+  weekKey: string;
+  version: 'plain' | 'pattern';
+  practiceId: string | null;
+  changed: 'yes' | 'no' | 'unsure' | null;
+  createdAt: number;
 }
 
 export interface ChatMessage {

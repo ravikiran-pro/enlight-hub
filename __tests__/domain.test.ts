@@ -157,12 +157,12 @@ describe('patterns', () => {
   });
 
   it('hides rejected patterns from the map and from advice', () => {
-    const cards = derivePatterns(entries, [{ key: 'work->scroll', status: 'rejected', updatedAt: NOW }]);
+    const cards = derivePatterns(entries, [{ key: 'work->scroll', status: 'rejected', updatedAt: NOW, wording: '', exceptionIds: [], firstMoment: null }]);
     expect(cards.find((c) => c.key === 'work->scroll')).toBeUndefined();
   });
 
   it('keeps a confirmed status on a pattern', () => {
-    const cards = derivePatterns(entries, [{ key: 'work->scroll', status: 'confirmed', updatedAt: NOW }]);
+    const cards = derivePatterns(entries, [{ key: 'work->scroll', status: 'confirmed', updatedAt: NOW, wording: '', exceptionIds: [], firstMoment: null }]);
     expect(cards.find((c) => c.key === 'work->scroll')?.status).toBe('confirmed');
   });
 });

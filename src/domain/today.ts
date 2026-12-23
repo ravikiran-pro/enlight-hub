@@ -108,7 +108,7 @@ function firstPatternChoice(patterns: PatternCard[], exclude: Set<string>): Toda
     if (!practice || exclude.has(practice.id)) continue;
     return {
       practice,
-      reason: t('You have mentioned “{a}” and “{b}” together in {n} entries. Try this at the moment it usually starts.', {
+      reason: card.reworded ? t('In your words: “{words}”. Try this at the moment it starts.', { words: card.sentence }) : t('You have mentioned “{a}” and “{b}” together in {n} moments. Try this at the moment it usually starts.', {
         a: labelOf(card.context),
         b: labelOf(card.behaviour),
         n: card.matchCount,
