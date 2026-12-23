@@ -45,12 +45,26 @@ export async function requestPermission(): Promise<PermissionState> {
   }
 }
 
+/** Channels that exist on this phone. Some versions of Expo Go fail to make one. */
+const made = new Set<string>();
+
+/** Make a channel, or carry on without: Android then uses its own default one. */
+async function channel(id: string, options: Parameters<typeof Notifications.setNotificationChannelAsync>[1]): Promise<void> {
+  try {
+    await Notifications.setNotificationChannelAsync(id, options);
+    made.add(id);
+  } catch {
+    made.delete(id);
+  }
+}
+const onChannel = (id: string): { channelId?: string } => (made.has(id) ? { channelId: id } : {});
+
 async function prepare(): Promise<void> {
   if (Platform.OS === 'android') {
     // Android fixes a channel's vibration when it is created, so there is one for each choice.
     const importance = Notifications.AndroidImportance.DEFAULT;
-    await Notifications.setNotificationChannelAsync(CHANNELS.vibrate, { name: t('Awareness cues'), importance, sound: null, vibrationPattern: [0, 200] });
-    await Notifications.setNotificationChannelAsync(CHANNELS.still, { name: t('Awareness cues without vibration'), importance, sound: null, enableVibrate: false });
+    await channel(CHANNELS.vibrate, { name: t('Awareness cues'), importance, sound: null, vibrationPattern: [0, 200] });
+    await channel(CHANNELS.still, { name: t('Awareness cues without vibration'), importance, sound: null, enableVibrate: false });
   }
   // Android answers in the background through the task in cue-task.ts. iOS only hears the
   // buttons of a closed app if they open it.
@@ -71,7 +85,7 @@ async function schedule(id: string, at: Date, cue: { title: string; body: string
       sound: false,
       ...(buttons ? { categoryIdentifier: CUE_CATEGORY } : {}),
     },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: settings.vibrate ? CHANNELS.vibrate : CHANNELS.still },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, ...onChannel(settings.vibrate ? CHANNELS.vibrate : CHANNELS.still) },
   });
 }
 
@@ -147,12 +161,12 @@ export async function scheduleEnd(id: string, title: string, seconds: number, ro
   try {
     if ((await getPermission()) !== 'granted') return;
     if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync(END_CHANNEL, { name: t('End of a practice'), importance: Notifications.AndroidImportance.HIGH, sound: null, vibrationPattern: [0, 500, 250, 500] });
+      await channel(END_CHANNEL, { name: t('End of a practice'), importance: Notifications.AndroidImportance.HIGH, sound: null, vibrationPattern: [0, 500, 250, 500] });
     }
     await Notifications.scheduleNotificationAsync({
       identifier: `sit-${id}`,
       content: { title: t('Time is up'), body: t(title), data: { route }, sound: false },
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + seconds * 1000), channelId: END_CHANNEL },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + seconds * 1000), ...onChannel(END_CHANNEL) },
     });
   } catch {
     /* The timer on screen still works. */

@@ -1,135 +1,82 @@
 # Return
 
-A private self-awareness companion. Return helps a person notice a recurring pattern in ordinary life, try a different response, and see what changed. It combines a guided first open, daily experiments, interactive practices, configurable reminders, a journal that can be replayed, a personal map of connections, and a source-grounded guide.
+A private companion for noticing a habit, trying a different response, and seeing what changed. No streaks, no scores, no account. What a person writes stays on their phone.
 
-Built with Expo SDK 58, React Native 0.88, Expo Router, and SQLite. Android first; the architecture is iOS-compatible.
+Expo SDK 58, React Native 0.88, Expo Router, SQLite. English and Tamil. Android first; the shared code also runs on iOS. (The repository is called `enlight-hub`; the app is called Return.)
 
-## Run it
+## Start
 
-Requirements: Node 22 or newer (the tests use its built-in SQLite). Everything except the optional Android extras runs in Expo Go.
+Node 22.18 or newer.
 
 ```bash
 npm install
-npx expo start            # dev server; press "a" for Android when a development build is installed
-npm test                  # domain unit tests
-npm run typecheck         # TypeScript
-npm run server            # optional companion service (see Configuration)
+npx expo start          # scan the code with Expo Go
+npm test
+npm run typecheck
+npm run preview:web     # one HTML file to look at in a browser
+npm run server          # optional: AI guide and circles
 ```
 
-Reset to a clean first launch: Settings → Delete everything on this phone.
+- [Run it on your phone](docs/EXPO_SETUP.md)
+- [Launch preparation](docs/LAUNCH.md)
 
-## Build an installable Android APK
+## What is in it
 
-The project is managed by Expo (native folders are generated, not committed). Build in the cloud with EAS. You need a free Expo account.
-
-```bash
-npx eas-cli@latest login
-npx eas-cli@latest build --platform android --profile preview   # produces an installable .apk
-```
-
-The `preview` profile is defined in `eas.json` with `"buildType": "apk"`. Install the APK on the phone and open it.
-
-Local Gradle builds are also possible (`npx expo prebuild --platform android`, then `./gradlew assembleRelease`), but they need the Android SDK installed and `ANDROID_HOME` set.
-
-## Configuration
-
-Copy `.env.example` to `.env`. Everything is optional.
-
-| Variable | Where | Purpose |
-| --- | --- | --- |
-| `EXPO_PUBLIC_RETURN_AI_URL` | app | Base URL of the companion service. Empty = on-device companion only. |
-| `ANTHROPIC_API_KEY` | server only | Model key. Never placed in the app. Without it the service answers 503 and the app falls back. |
-| `RETURN_AI_MODEL` | server only | Default `claude-haiku-5-5`. |
-| `RETURN_RATE_PER_MIN` | server only | Requests per client per minute. Default 20. |
-| `PORT` | server only | Default 8787. |
-
-AI replies are off until the person turns on **Allow AI guide replies** in Settings. Only the chosen question, approved lesson and practice text, and short pattern summaries are sent. Journal entries are never sent.
+| Part | Contents |
+| --- | --- |
+| First open | A twelve-second opening that can be skipped, questions that branch with the answers, a plan to confirm |
+| Today | One practice with a reason from the person's own words, the running experiment, one evening question, one look back a month later |
+| Pause | 35 practices by situation, sequences the person puts together, a quiet half day, "I noticed on my own" |
+| Replay | Moments in the person's order, follow-up questions, voice notes, themes |
+| My map | Patterns with evidence and exceptions, in the person's own words; a weekly review that alternates between a plain list and a pattern; when they noticed |
+| Guide | Answers on the phone from approved lessons, or from an AI service after a full preview |
+| Experiments | 1, 7, 14 and 21 days, ending without reminders |
+| Care | A check on the phone, in several Indian languages, that offers people to talk to |
+| Data | Export, restore, delete everything, a summary in numbers, a problem report |
+| Android extras | Time in apps, widget, shortcuts, NFC stickers. These need an own build |
+| Service | AI replies with limits for each phone and month, and circles |
 
 ## How it is organised
 
 ```
-src/app/                 Expo Router screens
-  index.tsx              first-launch redirect
-  onboarding.tsx         interactive introduction, resumable, ends in an editable plan
-  (tabs)/                Today · Pause · Replay · My map · Guide
-  practice/[id].tsx      one runner for every practice kind
-  capture.tsx            record a moment, a return, or manual screen time
-  settings.tsx           rhythm, appearance, consent, data, sources
-src/domain/              pure logic, no React Native imports, unit-tested
-  practices.ts           the practice engine (data-driven; add an entry to add a practice)
-  lessons.ts             approved lessons with attribution and source links
-  patterns.ts            connections derived from entries on every read
-  today.ts               chooses one experiment and explains why
-  review.ts              weekly review; invites a second observation before claiming a trend
-  companion.ts           retrieval and the on-device companion
-  time.ts                personal day, quiet hours, cue planning
-  onboarding.ts          branching questions and plan building
-  sample.ts              the fictional sample journey (removable)
-src/data/                SQLite schema, migrations, repository
-src/services/            notification scheduling, companion client
-src/state/store.tsx      app store; every write goes to SQLite, then reloads
-src/components/          primitives, the lamp motif, timer
-server/index.mjs         companion service (dependency-free Node)
-__tests__/               domain tests
+src/app/          screens (Expo Router)
+src/components/   shared pieces
+src/domain/       the rules. No React Native here, so all of it can be tested
+src/data/         SQLite: numbered migrations, reads and writes, export and restore
+src/services/     notifications, sound, voice, files, the service, Android extras
+src/i18n/         the English sentence is the key; ta.ts holds Tamil
+modules/          optional Kotlin module
+plugins/          adds the NFC filter to the Android project
+server/           the service. Plain Node, nothing to install
+scripts/          browser preview, list of sentences to translate
+__tests__/        one file for each module, on a real SQLite database
 ```
 
-### Design decisions
+Common changes:
 
-- **Patterns are derived, not stored.** The map is recomputed from entries each time. Deleting an entry removes its contribution everywhere. Only the person's decision about a link (confirmed, unclear, rejected) is stored, keyed to the pattern.
-- **Rejected links are excluded from advice**, and can be restored from the map.
-- **Nothing is inferred from phone duration.** Patterns need at least two supporting moments and always show counts, exceptions and an alternative explanation.
-- **Stopping early is recorded as information.** There are no streaks, scores or rankings. Private stars mark attempts or discoveries.
-- **The companion can only cite what it was given.** Source ids from a remote reply are accepted only if they were offered in the request. The on-device companion composes only from approved text and never invents quotations.
-- **Reduced motion and dark mode are respected.** The lamp stops pulsing under reduced motion. Theme follows the phone unless changed in Settings.
+- **A practice:** add an entry in `src/domain/practices.ts` and name it in `situations.ts`. No new screen is needed.
+- **A sentence:** write it in English where it is used. `npm test` then lists it as missing in `ta.ts`.
+- **A table:** add a migration in `src/data/db.ts` and its name to `TABLES`. Export, restore and deletion follow. Never change an old migration.
+- **A lesson that names a teacher:** stays hidden until someone reads it beside its source and sets `approvedBy` in `teachings.ts`.
 
-## What is built
+## Rules the code keeps
 
-First-app capabilities from the feature catalogue that are implemented:
+- Patterns are worked out from moments each time and never stored. Deleting a moment removes its trace everywhere, including guide replies.
+- A pattern is an observation with a count and its exceptions, never a cause. Time in apps is never evidence.
+- What the person sees in the AI preview is the same object that is sent. Moments are never in it.
+- Words that sound like danger never reach a model, on the phone or on the service.
+- Keys live only in the service's environment.
 
-- Interactive introduction with a skip, branching questions, back and resume, and an editable starting plan
-- An interactive first practice that reads with the phone in hand
-- Today: one experiment, a reason grounded in what the person wrote, alternatives, and "why this?"
-- Practice runner: timers that survive backgrounding, urge ratings, intentions, written reflections, early stop, private stars
-- Pause: start a practice, or record an independent return (before, during or after the action)
-- Replay: capture moments, rate them, delete them, and load or remove a sample journey
-- My map: weekly review, pattern cards with evidence and exceptions, a graph, and a timeline
-- Guide: source-grounded replies with "why do you suggest this?" and a practice to start from the reply
-- Settings: day window, quiet hours, frequency, discreet previews, vibration, pause-all, theme, haptics, consent, export, full deletion
-- Local, offline-first notifications with a fixed lock-screen line when discreet previews are on
+## What has been checked, and what has not
 
-## What is not built, or is limited
+Checked: the type checker and all tests; every screen in a browser, in English and Tamil, light and dark, small screen and reduced motion; the Android bundle and the generated Android project.
 
-- **Screen insights (Android usage access) are not implemented.** This needs a native module. Settings says so plainly, and a manual route exists in Capture.
-- **Adaptive challenges (7, 14 or 21 day sequences), reminder taper, and the weekly awareness timeline** are not built.
-- **Memory controls** exist as a consent switch only. Approving individual facts for reuse is not built.
-- **Voice reflection, widgets, NFC, wearables, community features and multilingual content** are future items in the catalogue and are not built.
-- **Attributed lessons need review before release.** The Ouspensky and Krishnamurti lessons in `src/domain/lessons.ts` are plain-language paraphrases written from general knowledge. They have not been checked against the linked sources. Read each source and correct the paraphrase before shipping. No quotations are used anywhere.
-- **Lesson library is small** (11 lessons). It is meant to grow through review, not generation.
+Not checked:
 
-## Verification
+- **Nothing has run on a real phone yet.** Notifications and their buttons, vibration, sound with a locked screen, and recording need the list in [EXPO_SETUP.md](docs/EXPO_SETUP.md).
+- **The Kotlin module has never been compiled.**
+- **The AI service has never talked to a real model.** It is tested with invented replies.
+- **The Tamil, and the danger phrases in every language but English, need a fluent reader.**
+- **The 12 teacher lessons** wait for approval.
 
-Checked in the build environment:
-
-- TypeScript typecheck passes (`npm run typecheck`).
-- 29 domain unit tests pass (`npm test`). They cover quiet hours across midnight, the logical day boundary at 16:00, cue spacing and daily caps, pattern derivation and deletion, rejected-link exclusion, today's choice, the weekly review's "one observation" rule, retrieval, the no-cause wording, catalogue integrity, and the attribution rule for lessons.
-- The Android bundle builds through Metro (`npx expo export --platform android`), 1,392 modules, Hermes bytecode produced.
-- `expo prebuild --platform android` succeeds and produces the expected package id and notification permission.
-- The companion service answers `/health`, returns 404 for unknown routes, and returns 503 without a key so the app falls back.
-
-Not verified:
-
-- **No APK was produced.** The build environment had no Android SDK, and the Gradle distribution host was blocked. Build with EAS, as above.
-- **Not run on a device or emulator.** Layout, animation feel, touch targets, dark mode and screen reader behaviour are unchecked on real screens.
-- **Notifications** were not observed being delivered, tapped or routed to the practice.
-- **SQLite migrations and persistence** were not exercised on a device. Their logic is not covered by tests.
-- **The remote AI path** was not exercised with a real key.
-- **Lint** has not been run. `expo lint` needs an ESLint configuration that is not set up yet.
-- **Haptics and the timer's background behaviour** need on-device confirmation.
-
-## Release checklist
-
-1. Review and correct the attributed paraphrases against their sources.
-2. Run through the walkthrough: first open, skip, resume mid-form, a practice interrupted and resumed, a notification opening the right practice, a day crossing midnight, export, selective deletion, full deletion, and an empty state.
-3. Test with notifications denied, with the phone offline, and with AI sharing on and off.
-4. Check small and large phones, dark mode, large text, and reduced motion.
-5. Decide whether to add the companion service to a host, and supply its key server-side only.
+`Checks` in GitHub Actions is started by hand, because the account is locked over billing. The same checks run with `npm test` and `npm run typecheck`.
