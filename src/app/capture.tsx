@@ -26,6 +26,7 @@ export default function Capture() {
   const [intention, setIntention] = useState('');
   const [app, setApp] = useState('');
   const [minutes, setMinutes] = useState('');
+  const [planned, setPlanned] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const preview = useMemo(
@@ -60,6 +61,7 @@ export default function Capture() {
       difficulty: null,
       deleted: false,
       sample: false,
+      planned: kind === 'incident' && planned,
     };
     await addEntry(entry);
     router.back();
@@ -95,7 +97,13 @@ export default function Capture() {
           <View style={{ gap: space.xs }}>
             <Label>Themes noticed</Label>
             <Body style={{ color: c.muted }}>{preview.join(' · ')}</Body>
-            <Muted>These are read from your words. You can see and remove them from the entry.</Muted>
+            <Muted>These are read from your words.</Muted>
+          </View>
+        ) : null}
+
+        {kind === 'incident' ? (
+          <View style={styles.chips}>
+            <Chip label="I chose this on purpose" selected={planned} onPress={() => setPlanned(!planned)} />
           </View>
         ) : null}
 

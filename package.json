@@ -32,6 +32,7 @@
   "devDependencies": {
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.8",
     "@types/react": "~19.3.0",
     "babel-jest": "^30.5.2",
     "babel-preset-expo": "^58.0.31",
@@ -48,14 +49,16 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "server": "node server/index.mjs"
+    "server": "node server/index.mjs",
+    "preview:web": "node scripts/build-preview.mjs"
   },
   "private": true,
   "jest": {
     "testEnvironment": "node",
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "/server/"
+      "/server/",
+      "/__tests__/helpers/"
     ],
     "transform": {
       "\\.[jt]sx?$": [

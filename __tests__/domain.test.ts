@@ -25,6 +25,7 @@ function entry(partial: Partial<Entry> & { id: string; createdAt: number }): Ent
     difficulty: null,
     deleted: false,
     sample: false,
+    planned: false,
     ...partial,
   };
 }

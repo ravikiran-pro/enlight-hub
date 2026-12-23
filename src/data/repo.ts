@@ -71,6 +71,7 @@ interface EntryRow {
   difficulty: number | null;
   deleted: number;
   is_sample: number;
+  planned: number;
 }
 
 function toEntry(r: EntryRow): Entry {
@@ -92,6 +93,7 @@ function toEntry(r: EntryRow): Entry {
     difficulty: r.difficulty,
     deleted: r.deleted === 1,
     sample: r.is_sample === 1,
+    planned: r.planned === 1,
   };
 }
 
@@ -107,12 +109,12 @@ function safeArray(raw: string): string[] {
 export async function insertEntry(db: SQLiteDatabase, e: Entry): Promise<void> {
   await db.runAsync(
     `INSERT INTO entries (id, kind, created_at, day_key, situation, feeling, thought, action, consequence,
-       intention, tags, source, practice_id, usefulness, difficulty, deleted, is_sample)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       intention, tags, source, practice_id, usefulness, difficulty, deleted, is_sample, planned)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       e.id, e.kind, e.createdAt, e.dayKey, e.situation, e.feeling, e.thought, e.action, e.consequence,
       e.intention, JSON.stringify(e.tags), e.source, e.practiceId, e.usefulness, e.difficulty,
-      e.deleted ? 1 : 0, e.sample ? 1 : 0,
+      e.deleted ? 1 : 0, e.sample ? 1 : 0, e.planned ? 1 : 0,
     ],
   );
 }
@@ -122,9 +124,28 @@ export async function listEntries(db: SQLiteDatabase): Promise<Entry[]> {
   return rows.map(toEntry);
 }
 
-/** Deleting an entry removes it from every view, count and pattern on the next read. */
+/** Shown in place of a guide reply that used a moment the person later deleted. */
+export const REMOVED_REPLY = 'This reply was removed because it used a moment you deleted.';
+
+/**
+ * Deleting an entry removes it from every view, count and pattern on the next read.
+ * Guide replies that repeated it are cleared too, so a deleted detail cannot reappear.
+ */
 export async function deleteEntry(db: SQLiteDatabase, id: string): Promise<void> {
-  await db.runAsync('DELETE FROM entries WHERE id = ?', [id]);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM entries WHERE id = ?', [id]);
+    const rows = await db.getAllAsync<{ id: string; entry_ids: string; source_ids: string }>(
+      "SELECT id, entry_ids, source_ids FROM messages WHERE role = 'companion'",
+    );
+    for (const r of rows) {
+      const used = safeArray(r.entry_ids);
+      // Replies saved before entry ids were recorded: clear them if they quoted any pattern.
+      const legacy = used.length === 0 && safeArray(r.source_ids).some((s) => s.includes('->'));
+      if (used.includes(id) || legacy) {
+        await db.runAsync("UPDATE messages SET content = ?, source_ids = '[]', entry_ids = '[]' WHERE id = ?", [REMOVED_REPLY, r.id]);
+      }
+    }
+  });
 }
 
 export async function updateEntryRatings(
@@ -167,7 +188,7 @@ export async function insertSession(db: SQLiteDatabase, s: PracticeSession): Pro
 }
 
 export async function listSessions(db: SQLiteDatabase): Promise<PracticeSession[]> {
-  const rows = await db.getAllAsync<SessionRow>('SELECT * FROM sessions ORDER BY ended_at DESC LIMIT 500');
+  const rows = await db.getAllAsync<SessionRow>('SELECT * FROM sessions ORDER BY ended_at DESC');
   return rows.map((r) => ({
     id: r.id,
     practiceId: r.practice_id,
@@ -201,19 +222,19 @@ export async function listDecisions(db: SQLiteDatabase): Promise<PatternDecision
 
 export async function insertMessage(db: SQLiteDatabase, m: ChatMessage): Promise<void> {
   await db.runAsync(
-    'INSERT INTO messages (id, role, content, created_at, source_ids) VALUES (?, ?, ?, ?, ?)',
-    [m.id, m.role, m.content, m.createdAt, JSON.stringify(m.sourceIds)],
+    'INSERT INTO messages (id, role, content, created_at, source_ids, entry_ids) VALUES (?, ?, ?, ?, ?, ?)',
+    [m.id, m.role, m.content, m.createdAt, JSON.stringify(m.sourceIds), JSON.stringify(m.entryIds)],
   );
 }
 
 export async function listMessages(db: SQLiteDatabase, limit = 60): Promise<ChatMessage[]> {
-  const rows = await db.getAllAsync<{ id: string; role: ChatMessage['role']; content: string; created_at: number; source_ids: string }>(
+  const rows = await db.getAllAsync<{ id: string; role: ChatMessage['role']; content: string; created_at: number; source_ids: string; entry_ids: string }>(
     'SELECT * FROM messages ORDER BY created_at DESC LIMIT ?',
     [limit],
   );
   return rows
     .reverse()
-    .map((r) => ({ id: r.id, role: r.role, content: r.content, createdAt: r.created_at, sourceIds: safeArray(r.source_ids) }));
+    .map((r) => ({ id: r.id, role: r.role, content: r.content, createdAt: r.created_at, sourceIds: safeArray(r.source_ids), entryIds: safeArray(r.entry_ids) }));
 }
 
 /* ---------- export and full deletion ---------- */
@@ -223,10 +244,12 @@ export async function exportAll(db: SQLiteDatabase): Promise<string> {
   const entries = await listEntries(db);
   const sessions = await listSessions(db);
   const decisions = await listDecisions(db);
-  const messages = await listMessages(db, 1000);
+  const messages = await listMessages(db, -1);
   const profile = await loadProfile(db);
+  const reminders = await loadReminders(db);
+  const consent = await loadConsent(db);
   return JSON.stringify(
-    { exportedAt: new Date().toISOString(), profile, entries, sessions, decisions, messages },
+    { exportedAt: new Date().toISOString(), profile, reminders, consent, entries, sessions, decisions, messages },
     null,
     2,
   );

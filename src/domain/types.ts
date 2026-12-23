@@ -147,6 +147,8 @@ export interface Entry {
   usefulness: number | null;
   difficulty: number | null;
   deleted: boolean;
+  /** Chosen on purpose, such as a planned break. Never counted as part of an unwanted pattern. */
+  planned: boolean;
   /** True only for the fictional sample journey, which can be removed in one step. */
   sample: boolean;
 }
@@ -183,4 +185,6 @@ export interface ChatMessage {
   createdAt: number;
   /** Lesson ids or entry ids used to produce this message, for 'Why do you suggest this?'. */
   sourceIds: string[];
+  /** Entries whose content shaped this reply. Deleting one of them removes the reply. */
+  entryIds: string[];
 }

@@ -1,4 +1,5 @@
 import { logicalDayKey } from './time';
+import { newEntry } from './entry';
 import type { Entry } from './types';
 
 /**
@@ -54,29 +55,12 @@ export function sampleJourney(now: number, startMinute: number): Entry[] {
       consequence: '',
       intention: '',
       tags: [],
+      planned: true,
     },
   ];
 
   return days.map((d, i) => {
     const createdAt = now - (days.length - i) * DAY;
-    return {
-      id: `sample-${i + 1}`,
-      kind: 'incident',
-      createdAt,
-      dayKey: logicalDayKey(new Date(createdAt), startMinute),
-      situation: d.situation,
-      feeling: d.feeling,
-      thought: d.thought,
-      action: d.action,
-      consequence: d.consequence,
-      intention: d.intention,
-      tags: d.tags,
-      source: 'user',
-      practiceId: null,
-      usefulness: null,
-      difficulty: null,
-      deleted: false,
-      sample: true,
-    } satisfies Entry;
+    return newEntry({ ...d, id: `sample-${i + 1}`, kind: 'incident', createdAt, dayKey: logicalDayKey(new Date(createdAt), startMinute), sample: true });
   });
 }

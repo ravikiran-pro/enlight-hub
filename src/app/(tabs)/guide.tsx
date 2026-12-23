@@ -38,7 +38,7 @@ export default function Guide() {
     void listMessages(db).then(setMessages);
   }, [db]);
 
-  const { provider, remoteReady } = useMemo(() => companionFor(consent.aiSharing), [consent.aiSharing]);
+  const { provider, remoteReady } = useMemo(() => companionFor(consent), [consent]);
 
   const send = async () => {
     const question = input.trim();
@@ -46,7 +46,7 @@ export default function Guide() {
     setBusy(true);
     setInput('');
     const now = Date.now();
-    const userMsg: ChatMessage = { id: `u-${now}`, role: 'user', content: question, createdAt: now, sourceIds: [] };
+    const userMsg: ChatMessage = { id: `u-${now}`, role: 'user', content: question, createdAt: now, sourceIds: [], entryIds: [] };
     await insertMessage(db, userMsg);
     setMessages((m) => [...m, userMsg]);
 
@@ -59,6 +59,9 @@ export default function Guide() {
       content: reply.text,
       createdAt: Date.now(),
       sourceIds: reply.sourceIds,
+      entryIds: patterns
+        .filter((p) => reply.sourceIds.includes(p.key))
+        .flatMap((p) => [...p.exampleEntryIds, ...p.exceptionEntryIds]),
     };
     await insertMessage(db, companionMsg);
     setMessages((m) => [...m, companionMsg]);

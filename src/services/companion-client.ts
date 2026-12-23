@@ -1,4 +1,5 @@
 import { LocalCompanion, type CompanionProvider, type CompanionReply, type CompanionRequest } from '../domain/companion';
+import type { Consent } from '../domain/types';
 
 /**
  * The AI companion. The app talks only to the Return companion service
@@ -17,9 +18,15 @@ export const COMPANION_URL: string | undefined = process.env.EXPO_PUBLIC_RETURN_
 
 export class RemoteCompanion implements CompanionProvider {
   readonly name = 'remote' as const;
-  constructor(private readonly baseUrl: string, private readonly timeoutMs = 15_000) {}
+  constructor(
+    private readonly baseUrl: string,
+    private readonly sharePatterns: boolean,
+    private readonly timeoutMs = 15_000,
+  ) {}
 
-  async reply(req: CompanionRequest): Promise<CompanionReply> {
+  async reply(request: CompanionRequest): Promise<CompanionReply> {
+    // Without permission to use what the person recorded, no pattern leaves the phone.
+    const req = this.sharePatterns ? request : { ...request, patterns: [] };
     const offered = new Set<string>([
       ...req.lessons.map((l) => l.id),
       ...req.practices.map((p) => p.id),
@@ -63,10 +70,10 @@ export class RemoteCompanion implements CompanionProvider {
  * Choose the companion for this request. Returns the remote provider when allowed,
  * wrapped so that any failure falls back to the local companion.
  */
-export function companionFor(aiSharing: boolean): { provider: CompanionProvider; remoteReady: boolean } {
+export function companionFor(consent: Consent): { provider: CompanionProvider; remoteReady: boolean } {
   const local = new LocalCompanion();
-  if (!aiSharing || !COMPANION_URL) return { provider: local, remoteReady: false };
-  const remote = new RemoteCompanion(COMPANION_URL);
+  if (!consent.aiSharing || !COMPANION_URL) return { provider: local, remoteReady: false };
+  const remote = new RemoteCompanion(COMPANION_URL, consent.memory);
   return {
     remoteReady: true,
     provider: {

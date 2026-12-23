@@ -64,6 +64,8 @@ export interface PatternCard {
   matchCount: number;
   /** Entries where the context appeared without the behaviour. */
   exceptionEntryIds: string[];
+  /** Moments with this context that the person planned. Listed, never counted. */
+  plannedEntryIds: string[];
   /** Entries that show the pattern. */
   exampleEntryIds: string[];
   status: LinkStatus;
@@ -80,7 +82,11 @@ export const MIN_SUPPORT = 2;
  * The person's decisions (confirmed, unclear, rejected) are applied by key.
  */
 export function derivePatterns(entries: Entry[], decisions: PatternDecision[]): PatternCard[] {
-  const live = entries.filter((e) => !e.deleted);
+  // A typed screen-time total says how long, not what happened, so it is not evidence.
+  // Planned moments are the person's own choice: they are listed but never counted.
+  const recorded = entries.filter((e) => !e.deleted && e.kind !== 'screen_time');
+  const live = recorded.filter((e) => !e.planned);
+  const planned = recorded.filter((e) => e.planned);
   const decisionByKey = new Map(decisions.map((d) => [d.key, d.status]));
 
   // Each (context, behaviour) pair collects the entries where both appear.
@@ -116,6 +122,7 @@ export function derivePatterns(entries: Entry[], decisions: PatternDecision[]): 
       contextCount: contextEntries.length,
       matchCount: matched.length,
       exceptionEntryIds: exceptionIds,
+      plannedEntryIds: planned.filter((e) => contextTags(e).includes(slot.context)).map((e) => e.id),
       exampleEntryIds: matched,
       status: decisionByKey.get(key) ?? 'suggested',
       sentence: describeObservation(slot.context, slot.behaviour, matched.length, contextEntries.length),
@@ -154,16 +161,17 @@ export function labelOf(tag: string): string {
   }
 }
 
-/** Decide which practice the pattern points to, for 'Changed experiment'. */
-export function experimentFor(card: PatternCard): string {
-  if (card.behaviour === 'reply' || card.behaviour === 'scroll') {
-    return 'after-send';
-  }
-  if (card.context === 'work' || card.context === 'avoid') {
-    return 'next-action';
-  }
-  if (card.context === 'restless' || card.context === 'bored') {
-    return 'urge-observation';
-  }
+/**
+ * Decide which practice the pattern points to. What came before decides first:
+ * scrolling after difficult work needs a next step, scrolling after a reply needs
+ * a pause at the moment of sending.
+ */
+export function experimentFor(card: Pick<PatternCard, 'context' | 'behaviour'>): string {
+  const { context, behaviour } = card;
+  if (context === 'work' || context === 'avoid') return 'next-action';
+  if (context === 'interrupt' || behaviour === 'interrupt') return 'urge-to-interrupt';
+  if (context === 'reply' || context === 'friend' || behaviour === 'reply') return 'after-send';
+  if (['restless', 'bored', 'urge', 'tense'].includes(context)) return 'urge-observation';
+  if (behaviour === 'scroll' || behaviour === 'phone') return 'intention-before-opening';
   return 'counterexample';
 }

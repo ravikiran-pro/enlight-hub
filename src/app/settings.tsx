@@ -51,7 +51,7 @@ export default function Settings() {
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Export your Return data' });
       }
-      setStatus('Export ready. It contains everything you recorded and nothing else.');
+      setStatus('Export ready. It contains your profile, settings, entries, practices, map decisions and chats.');
     } catch {
       setStatus('Export could not be created on this device.');
     }
@@ -126,15 +126,9 @@ export default function Settings() {
             onChange={(v) => void saveConsent({ ...consent, aiSharing: v })}
           />
           <Muted>
-            When on, only your question, the approved lesson and practice text, and short pattern summaries are sent to the companion service. Journal entries are never sent.{' '}
+            When on, only your question and the lesson and practice text are sent to the companion service. Journal entries and patterns are never sent.{' '}
             {COMPANION_URL ? 'A service is configured.' : 'No service is configured in this build, so replies stay on this phone.'}
           </Muted>
-          <Toggle
-            label="Remember approved facts for future guidance"
-            value={consent.memory}
-            onChange={(v) => void saveConsent({ ...consent, memory: v })}
-          />
-          <Muted>You choose what is remembered and can forget any fact at any time.</Muted>
           <Row label="Phone usage data">
             <Muted>Not available in this build</Muted>
           </Row>
@@ -156,7 +150,7 @@ export default function Settings() {
         </Section>
 
         <Section title="Sources and approach">
-          <Muted>Lessons are approved by the Return team. Attributed lessons are paraphrased and link to their source so you can read the original wording.</Muted>
+          <Muted>Most lessons are Return’s own words. Lessons that name a teacher are paraphrases and link to their source, so you can read the original.</Muted>
           {LESSONS.filter((l) => l.sourceUrl).map((l) => (
             <View key={l.id} style={{ gap: 2 }}>
               <Body style={{ fontSize: 14 }}>{l.title}</Body>

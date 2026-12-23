@@ -8,7 +8,7 @@ import { DB_NAME, migrate } from '../data/db';
 import { setHapticsEnabled } from '../components/ui';
 import { useColors } from '../components/ui';
 import { DARK } from '../theme';
-import { rescheduleCues } from '../services/notifications';
+import { cancelCues, rescheduleCues } from '../services/notifications';
 import { StoreProvider, useStore } from '../state/store';
 
 export default function RootLayout() {
@@ -32,8 +32,10 @@ function AppShell() {
 
   useEffect(() => {
     if (!ready || Platform.OS === 'web') return; // browsers cannot schedule device notifications
-    void rescheduleCues(reminders);
-  }, [ready, reminders]);
+    // Nothing is scheduled before the introduction is finished, or after everything is deleted.
+    if (profile.onboardedAt === null) void cancelCues();
+    else void rescheduleCues(reminders);
+  }, [ready, reminders, profile.onboardedAt]);
 
   useEffect(() => {
     if (Platform.OS === 'web') return; // notification taps are not available in the browser preview

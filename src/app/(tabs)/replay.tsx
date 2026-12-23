@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Body, Button, Chip, Display, Heading, Label, Muted, Rule, Screen, useColors } from '../../components/ui';
 import { deriveTags } from '../../domain/patterns';
+import { entryTitle } from '../../domain/entry';
 import type { Entry } from '../../domain/types';
 import { useStore } from '../../state/store';
 import { space } from '../../theme';
@@ -71,8 +72,8 @@ export default function Replay() {
                   onPress={() => setOpen(isOpen ? null : e.id)}
                   style={[styles.entry, { borderColor: c.line }]}
                 >
-                  <Muted>{KIND_LABEL[e.kind]}{e.sample ? ' · sample' : ''}</Muted>
-                  <Body>{e.situation || e.action || 'Untitled moment'}</Body>
+                  <Muted>{KIND_LABEL[e.kind]}{e.planned ? ' · planned' : ''}{e.sample ? ' · sample' : ''}</Muted>
+                  <Body>{entryTitle(e)}</Body>
                   {e.action && e.situation ? <Muted>{e.action}</Muted> : null}
                   {e.consequence ? <Muted>Then: {e.consequence}</Muted> : null}
                   {isOpen ? (

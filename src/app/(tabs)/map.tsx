@@ -7,6 +7,7 @@ import { explainSources } from '../../domain/companion';
 import { buildWeeklyReview } from '../../domain/review';
 import { derivePatterns, experimentFor, labelOf, rejectedPatternKeys, type PatternCard } from '../../domain/patterns';
 import { getPractice } from '../../domain/practices';
+import { entryTitle } from '../../domain/entry';
 import type { Entry, LinkStatus } from '../../domain/types';
 import { useStore } from '../../state/store';
 import { space } from '../../theme';
@@ -240,7 +241,7 @@ function Timeline({ entries, cards }: { entries: Entry[]; cards: PatternCard[] }
       {ordered.map((e) => (
         <View key={e.id} style={[styles.timelineRow, { borderLeftColor: exampleIds.has(e.id) ? c.accent : c.line }]}>
           <Muted>{e.dayKey}{exceptionIds.has(e.id) ? ' · exception' : exampleIds.has(e.id) ? ' · pattern' : ''}</Muted>
-          <Body>{e.situation || e.action || 'Untitled moment'}</Body>
+          <Body>{entryTitle(e)}</Body>
           {e.action && e.situation ? <Muted>{e.action}</Muted> : null}
         </View>
       ))}

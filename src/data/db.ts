@@ -67,6 +67,14 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    // Module 1: planned moments, and which entries a guide reply used.
+    version: 2,
+    up: `
+      ALTER TABLE entries ADD COLUMN planned INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE messages ADD COLUMN entry_ids TEXT NOT NULL DEFAULT '[]';
+    `,
+  },
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

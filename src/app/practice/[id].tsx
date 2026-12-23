@@ -5,7 +5,8 @@ import { Body, Button, Chip, Display, Field, Heading, Label, Lamp, Muted, Screen
 import { formatClock, useCountdown } from '../../components/timer';
 import { getPractice } from '../../domain/practices';
 import { logicalDayKey } from '../../domain/time';
-import type { Entry, PracticeSession } from '../../domain/types';
+import type { PracticeSession } from '../../domain/types';
+import { newEntry } from '../../domain/entry';
 import { useStore } from '../../state/store';
 import { space } from '../../theme';
 
@@ -27,6 +28,7 @@ export default function PracticeRunner() {
 
   const [stage, setStage] = useState<Stage>('invite');
   const [plannedSec, setPlannedSec] = useState(practice?.durationSec ?? 0);
+  const [openedAt] = useState(() => Date.now());
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [urgeBefore, setUrgeBefore] = useState<number | null>(null);
   const [urgeAfter, setUrgeAfter] = useState<number | null>(null);
@@ -34,6 +36,7 @@ export default function PracticeRunner() {
   const [note, setNote] = useState('');
   const [star, setStar] = useState(false);
   const [written, setWritten] = useState({ before: '', did: '', after: '' });
+  const [finishedAt, setFinishedAt] = useState<number | null>(null);
   const [result, setResult] = useState<'completed' | 'stopped_early' | null>(null);
 
   const timer = useCountdown(plannedSec);
@@ -59,6 +62,7 @@ export default function PracticeRunner() {
 
   const finish = (status: 'completed' | 'stopped_early') => {
     timer.pause();
+    setFinishedAt(Date.now());
     setResult(status);
     setStage('reflect');
     buzz(status === 'completed' ? 'success' : 'light');
@@ -66,11 +70,12 @@ export default function PracticeRunner() {
 
   const save = async () => {
     const now = Date.now();
-    const actualSec = startedAt ? Math.max(0, Math.round((now - startedAt) / 1000)) : 0;
+    // A timed practice lasts as long as its timer ran, not as long as the note took to write.
+    const actualSec = isTimed ? timer.elapsedSec : Math.max(0, Math.round(((finishedAt ?? now) - (startedAt ?? openedAt)) / 1000));
     const session: PracticeSession = {
       id: `s-${now}`,
       practiceId: practice.id,
-      startedAt: startedAt ?? now,
+      startedAt: startedAt ?? openedAt,
       endedAt: now,
       plannedSec,
       actualSec,
@@ -85,25 +90,18 @@ export default function PracticeRunner() {
     const writtenEntry = practice.kind === 'write' && (written.before || written.did || written.after);
     const reflectionEntry = practice.kind !== 'write' && note.trim().length > 0;
     if (writtenEntry || reflectionEntry || intent) {
-      const entry: Entry = {
+      const entry = newEntry({
         id: `p-${now}`,
         kind: 'daily',
         createdAt: now,
         dayKey: logicalDayKey(new Date(now), reminders.window.startMinute),
-        situation: writtenEntry ? written.before : `${practice.title}`,
-        feeling: '',
-        thought: '',
-        action: writtenEntry ? written.did : note.trim() || (intent ? `Intention: ${intent}` : ''),
+        // Only the person's words. The practice is linked by id, so its title never becomes a theme.
+        situation: writtenEntry ? written.before : '',
+        action: writtenEntry ? written.did : note.trim(),
         consequence: writtenEntry ? written.after : '',
         intention: intent ?? '',
-        tags: [],
-        source: 'user',
         practiceId: practice.id,
-        usefulness: null,
-        difficulty: null,
-        deleted: false,
-        sample: false,
-      };
+      });
       await addEntry(entry);
     }
     buzz('success');
@@ -176,7 +174,7 @@ export default function PracticeRunner() {
             {practice.kind === 'check' && <Muted>Notice the cue, take one breath, and continue. Record it on the Pause screen if you want.</Muted>}
 
             {practice.kind === 'write' ? (
-              <Button label="Continue" onPress={() => setStage('reflect')} />
+              <Button label="Continue" onPress={() => finish('completed')} />
             ) : practice.kind === 'intention' ? (
               <View style={{ gap: space.sm }}>
                 <Button label="Continue on purpose" disabled={!intent} onPress={() => { setResult('completed'); setStartedAt(Date.now()); setStage('reflect'); }} />

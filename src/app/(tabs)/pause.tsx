@@ -3,8 +3,8 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Body, Button, Chip, Display, Field, Heading, Label, Muted, Rule, Screen, useColors } from '../../components/ui';
 import { PRACTICES } from '../../domain/practices';
-import type { Entry } from '../../domain/types';
 import { logicalDayKey } from '../../domain/time';
+import { newEntry } from '../../domain/entry';
 import { useStore } from '../../state/store';
 import { space } from '../../theme';
 
@@ -35,25 +35,14 @@ export default function Pause() {
 
   const saveReturn = async () => {
     const now = Date.now();
-    const entry: Entry = {
+    const entry = newEntry({
       id: `ret-${now}`,
       kind: 'return',
       createdAt: now,
       dayKey: logicalDayKey(new Date(now), reminders.window.startMinute),
       situation: timing ? `Noticed ${timing} the action` : '',
-      feeling: '',
-      thought: '',
       action: note.trim(),
-      consequence: '',
-      intention: '',
-      tags: [],
-      source: 'user',
-      practiceId: null,
-      usefulness: null,
-      difficulty: null,
-      deleted: false,
-      sample: false,
-    };
+    });
     await addEntry(entry);
     setSaved(true);
     setTimeout(() => {

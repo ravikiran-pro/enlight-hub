@@ -6,7 +6,7 @@ Built with Expo SDK 58, React Native 0.88, Expo Router, and SQLite. Android firs
 
 ## Run it
 
-Requirements: Node 20 or newer. The app uses native modules (SQLite, notifications), so run it from a development build rather than Expo Go.
+Requirements: Node 22 or newer (the tests use its built-in SQLite). Everything except the optional Android extras runs in Expo Go.
 
 ```bash
 npm install

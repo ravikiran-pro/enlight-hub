@@ -74,13 +74,18 @@ export default function Onboarding() {
               <View key={s} style={[styles.dot, { backgroundColor: i + 1 <= step ? c.accent : c.line }]} />
             ))}
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Skip this step" onPress={() => goTo(FIRST)} hitSlop={12}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Skip this step" onPress={next} hitSlop={12}>
             <Muted>Skip</Muted>
           </Pressable>
         </View>
       ) : null}
 
       <ScrollView contentContainerStyle={{ paddingBottom: space.xxl, gap: space.lg }} keyboardShouldPersistTaps="handled">
+        {step > INTRO && step < FIRST ? (
+          <Pressable accessibilityRole="button" onPress={() => goTo(FIRST)} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
+            <Muted style={{ color: c.accent }}>Go straight to a practice</Muted>
+          </Pressable>
+        ) : null}
         {current === 'intro' && (
           <Intro
             onRemember={() => goTo(step + 1)}
