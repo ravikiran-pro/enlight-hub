@@ -1,330 +1,312 @@
 import { router } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Pressable, View } from 'react-native';
-import { Body, Button, Chip, Display, Field, Heading, Lamp, Label, Muted, Screen, Title, buzz, useColors } from '../components/ui';
-import { newSession } from '../domain/session';
-import { formatClock, useCountdown } from '../components/timer';
-import { getPractice } from '../domain/practices';
-import { FEELING_OPTIONS, HELP_OPTIONS, ONBOARDING_STEPS, REASON_OPTIONS, TRIED_OPTIONS, buildPlan, type OnboardingStep } from '../domain/onboarding';
-import type { HelpStyle, Profile, ReasonForExploring, ReminderSettings } from '../domain/types';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Journey } from '../components/Journey';
 import { Rhythm } from '../components/Rhythm';
+import { Toggle } from '../components/controls';
+import { formatClock, useCountdown } from '../components/timer';
+import { Body, Button, Chip, Choice, Display, Field, Heading, Label, Lamp, Muted, Screen, TextLink, Title, buzz, useColors } from '../components/ui';
+import { newEntry } from '../domain/entry';
+import { DETAIL, FEELING_OPTIONS, HELP_OPTIONS, REASON_OPTIONS, SCROLL_START, TRIED_OPTIONS, buildPlan, stepAfter, stepBefore, stepsFor, type OnboardingStep } from '../domain/onboarding';
+import { getPractice } from '../domain/practices';
+import { newSession, stageAt } from '../domain/session';
+import { logicalDayKey } from '../domain/time';
+import type { Profile, ReminderSettings } from '../domain/types';
+import { t } from '../i18n';
 import { useStore } from '../state/store';
 import { space } from '../theme';
 
-const TOTAL = ONBOARDING_STEPS.length;
-const INTRO = ONBOARDING_STEPS.indexOf('intro');
-const FIRST = ONBOARDING_STEPS.indexOf('firstPractice');
-
+/**
+ * The introduction. One question at a time, each of which changes what follows.
+ * Every step is saved, so closing the app returns to the same question.
+ */
 export default function Onboarding() {
   const store = useStore();
   const c = useColors();
   const loaded = useRef(false);
   const [draft, setDraft] = useState<Profile>(store.profile);
-  const [step, setStep] = useState(0);
   const [days, setDays] = useState<ReminderSettings>(store.reminders);
-  const [practiceNote, setPracticeNote] = useState<string | null>(null);
+  const [said, setSaid] = useState<'remember' | 'unsure' | null>(null);
 
   useEffect(() => {
     if (!store.ready || loaded.current) return;
     loaded.current = true;
     setDraft(store.profile);
-    setStep(Math.min(store.profile.onboardingStep, TOTAL - 1));
     setDays(store.reminders);
   }, [store.ready, store.profile, store.reminders]);
 
-  const current: OnboardingStep = ONBOARDING_STEPS[step] ?? 'intro';
+  if (!store.ready) return null;
 
-  const goTo = async (next: number, patch: Partial<Profile> = {}) => {
-    const clamped = Math.max(0, Math.min(TOTAL - 1, next));
-    const d: Profile = { ...draft, ...patch, onboardingStep: clamped };
-    setDraft(d);
-    setStep(clamped);
-    await store.saveProfile(d);
+  const at = draft.onboardingAt as OnboardingStep;
+  const go = async (patch: Partial<Profile>, to?: OnboardingStep) => {
+    const next = { ...draft, ...patch };
+    const saved = { ...next, onboardingAt: to ?? stepAfter(next, at) };
+    setDraft(saved);
+    await store.saveProfile(saved);
   };
-
-  const next = () => goTo(step + 1);
-  const back = () => goTo(step - 1);
+  const set = (patch: Partial<Profile>) => setDraft((d) => ({ ...d, ...patch }));
+  const steps = stepsFor(draft).slice(2);
+  const position = steps.indexOf(at);
 
   const finish = async () => {
     const plan = buildPlan(draft);
-    const profile: Profile = {
+    const now = Date.now();
+    const { lastTimeBefore: before, lastTimeDid: did, lastTimeNoticed: noticed } = draft;
+    if (draft.keepLastTime && (before.trim() || did.trim())) {
+      await store.addEntry(newEntry({
+        id: `first-${now}`,
+        kind: 'incident',
+        createdAt: now,
+        dayKey: logicalDayKey(new Date(now), days.window.startMinute),
+        situation: before.trim(),
+        action: did.trim(),
+        consequence: noticed.trim(),
+        feeling: draft.feelings.filter((f) => f !== 'Nothing in particular').map((f) => t(f)).join(', '),
+      }));
+    }
+    await store.saveReminders(days);
+    await store.saveProfile({
       ...draft,
       focusText: draft.focusText.trim() || plan.focusText,
       preferredPracticeIds: draft.preferredPracticeIds.length > 0 ? draft.preferredPracticeIds : plan.practiceIds,
-      onboardedAt: Date.now(),
-      onboardingStep: 0,
-    };
-    await store.saveReminders(days);
-    await store.saveProfile(profile);
+      onboardedAt: now,
+    });
     buzz('success');
     router.replace('/(tabs)/today');
   };
 
-  if (!store.ready) return null;
+  if (at === 'journey') return <Journey onDone={() => void go({})} />;
 
-  return (
-    <Screen style={{ paddingTop: 56 }}>
-      {current !== 'intro' ? (
-        <View style={styles.topRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={back} disabled={step === 0} hitSlop={12}>
-            <Muted style={{ opacity: step === 0 ? 0 : 1 }}>Back</Muted>
-          </Pressable>
-          <View style={styles.dots} accessibilityLabel={`Step ${step} of ${TOTAL - 1}`}>
-            {ONBOARDING_STEPS.slice(1).map((s, i) => (
-              <View key={s} style={[styles.dot, { backgroundColor: i + 1 <= step ? c.accent : c.line }]} />
-            ))}
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Skip this step" onPress={next} hitSlop={12}>
-            <Muted>Skip</Muted>
-          </Pressable>
+  if (at === 'intro') {
+    return (
+      <Screen style={{ paddingTop: 100, paddingBottom: space.lg, justifyContent: 'space-between' }}>
+        <View style={{ alignItems: 'center' }}><Lamp size={16} /></View>
+        <View style={{ gap: space.lg }}>
+          <Display style={{ fontSize: 30, lineHeight: 38 }}>{said === null ? 'Before you picked up your phone, what was happening inside you?' : said === 'remember' ? 'Good. Keep it for yourself.' : 'That is how it is for most of us, most of the time.'}</Display>
+          <Muted>{said === null ? 'There is no wrong answer. Nothing is saved.' : 'Return is about noticing a little more often. A few questions will help it fit you.'}</Muted>
         </View>
-      ) : null}
+        <View style={{ gap: space.sm }}>
+          {said === null ? (
+            <>
+              <Button label="I remember" onPress={() => setSaid('remember')} />
+              <Button label="I have no idea" quiet onPress={() => setSaid('unsure')} />
+            </>
+          ) : <Button label="Go on" onPress={() => void go({})} />}
+          <View style={{ alignItems: 'center' }}><TextLink label="Skip the questions and try something" onPress={() => void go({}, 'firstPractice')} /></View>
+        </View>
+      </Screen>
+    );
+  }
 
-      <ScrollView contentContainerStyle={{ paddingBottom: space.xxl, gap: space.lg }} keyboardShouldPersistTaps="handled">
-        {step > INTRO && step < FIRST ? (
-          <Pressable accessibilityRole="button" onPress={() => goTo(FIRST)} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
-            <Muted style={{ color: c.accent }}>Go straight to a practice</Muted>
-          </Pressable>
-        ) : null}
-        {current === 'intro' && (
-          <Intro
-            onRemember={() => goTo(step + 1)}
-            onUnsure={() => goTo(step + 1)}
-            onSkip={() => goTo(FIRST)}
-          />
-        )}
+  const detail = draft.reason ? DETAIL[draft.reason] : undefined;
+  return (
+    <Screen style={{ paddingTop: 52 }}>
+      <View style={styles.top}>
+        <TextLink label="Back" onPress={() => void go({}, stepBefore(draft, at))} />
+        <View accessibilityLabel={t('Step {n} of {total}', { n: position + 1, total: steps.length })} style={styles.dots}>
+          {steps.map((s, i) => <View key={s} style={[styles.dot, { backgroundColor: i <= position ? c.accent : c.line }]} />)}
+        </View>
+        {at === 'plan' ? <View style={{ width: 40 }} /> : <TextLink label="Skip" onPress={() => void go({})} />}
+      </View>
 
-        {current === 'reason' && (
-          <Step title="What brought you here?" hint="Choose one. You can change it later.">
-            <View style={styles.chips}>
-              {REASON_OPTIONS.map((r) => (
-                <Chip key={r.id} label={r.label} selected={draft.reason === r.id} onPress={() => setDraft({ ...draft, reason: r.id as ReasonForExploring })} />
-              ))}
-            </View>
-            {draft.reason === 'own' || draft.reason === null ? (
-              <Field
-                label="In your own words (optional)"
-                value={draft.reasonOwnText}
-                onChangeText={(t) => setDraft({ ...draft, reasonOwnText: t })}
-                placeholder="For example: I want to finish a reply without losing the next twenty minutes."
-              />
+      <ScrollView key={at} contentContainerStyle={{ paddingBottom: space.xxl, gap: space.lg }} keyboardShouldPersistTaps="handled">
+        {at === 'reason' && (
+          <Step title="What brought you here?" hint="You can change this later.">
+            {REASON_OPTIONS.map((r) => (
+              <Row key={r.id} label={r.label} selected={draft.reason === r.id} onPress={() => (r.id === 'own' ? set({ reason: 'own', detail: null }) : void go({ reason: r.id, detail: null, scrollStart: null }))} />
+            ))}
+            {draft.reason === 'own' ? (
+              <>
+                <Field value={draft.reasonOwnText} onChangeText={(v) => set({ reasonOwnText: v })} placeholder="I’d like to finish a reply without losing the next twenty minutes." />
+                <Button label="Continue" onPress={() => void go({})} />
+              </>
             ) : null}
-            <Button label="Continue" disabled={draft.reason === null && draft.reasonOwnText.trim() === ''} onPress={() => goTo(step + 1, { reason: draft.reason ?? 'own' })} />
           </Step>
         )}
 
-        {current === 'lastTime' && (
-          <Step title="Tell me about the last time." hint="Skip any part. “I don’t know” is a valid answer.">
-            <Field label="What came right before?" value={draft.lastTimeBefore} onChangeText={(t) => setDraft({ ...draft, lastTimeBefore: t })} placeholder="A message, a pause, a task…" />
-            <Field label="What did you do?" value={draft.lastTimeDid} onChangeText={(t) => setDraft({ ...draft, lastTimeDid: t })} placeholder="Opened an app, kept working…" />
-            <Field label="When did you notice?" value={draft.lastTimeNoticed} onChangeText={(t) => setDraft({ ...draft, lastTimeNoticed: t })} placeholder="Straight away, later, not at all…" />
-            <Button label="Continue" onPress={next} />
+        {at === 'detail' && detail ? (
+          <Step title={detail.title}>
+            {detail.options.map((o) => <Row key={o.id} label={o.label} selected={draft.detail === o.id} onPress={() => void go({ detail: o.id, scrollStart: null })} />)}
+          </Step>
+        ) : null}
+
+        {at === 'scrollStart' && (
+          <Step title="Where does the scrolling start?">
+            {SCROLL_START.map((o) => <Row key={o.id} label={o.label} selected={draft.scrollStart === o.id} onPress={() => void go({ scrollStart: o.id })} />)}
           </Step>
         )}
 
-        {current === 'feelings' && (
+        {at === 'lastTime' && <LastTime draft={draft} set={set} onContinue={() => void go({})} />}
+
+        {at === 'feelings' && (
           <Step title="What did you feel?" hint="Optional. Choose any that fit, or none.">
             <View style={styles.chips}>
-              {FEELING_OPTIONS.map((f) => (
-                <Chip key={f} label={f} selected={draft.feelings.includes(f)} onPress={() => setDraft({ ...draft, feelings: toggle(draft.feelings, f) })} />
-              ))}
+              {FEELING_OPTIONS.map((f) => <Chip key={f} label={f} selected={draft.feelings.includes(f)} onPress={() => set({ feelings: toggle(draft.feelings, f) })} />)}
             </View>
-            <Button label="Continue" onPress={next} />
+            {draft.reason === 'suffering' ? <Muted>If it is more than you can carry alone, please also talk to someone you trust or a doctor. Return is not a replacement for that.</Muted> : null}
+            <Button label="Continue" onPress={() => void go({})} />
           </Step>
         )}
 
-        {current === 'tried' && (
-          <Step title="What have you tried before?" hint="So I don’t repeat something that did not help.">
+        {at === 'tried' && (
+          <Step title="What have you tried before?">
             <View style={styles.chips}>
-              {TRIED_OPTIONS.map((t) => (
-                <Chip key={t} label={t} selected={draft.triedBefore.includes(t)} onPress={() => setDraft({ ...draft, triedBefore: toggle(draft.triedBefore, t) })} />
-              ))}
+              {TRIED_OPTIONS.map((x) => <Chip key={x} label={x} selected={draft.triedBefore.includes(x)} onPress={() => set({ triedBefore: toggle(draft.triedBefore, x), madeHarder: draft.madeHarder.filter((m) => m !== x) })} />)}
             </View>
-            <Button label="Continue" onPress={next} />
+            {draft.triedBefore.filter((x) => x !== 'Nothing yet').length > 0 ? (
+              <View style={{ gap: space.sm }}>
+                <Muted>Did any of these make it harder? I won’t offer them again.</Muted>
+                <View style={styles.chips}>
+                  {draft.triedBefore.filter((x) => x !== 'Nothing yet').map((x) => <Chip key={x} label={x} selected={draft.madeHarder.includes(x)} onPress={() => set({ madeHarder: toggle(draft.madeHarder, x) })} />)}
+                </View>
+              </View>
+            ) : null}
+            <Button label="Continue" onPress={() => void go({})} />
           </Step>
         )}
 
-        {current === 'helpStyle' && (
-          <Step title="How should I help?" hint="You can change this in the Guide at any time.">
-            {HELP_OPTIONS.map((h) => (
-              <Pressable
-                key={h.id}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: draft.helpStyle === h.id }}
-                accessibilityLabel={`${h.label}. ${h.detail}`}
-                onPress={() => setDraft({ ...draft, helpStyle: h.id as HelpStyle })}
-                style={[styles.option, { borderColor: draft.helpStyle === h.id ? c.accent : c.line, backgroundColor: draft.helpStyle === h.id ? c.surface : 'transparent' }]}
-              >
-                <Heading>{h.label}</Heading>
-                <Muted>{h.detail}</Muted>
-              </Pressable>
-            ))}
-            <Button label="Continue" onPress={next} />
+        {at === 'firstPractice' && <FirstPractice onDone={() => void go({})} />}
+
+        {at === 'helpStyle' && (
+          <Step title="How should I talk with you?" hint="You can change this at any time.">
+            {HELP_OPTIONS.map((h) => <Row key={h.id} label={h.label} detail={h.detail} selected={draft.helpStyle === h.id} onPress={() => void go({ helpStyle: h.id })} />)}
           </Step>
         )}
 
-        {current === 'day' && <DayStep days={days} setDays={setDays} onContinue={next} />}
-
-        {current === 'firstPractice' && (
-          <FirstPractice
-            onDone={async (note, status, actualSec, plannedSec) => {
-              const now = Date.now();
-              await store.saveSession(newSession({ id: `s-${now}`, practiceId: 'first-reading', startedAt: now - actualSec * 1000, endedAt: now, plannedSec, actualSec, status, note }));
-              setPracticeNote(note);
-              await goTo(step + 1);
-            }}
-          />
+        {at === 'day' && (
+          <Step title="When is your day?" hint="Reminders stay inside these hours. A day may run past midnight.">
+            <Rhythm value={days} onChange={setDays} full={false} />
+            <Button label="Continue" onPress={() => void go({})} />
+          </Step>
         )}
 
-        {current === 'plan' && (
-          <Plan draft={draft} setDraft={setDraft} practiceNote={practiceNote} onFinish={finish} />
-        )}
+        {at === 'plan' && <Plan draft={draft} set={set} onFinish={() => void finish()} />}
       </ScrollView>
     </Screen>
   );
 }
 
-function toggle(list: string[], item: string): string[] {
-  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
-}
-
-function Intro({ onRemember, onUnsure, onSkip }: { onRemember: () => void; onUnsure: () => void; onSkip: () => void }) {
-  const c = useColors();
-  return (
-    <View style={{ flex: 1, minHeight: 560, justifyContent: 'space-between', paddingTop: 40, paddingBottom: 12 }}>
-      <View style={{ alignItems: 'center', marginTop: 60 }}>
-        <Lamp size={16} />
-      </View>
-      <View style={{ gap: space.lg }}>
-        <Display style={{ fontSize: 30, lineHeight: 38 }}>Before you picked up your phone, what was happening inside you?</Display>
-        <Muted>There is no wrong answer. Nothing is saved yet.</Muted>
-      </View>
-      <View style={{ gap: space.sm }}>
-        <Button label="I remember" onPress={onRemember} />
-        <Button label="I have no idea" quiet onPress={onUnsure} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Skip to a first exercise" onPress={onSkip} style={{ alignSelf: 'center', paddingVertical: 12 }}>
-          <Muted style={{ color: c.muted }}>Skip, and try something first</Muted>
-        </Pressable>
-      </View>
-    </View>
-  );
-}
+const toggle = (list: string[], item: string) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
 
 function Step({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: space.md }}>
-      <Label>Getting started</Label>
-      <Title>{title}</Title>
+      <Title style={{ fontSize: 28, lineHeight: 36 }}>{title}</Title>
       {hint ? <Muted>{hint}</Muted> : null}
-      <View style={{ gap: space.md, marginTop: space.sm }}>{children}</View>
+      {children}
     </View>
   );
 }
 
-function DayStep({ days, setDays, onContinue }: { days: ReminderSettings; setDays: (d: ReminderSettings) => void; onContinue: () => void }) {
+function Row({ label, detail, selected, onPress }: { label: string; detail?: string; selected: boolean; onPress: () => void }) {
+  const c = useColors();
   return (
-    <Step title="When is your day?" hint="Reminders stay inside these hours. The day can run past midnight.">
-      <Rhythm value={days} onChange={setDays} full={false} />
+    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={() => { buzz(); onPress(); }} style={({ pressed }) => [styles.option, { borderColor: selected ? c.accent : c.line, backgroundColor: selected || pressed ? c.surface : 'transparent' }]}>
+      <Body>{label}</Body>
+      {detail ? <Muted>{detail}</Muted> : null}
+    </Pressable>
+  );
+}
+
+type Moment = 'lastTimeBefore' | 'lastTimeDid' | 'lastTimeNoticed';
+const MOMENTS: Array<{ key: Moment; label: string; placeholder: string }> = [
+  { key: 'lastTimeBefore', label: 'What came before', placeholder: 'A message, a pause, a hard task…' },
+  { key: 'lastTimeDid', label: 'What you did', placeholder: 'Opened an app, spoke over someone…' },
+  { key: 'lastTimeNoticed', label: 'When you noticed', placeholder: 'Straight away, twenty minutes later, just now…' },
+];
+
+/** The last time, as three moments. The words can be moved if they are in the wrong place. */
+function LastTime({ draft, set, onContinue }: { draft: Profile; set: (p: Partial<Profile>) => void; onContinue: () => void }) {
+  const swap = (i: number) => {
+    const a = MOMENTS[i]!.key;
+    const b = MOMENTS[i + 1]!.key;
+    set({ [a]: draft[b], [b]: draft[a] });
+  };
+  const hasWords = MOMENTS.some((m) => draft[m.key].trim());
+  return (
+    <Step title="Tell me about the last time" hint="Three moments, in order. “I don’t know” is an answer too.">
+      {MOMENTS.map((m, i) => (
+        <View key={m.key} style={{ gap: 2 }}>
+          <Field label={m.label} value={draft[m.key]} onChangeText={(v) => set({ [m.key]: v })} placeholder={m.placeholder} />
+          {i < 2 && draft[m.key].trim() && draft[MOMENTS[i + 1]!.key].trim() ? <TextLink label="Swap these two" onPress={() => swap(i)} /> : null}
+        </View>
+      ))}
+      {hasWords ? <Toggle label="Keep this as my first moment" value={draft.keepLastTime} onChange={(v) => set({ keepLastTime: v })} /> : null}
       <Button label="Continue" onPress={onContinue} />
     </Step>
   );
 }
 
-function FirstPractice({ onDone }: { onDone: (note: string, status: 'completed' | 'stopped_early', actualSec: number, plannedSec: number) => void }) {
-  const practice = getPractice('first-reading')!;
-  const timer = useCountdown(practice.durationSec);
-  const [answered, setAnswered] = useState(false);
-  const c = useColors();
-  const stopped = !timer.done && timer.elapsedSec > 0 && !timer.running;
+/** Try something at once: the weight of the phone, or the end of a sound. */
+function FirstPractice({ onDone }: { onDone: () => void }) {
+  const [which, setWhich] = useState<'first-reading' | 'sound-silence'>('first-reading');
+  return <Trial key={which} id={which} onDone={onDone} onOther={() => setWhich(which === 'first-reading' ? 'sound-silence' : 'first-reading')} />;
+}
 
+function Trial({ id, onDone, onOther }: { id: 'first-reading' | 'sound-silence'; onDone: () => void; onOther: () => void }) {
+  const { saveSession } = useStore();
+  const practice = getPractice(id)!;
+  const seconds = 30;
+  const timer = useCountdown(seconds);
+  const [begun, setBegun] = useState(false);
+  const over = timer.done || (begun && !timer.running);
+  const answer = async (note: string, then: () => void) => {
+    const now = Date.now();
+    await saveSession(newSession({ id: `s-${now}`, practiceId: id, startedAt: now - timer.elapsedSec * 1000, endedAt: now, plannedSec: seconds, actualSec: timer.elapsedSec, status: timer.done ? 'completed' : 'stopped_early', note: t(note) }));
+    then();
+  };
   return (
-    <Step title={practice.title} hint={practice.invitation}>
-      <View style={{ alignItems: 'center', gap: space.md, paddingVertical: space.lg }}>
-        <Lamp size={timer.running ? 16 : 12} />
-        <Title accessibilityLiveRegion="polite" style={{ fontVariant: ['tabular-nums'] }}>
-          {formatClock(timer.remainingSec)}
-        </Title>
-        <Muted>Remaining. You can stop at any time.</Muted>
-      </View>
-      <View style={{ gap: space.xs }}>
-        {practice.steps.map((s) => (
-          <Body key={s} style={{ color: c.muted }}>
-            · {s}
-          </Body>
-        ))}
-      </View>
-      {!timer.running && !timer.done && !answered ? (
-        <Button label={timer.elapsedSec > 0 ? 'Continue reading' : 'Begin'} onPress={timer.start} />
-      ) : null}
-      {timer.running ? <Button label="Stop here" quiet onPress={timer.pause} /> : null}
-      {(timer.done || stopped) && !answered ? (
-        <View style={{ gap: space.sm }}>
-          <Heading>{timer.done ? 'Done. What did you notice?' : 'Stopped. What happened?'}</Heading>
-          {['I noticed briefly', 'I’m unsure', 'Try another'].map((label) => (
-            <Button
-              key={label}
-              label={label}
-              quiet
-              onPress={() => {
-                setAnswered(true);
-                onDone(label, timer.done ? 'completed' : 'stopped_early', Math.max(1, timer.elapsedSec), practice.durationSec);
-              }}
-            />
-          ))}
+    <Step title={id === 'first-reading' ? 'Try it now' : 'Listen instead'} hint={practice.invitation}>
+      {begun ? (
+        <View style={{ alignItems: 'center', gap: space.md, paddingVertical: space.lg }}>
+          <Lamp size={16} />
+          {!over ? <Heading accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>{stageAt(practice, timer.elapsedSec, seconds) ?? practice.steps[Math.min(2, Math.floor(timer.elapsedSec / 10))]!}</Heading> : null}
+          <Muted raw style={{ fontVariant: ['tabular-nums'] }}>{formatClock(timer.remainingSec)}</Muted>
         </View>
       ) : null}
+      {!begun ? <Button label="Begin, half a minute" onPress={() => { setBegun(true); timer.start(); }} /> : null}
+      {begun && !over ? <Button label="That is enough" quiet onPress={timer.pause} /> : null}
+      {over ? (
+        <View style={{ gap: space.sm }}>
+          <Heading>What did you notice?</Heading>
+          <Button label="I noticed briefly" onPress={() => void answer('I noticed briefly', onDone)} />
+          <Button label="I’m unsure" quiet onPress={() => void answer('I’m unsure', onDone)} />
+          <Button label="Try another" quiet onPress={() => void answer('Try another', onOther)} />
+        </View>
+      ) : null}
+      {!begun ? <TextLink label={id === 'first-reading' ? 'I would rather listen to a sound' : 'Back to the first one'} onPress={onOther} /> : null}
     </Step>
   );
 }
 
-function Plan({ draft, setDraft, practiceNote, onFinish }: { draft: Profile; setDraft: (p: Profile) => void; practiceNote: string | null; onFinish: () => void }) {
-  const c = useColors();
+function Plan({ draft, set, onFinish }: { draft: Profile; set: (p: Partial<Profile>) => void; onFinish: () => void }) {
   const plan = useMemo(() => buildPlan(draft), [draft]);
-  const focus = draft.focusText || plan.focusText;
-  const practiceIds = draft.preferredPracticeIds.length > 0 ? draft.preferredPracticeIds : plan.practiceIds;
-
+  const [text, setText] = useState(draft.focusText || plan.focusText);
+  const ids = draft.preferredPracticeIds.length > 0 ? draft.preferredPracticeIds : plan.practiceIds;
   return (
-    <Step title="Your starting plan" hint={plan.explanation}>
-      {practiceNote ? <Muted>You noted: “{practiceNote}”.</Muted> : null}
-      <Field
-        label="What you want to notice"
-        value={focus}
-        onChangeText={(t) => setDraft({ ...draft, focusText: t })}
-        multiline
-      />
-      <View style={{ gap: space.sm }}>
-        <Label>Practices to start with</Label>
-        {practiceIds.map((id) => {
-          const p = getPractice(id);
-          if (!p) return null;
-          return (
-            <Pressable
-              key={id}
-              accessibilityRole="button"
-              accessibilityLabel={`Remove ${p.title} from the plan`}
-              onPress={() => setDraft({ ...draft, preferredPracticeIds: practiceIds.filter((x) => x !== id) })}
-              style={[styles.option, { borderColor: c.line }]}
-            >
-              <Body>{p.title}</Body>
-              <Muted>{p.durationSec > 0 ? `About ${Math.round(p.durationSec / 60) || 1} min · ` : ''}Tap to remove</Muted>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Muted>Stored on this phone. AI replies stay off until you allow them in Settings.</Muted>
-      <Button label="Start with this plan" onPress={onFinish} />
+    <Step title="Where to begin" hint={plan.explanation}>
+      <Field value={text} onChangeText={(v) => { setText(v); set({ focusText: v }); }} accessibilityLabel={t('Where to begin')} style={{ fontSize: 18, lineHeight: 27, minHeight: 124 }} />
+      <Label>To start with</Label>
+      {ids.map((id) => {
+        const p = getPractice(id);
+        return p ? (
+          <View key={id} style={{ gap: 2 }}>
+            <Body>{p.title}</Body>
+            <Muted>{p.invitation}</Muted>
+            {ids.length > 1 ? <TextLink label="Take this out" onPress={() => set({ preferredPracticeIds: ids.filter((x) => x !== id) })} /> : null}
+          </View>
+        ) : null;
+      })}
+      <Button label="Begin" onPress={onFinish} />
+      <Muted>Everything you write stays on this phone. There is no account.</Muted>
     </Step>
   );
 }
 
 const styles = StyleSheet.create({
-  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.md },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.lg },
   dots: { flexDirection: 'row', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  option: { borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 14, padding: space.md, gap: space.xs, minHeight: 48 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: space.sm },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  stepBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  option: { borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 14, paddingHorizontal: space.md, paddingVertical: 14, gap: 2, minHeight: 52, justifyContent: 'center' },
 });
-

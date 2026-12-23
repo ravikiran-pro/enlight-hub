@@ -129,7 +129,10 @@ export default function Today() {
 }
 
 function trimTo(s: string, n: number): string {
-  return s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s;
+  const first = /^.+?[.!?](?=\s|$)/.exec(s)?.[0] ?? s;
+  if (first.length <= n) return first;
+  const cut = s.slice(0, n);
+  return `${cut.slice(0, cut.lastIndexOf(' ') > 20 ? cut.lastIndexOf(' ') : n)}…`;
 }
 
 const styles = StyleSheet.create({

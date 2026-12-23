@@ -157,17 +157,24 @@ export interface Profile {
   onboardedAt: number | null;
   reason: ReasonForExploring | null;
   reasonOwnText: string;
+  /** The answer to the follow-up question for that reason. */
+  detail: string | null;
+  scrollStart: string | null;
   /** The person's own description of a recent moment, from onboarding. */
   lastTimeBefore: string;
   lastTimeDid: string;
   lastTimeNoticed: string;
+  /** Save that recent moment as the first entry. */
+  keepLastTime: boolean;
   feelings: string[];
   triedBefore: string[];
+  /** Of those, the ones that made it harder. They are not offered again. */
+  madeHarder: string[];
   helpStyle: HelpStyle;
   focusText: string;
   preferredPracticeIds: string[];
-  /** Index into ONBOARDING_STEPS so an interrupted introduction resumes where it stopped. */
-  onboardingStep: number;
+  /** The step an interrupted introduction returns to. */
+  onboardingAt: string;
   themeMode: 'system' | 'light' | 'dark';
   hapticsOn: boolean;
   sound: SoundSettings;

@@ -1,6 +1,7 @@
 import { getPractice, PRACTICES } from './practices';
 import { derivePatterns, experimentFor, labelOf, themesOf, type PatternCard } from './patterns';
 import { t } from '../i18n';
+import { avoidedPractices } from './onboarding';
 import { afterStopping } from './session';
 import type { Entry, PatternDecision, Practice, PracticeSession, Profile } from './types';
 
@@ -37,7 +38,7 @@ export function chooseToday(input: {
   lastSession?: PracticeSession | null;
 }): TodayChoice {
   const { profile, entries, decisions, recentPracticeIds, skippedPracticeId } = input;
-  const exclude = new Set([...recentPracticeIds, ...(skippedPracticeId ? [skippedPracticeId] : [])]);
+  const exclude = new Set([...avoidedPractices(profile), ...recentPracticeIds, ...(skippedPracticeId ? [skippedPracticeId] : [])]);
   const patterns = derivePatterns(entries, decisions);
 
   const now = input.now ?? Date.now();

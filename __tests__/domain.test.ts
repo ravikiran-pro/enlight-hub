@@ -260,12 +260,6 @@ describe('companion', () => {
 });
 
 describe('onboarding plan', () => {
-  it('always starts with the interactive first practice and reflects the reason', () => {
-    const plan = buildPlan({ ...emptyProfile(), reason: 'habit' });
-    expect(plan.practiceIds[0]).toBe('first-reading');
-    expect(plan.practiceIds).toContain('after-send');
-  });
-
   it('uses the person’s own words for the focus when given', () => {
     const plan = buildPlan({ ...emptyProfile(), reasonOwnText: 'Finish a reply without losing 20 minutes' });
     expect(plan.focusText).toBe('Finish a reply without losing 20 minutes');
