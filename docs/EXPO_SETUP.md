@@ -60,7 +60,9 @@ npx eas-cli@latest init          # links this project to your account
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-This is also the first time the Kotlin code in `modules/return-device` is compiled. It has been checked by eye and is linked correctly, but it has never been built, so expect to fix something there. If it stops you, delete the `modules` folder: the app works without it.
+Expo offers to create the signing key: say yes, and it keeps it for you. When the build ends you get a link. Open it on the phone, download the APK and allow the install.
+
+The cloud build leaves out `modules/return-device`, through `.easignore`, because that Kotlin has never been compiled. Everything except time in apps, the widget and the shortcuts is in the APK. To include them, remove `/modules` from `.easignore` and build again.
 
 To build from GitHub instead of your computer: expo.dev → Settings → Connections → GitHub, then your project → Project settings → GitHub → connect `enlight-hub`.
 
