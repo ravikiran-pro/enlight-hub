@@ -6,6 +6,9 @@ const FORMAT = 1;
 
 export const SCHEMA = MIGRATIONS[MIGRATIONS.length - 1]!.version;
 
+/** Settings that never go into a file and are never read from one. */
+const PHONE_ONLY = ['install', 'circle'];
+
 type Rows = Array<Record<string, unknown>>;
 
 export interface Backup {
@@ -20,6 +23,8 @@ export interface Backup {
 export async function exportAll(db: SQLiteDatabase): Promise<string> {
   const tables: Record<string, Rows> = {};
   for (const name of TABLES) tables[name] = await db.getAllAsync(`SELECT * FROM ${name}`);
+  // The service token belongs to this phone, and a file may be shared.
+  tables.kv = tables.kv!.filter((r) => !PHONE_ONLY.includes(String(r.key)));
   const out: Backup = { app: 'return', format: FORMAT, schema: SCHEMA, exportedAt: new Date().toISOString(), tables };
   return JSON.stringify(out, null, 2);
 }
@@ -56,7 +61,7 @@ export async function restore(db: SQLiteDatabase, backup: Backup): Promise<void>
       const known = (await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${name})`)).map((c) => c.name);
       for (const row of rows) {
         if (!row || typeof row !== 'object') throw new Error(`Bad row in ${name}`);
-        if (name === 'kv' && row.key === 'consent') continue;
+        if (name === 'kv' && (row.key === 'consent' || PHONE_ONLY.includes(String(row.key)))) continue;
         const cols = known.filter((c) => c in row);
         if (cols.length === 0) continue;
         const values = cols.map((c) => {

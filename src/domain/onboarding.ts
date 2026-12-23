@@ -65,6 +65,7 @@ export const HELP_OPTIONS: Array<{ id: HelpStyle; label: string; detail: string 
   { id: 'gentle', label: 'Gentle', detail: 'Reflect back what you said, one question at a time.' },
   { id: 'direct', label: 'Direct', detail: 'Name a pattern and ask me to test it.' },
   { id: 'quiet', label: 'Quiet', detail: 'Mostly exercises, very few words.' },
+  { id: 'challenging', label: 'Push back', detail: 'Look for what does not fit my explanation.' },
   { id: 'comparative', label: 'Compare', detail: 'Show two approaches side by side with their sources.' },
 ];
 

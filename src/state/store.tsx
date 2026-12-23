@@ -6,6 +6,8 @@ import { needsCare } from '../domain/care';
 import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
 import type { Routine } from '../domain/routines';
+import type { MemoryFact } from '../domain/ai-request';
+import { leaveService } from '../services/companion-client';
 import type { UsageTotal } from '../domain/usage';
 import { sampleJourney } from '../domain/sample';
 import type { Consent, CueEvent, DayCheck, Entry, PatternDecision, PracticeSession, Profile, ReminderSettings, ReviewView, Revisit } from '../domain/types';
@@ -35,6 +37,7 @@ export interface StoreState {
   revisits: Revisit[];
   routines: Routine[];
   usage: UsageTotal[];
+  facts: MemoryFact[];
   sampleCount: number;
 }
 
@@ -44,6 +47,7 @@ export interface StoreActions {
   care: boolean;
   /** Check some words on this phone. Opens the care page and returns true when they sound like danger. */
   checkCare(...words: Array<string | null | undefined>): boolean;
+  openCare(): void;
   closeCare(): void;
   saveProfile(p: Profile): Promise<void>;
   saveReminders(r: ReminderSettings): Promise<void>;
@@ -59,6 +63,8 @@ export interface StoreActions {
   decide(key: string, change: Partial<Omit<PatternDecision, 'key'>>): Promise<void>;
   saveReviewView(v: ReviewView): Promise<void>;
   saveRevisit(r: Revisit): Promise<void>;
+  saveFact(f: MemoryFact): Promise<void>;
+  removeFact(id: string): Promise<void>;
   saveUsage(rows: UsageTotal[]): Promise<void>;
   clearUsage(): Promise<void>;
   saveRoutine(r: Routine): Promise<void>;
@@ -90,6 +96,7 @@ const EMPTY: StoreState = {
   revisits: [],
   routines: [],
   usage: [],
+  facts: [],
   sampleCount: 0,
 };
 
@@ -98,7 +105,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<StoreState>(EMPTY);
 
   const reload = useCallback(async () => {
-    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, experiments, reviews, revisits, routines, usage, sampleCount] = await Promise.all([
+    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, experiments, reviews, revisits, routines, usage, facts, sampleCount] = await Promise.all([
       repo.loadProfile(db),
       repo.loadReminders(db),
       repo.loadConsent(db),
@@ -112,9 +119,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       repo.listRevisits(db),
       repo.listRoutines(db),
       repo.listUsage(db),
+      repo.listFacts(db),
       repo.loadSampleMode(db),
     ]);
-    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, experiments, experiment: experiments.find((x) => x.status === 'running' || x.status === 'paused') ?? null, reviews, revisits, routines, usage, sampleCount });
+    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, experiments, experiment: experiments.find((x) => x.status === 'running' || x.status === 'paused') ?? null, reviews, revisits, routines, usage, facts, sampleCount });
   }, [db]);
 
   useEffect(() => {
@@ -127,6 +135,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (yes) setCare(true);
     return yes;
   }, []);
+  const openCare = useCallback(() => setCare(true), []);
   const closeCare = useCallback(() => setCare(false), []);
 
   const value = useMemo<Store>(() => {
@@ -142,6 +151,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       saveConsent: (c) => run(() => repo.saveConsent(db, c))(),
       care,
       checkCare,
+      openCare,
       closeCare,
       addEntry: (e) => run(async () => { await repo.insertEntry(db, e); checkCare(...wordsOf(e)); })(),
       updateEntry: (e) => run(async () => { await repo.updateEntry(db, e); checkCare(...wordsOf(e)); })(),
@@ -154,6 +164,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const now = state.decisions.find((d) => d.key === key) ?? { key, status: 'suggested', wording: '', exceptionIds: [], firstMoment: null, updatedAt: 0 };
         return run(() => repo.saveDecision(db, { ...now, ...change, updatedAt: Date.now() }))();
       },
+      saveFact: (f) => run(async () => { await repo.saveFact(db, f); checkCare(f.text); })(),
+      removeFact: (id) => run(() => repo.deleteFact(db, id))(),
       saveUsage: (rows) => run(() => repo.saveUsage(db, rows))(),
       clearUsage: () => run(() => repo.clearUsage(db))(),
       saveRoutine: (r) => run(() => repo.saveRoutine(db, r))(),
@@ -171,10 +183,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             await repo.removeSampleEntries(db);
           }
         })(),
-      wipe: () => run(() => deleteEverything(db))(),
+      wipe: () => run(async () => { await leaveService(db); await deleteEverything(db); })(),
       restore: (b) => run(() => restore(db, b))(),
     };
-  }, [db, reload, state, care, checkCare, closeCare]);
+  }, [db, reload, state, care, checkCare, openCare, closeCare]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

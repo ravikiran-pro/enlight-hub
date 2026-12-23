@@ -120,7 +120,7 @@ export type ReasonForExploring =
   | 'meaning'
   | 'own';
 
-export type HelpStyle = 'gentle' | 'direct' | 'quiet' | 'comparative';
+export type HelpStyle = 'gentle' | 'direct' | 'quiet' | 'comparative' | 'socratic' | 'challenging';
 
 export type CueFrequency = 'few' | 'normal' | 'often';
 

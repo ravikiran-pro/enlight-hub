@@ -94,8 +94,9 @@ export default function Settings() {
 
         <Section title="What leaves this phone">
           <Toggle label="Allow AI guide replies" value={consent.aiSharing} onChange={(v) => void saveConsent({ ...consent, aiSharing: v })} />
-          <Muted>When on, only your question and the lesson and practice text are sent to the companion service. Moments and patterns are never sent.</Muted>
-          <Muted>{COMPANION_URL ? 'A service is configured.' : 'No service is configured in this build, so replies stay on this phone.'}</Muted>
+          <Muted>When on, you see the exact text before each question is sent, and you can take parts out. Moments are never sent.</Muted>
+          <TextLink label="What the guide remembers" onPress={() => router.push('/memory')} />
+          <Muted>{COMPANION_URL ? 'The AI service is set up.' : 'No AI service is set up in this version, so replies stay on this phone either way.'}</Muted>
         </Section>
 
         <Section title="Shortcuts">

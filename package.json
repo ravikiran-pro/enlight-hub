@@ -50,7 +50,7 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "server": "node server/index.mjs",
+    "server": "node --env-file-if-exists=.env server/index.ts",
     "preview:web": "node scripts/build-preview.mjs"
   },
   "private": true,
@@ -71,5 +71,8 @@
         }
       ]
     }
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

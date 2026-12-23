@@ -1,90 +1,66 @@
-import { LocalCompanion, type CompanionProvider, type CompanionReply, type CompanionRequest } from '../domain/companion';
-import type { Consent } from '../domain/types';
+import type { SQLiteDatabase } from 'expo-sqlite';
+import { forgetInstall, loadInstall, saveInstall } from '../data/repo';
+import { checkReply, type AiReply, type AiRequest } from '../domain/ai';
 
 /**
- * The AI companion. The app talks only to the Return companion service
- * (server/index.mjs), which holds the model API key. The key is never in the app.
- *
- * Privacy rules enforced here:
- * - Nothing leaves the device unless `aiSharing` is on AND a service URL is configured.
- * - Only the chosen question, the approved lesson and practice text, and (if the person
- *   allowed memory) short pattern summaries are sent. Journal entries are never sent.
- * - Source ids in the reply are accepted only if they were offered in the request.
- *
- * When the service is unconfigured, offline, slow or refuses, the local companion answers.
+ * Talks to the Return service, which holds the AI key. The app only has a random token
+ * for this install. It is not linked to a name, and “Delete everything” removes it.
  */
+export const COMPANION_URL: string | undefined = process.env.EXPO_PUBLIC_RETURN_AI_URL?.replace(/\/$/, '') || undefined;
 
-export const COMPANION_URL: string | undefined = process.env.EXPO_PUBLIC_RETURN_AI_URL || undefined;
+export type ServiceAnswer = { ok: true; reply: AiReply } | { ok: false; notice: string };
 
-export class RemoteCompanion implements CompanionProvider {
-  readonly name = 'remote' as const;
-  constructor(
-    private readonly baseUrl: string,
-    private readonly sharePatterns: boolean,
-    private readonly timeoutMs = 15_000,
-  ) {}
+const NOTICE: Record<string, string> = {
+  day: 'That was today’s last question to the service. This answer comes from your phone.',
+  slow: 'The service needs a short break. This answer comes from your phone.',
+  month: 'The service has reached its limit for this month. This answer comes from your phone.',
+};
+const OTHERWISE = 'The service did not give a good answer. This one comes from your phone.';
 
-  async reply(request: CompanionRequest): Promise<CompanionReply> {
-    // Without permission to use what the person recorded, no pattern leaves the phone.
-    const req = this.sharePatterns ? request : { ...request, patterns: [] };
-    const offered = new Set<string>([
-      ...req.lessons.map((l) => l.id),
-      ...req.practices.map((p) => p.id),
-      ...req.patterns.map((p) => p.key),
-    ]);
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-    try {
-      const res = await fetch(`${this.baseUrl.replace(/\/$/, '')}/companion`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: req.question.slice(0, 1000),
-          style: req.style,
-          lessons: req.lessons.map((l) => ({ id: l.id, title: l.title, body: l.body, attribution: l.attribution, sourceUrl: l.sourceUrl ?? null })),
-          practices: req.practices.map((p) => ({ id: p.id, title: p.title, invitation: p.invitation, followUp: p.followUp })),
-          patterns: req.patterns.map((p) => ({ key: p.key, sentence: p.sentence, matchCount: p.matchCount, contextCount: p.contextCount })),
-        }),
-        signal: controller.signal,
-      });
-      if (!res.ok) throw new Error(`companion service returned ${res.status}`);
-      const data = (await res.json()) as { text?: unknown; sourceIds?: unknown };
-      if (typeof data.text !== 'string' || data.text.trim().length === 0) throw new Error('empty reply');
-      const sourceIds = Array.isArray(data.sourceIds)
-        ? data.sourceIds.filter((id): id is string => typeof id === 'string' && offered.has(id))
-        : [];
-      return {
-        text: data.text.slice(0, 2000),
-        sourceIds: sourceIds.length > 0 ? sourceIds : [...offered].slice(0, 2),
-        practiceId: req.practices[0]?.id ?? null,
-        provider: 'remote',
-      };
-    } finally {
-      clearTimeout(timer);
-    }
+async function call(path: string, method: string, token: string | null, body?: unknown, ms = 30_000): Promise<Response> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), ms);
+  try {
+    return await fetch(`${COMPANION_URL}${path}`, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body), signal: stop.signal });
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-/**
- * Choose the companion for this request. Returns the remote provider when allowed,
- * wrapped so that any failure falls back to the local companion.
- */
-export function companionFor(consent: Consent): { provider: CompanionProvider; remoteReady: boolean } {
-  const local = new LocalCompanion();
-  if (!consent.aiSharing || !COMPANION_URL) return { provider: local, remoteReady: false };
-  const remote = new RemoteCompanion(COMPANION_URL, consent.memory);
-  return {
-    remoteReady: true,
-    provider: {
-      name: 'remote',
-      async reply(req) {
-        try {
-          return await remote.reply(req);
-        } catch {
-          return local.reply(req);
-        }
-      },
-    },
-  };
+export async function installToken(db: SQLiteDatabase): Promise<string | null> {
+  const known = await loadInstall(db);
+  if (known) return known;
+  const res = await call('/install', 'POST', null, {}, 10_000);
+  const token = res.ok ? ((await res.json()) as { token?: unknown }).token : null;
+  if (typeof token !== 'string') return null;
+  await saveInstall(db, token);
+  return token;
+}
+
+export async function askService(db: SQLiteDatabase, request: AiRequest): Promise<ServiceAnswer> {
+  if (!COMPANION_URL) return { ok: false, notice: OTHERWISE };
+  try {
+    let token = await installToken(db);
+    let res = await call('/companion', 'POST', token, request);
+    if (res.status === 401) {
+      // The service no longer knows this install. Join again once.
+      await forgetInstall(db);
+      token = await installToken(db);
+      res = await call('/companion', 'POST', token, request);
+    }
+    const data = (await res.json()) as { error?: string };
+    if (!res.ok) return { ok: false, notice: NOTICE[data.error ?? ''] ?? OTHERWISE };
+    // Checked again here: the phone does not rely on the service being right.
+    const checked = checkReply({ ...data, text: (data as { text?: string }).text || '…' }, request);
+    return checked.ok ? { ok: true, reply: checked.reply } : { ok: false, notice: OTHERWISE };
+  } catch {
+    return { ok: false, notice: 'No connection to the service. This answer comes from your phone.' };
+  }
+}
+
+/** Ask the service to forget this install. The phone forgets it either way. */
+export async function leaveService(db: SQLiteDatabase): Promise<void> {
+  const token = await loadInstall(db);
+  if (token && COMPANION_URL) await call('/install', 'DELETE', token, undefined, 5000).catch(() => undefined);
+  await forgetInstall(db);
 }

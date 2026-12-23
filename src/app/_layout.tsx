@@ -41,6 +41,7 @@ const PAGES: Array<[string, string]> = [
   ['history', 'What you found'],
   ['routine', 'A sequence'],
   ['usage', 'Time in apps'],
+  ['memory', 'Memory'],
   ['open', 'Open on purpose'],
 ];
 

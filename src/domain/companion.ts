@@ -115,6 +115,16 @@ export class LocalCompanion implements CompanionProvider {
       case 'quiet':
         if (practice) parts.push(t(practice.invitation));
         break;
+      case 'socratic':
+        parts.length = 0;
+        parts.push(pattern ? `${t('What was happening just before the last time?')} ${t('And was there a time it went differently?')}` : t('What was happening just before the last time?'));
+        if (practice) parts.push(t(practice.followUp));
+        break;
+      case 'challenging':
+        parts.push(t('What would show you that this explanation is wrong? Try to remember one time it did not happen.'));
+        if (lesson?.contraryView) parts.push(`${t('Another view:')} ${t(lesson.contraryView)}`);
+        if (practice) parts.push(t('Test it: {a} Then answer: {b}', { a: t(practice.invitation), b: t(practice.followUp) }));
+        break;
       case 'comparative': {
         // Two different voices when there are two, otherwise the two closest lessons.
         const first = req.lessons[0];
@@ -176,7 +186,7 @@ export function explainSources(sourceIds: string[], patterns: PatternCard[]): Ar
     if (pattern) {
       return {
         id,
-        title: `${labelOf(pattern.context)} and ${labelOf(pattern.behaviour)}`,
+        title: `${labelOf(pattern.context)} → ${labelOf(pattern.behaviour)}`,
         detail: pattern.sentence,
       };
     }

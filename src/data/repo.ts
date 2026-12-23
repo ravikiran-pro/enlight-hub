@@ -2,6 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { Routine, RoutineStep } from '../domain/routines';
 import { dateKey } from '../domain/time';
 import type { UsageTotal } from '../domain/usage';
+import type { MemoryFact } from '../domain/ai-request';
 import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
 import type {
@@ -470,6 +471,25 @@ export async function clearUsage(db: SQLiteDatabase): Promise<void> {
 export async function listUsage(db: SQLiteDatabase): Promise<UsageTotal[]> {
   const rows = await db.getAllAsync<Row>('SELECT * FROM device_usage ORDER BY day_key DESC, minutes DESC');
   return rows.map((r) => ({ dayKey: r.day_key as string, app: r.app as string, label: r.label as string, minutes: r.minutes as number, opens: r.opens as number }));
+}
+
+/* ---------- what the guide may remember, and the service token ---------- */
+
+export const saveFact = (db: SQLiteDatabase, f: MemoryFact) => put(db, 'memory_facts', { id: f.id, text: f.text, created_at: f.createdAt });
+
+export async function deleteFact(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync('DELETE FROM memory_facts WHERE id = ?', [id]);
+}
+
+export async function listFacts(db: SQLiteDatabase): Promise<MemoryFact[]> {
+  const rows = await db.getAllAsync<Row>('SELECT * FROM memory_facts ORDER BY created_at');
+  return rows.map((r) => ({ id: r.id as string, text: r.text as string, createdAt: r.created_at as number }));
+}
+
+export const loadInstall = async (db: SQLiteDatabase): Promise<string | null> => (await getKV<{ token: string | null }>(db, 'install', { token: null })).token;
+export const saveInstall = (db: SQLiteDatabase, token: string) => setKV(db, 'install', { token });
+export async function forgetInstall(db: SQLiteDatabase): Promise<void> {
+  await db.runAsync("DELETE FROM kv WHERE key = 'install'");
 }
 
 /* ---------- chat ---------- */

@@ -46,3 +46,4 @@ yarn-error.*
 # build outputs
 dist-*/
 preview-web/return-preview.html
+server-data/
