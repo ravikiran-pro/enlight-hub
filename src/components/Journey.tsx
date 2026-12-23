@@ -43,7 +43,8 @@ export function Journey({ onDone }: { onDone: () => void }) {
     return () => anim.stop();
   }, [scene, reduce, v]);
 
-  const size = Math.min(width, 420, height * 0.55);
+  // Small phones need room for the light below the sentence.
+  const size = Math.min(width, 420, height < 700 ? height * 0.36 : height * 0.5);
   const last = at === 3;
   return (
     <View style={styles.page}>
