@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="return_widget_name">ஒரு மூச்சு</string>
+  <string name="return_widget_default">அடுத்ததற்கு முன் ஒரு மூச்சு</string>
+</resources>

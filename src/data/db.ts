@@ -193,10 +193,24 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    // Module 13: one total per app and day, only when the person turned it on.
+    version: 10,
+    up: `
+      CREATE TABLE device_usage (
+        day_key TEXT NOT NULL,
+        app TEXT NOT NULL,
+        label TEXT NOT NULL,
+        minutes INTEGER NOT NULL,
+        opens INTEGER NOT NULL,
+        PRIMARY KEY (day_key, app)
+      );
+    `,
+  },
 ];
 
 /** Every table that holds the person's data. Export, restore and full deletion use this list. */
-export const TABLES = ['kv', 'entries', 'sessions', 'decisions', 'messages', 'day_checks', 'cue_events', 'experiments', 'review_views', 'revisits', 'routines'] as const;
+export const TABLES = ['kv', 'entries', 'sessions', 'decisions', 'messages', 'day_checks', 'cue_events', 'experiments', 'review_views', 'revisits', 'routines', 'device_usage'] as const;
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');

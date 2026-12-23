@@ -44,7 +44,8 @@
           "microphonePermission": "Return uses the microphone only when you record a voice note. The recording stays on this phone.",
           "enableBackgroundPlayback": true
         }
-      ]
+      ],
+      "./plugins/with-nfc-links"
     ]
   }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="return_widget_name">One breath</string>
+  <string name="return_widget_default">One breath before the next thing</string>
+</resources>

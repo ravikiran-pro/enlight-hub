@@ -1,5 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import type { Routine, RoutineStep } from '../domain/routines';
+import { dateKey } from '../domain/time';
+import type { UsageTotal } from '../domain/usage';
 import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
 import type {
@@ -447,6 +449,27 @@ export async function listRoutines(db: SQLiteDatabase): Promise<Routine[]> {
     const ok = (s: unknown): s is RoutineStep => typeof s === 'object' && s !== null && typeof (s as RoutineStep).practiceId === 'string' && typeof (s as RoutineStep).seconds === 'number';
     return { id: r.id as string, name: r.name as string, steps: Array.isArray(steps) ? steps.filter(ok) : [], createdAt: r.created_at as number };
   });
+}
+
+/* ---------- time in apps ---------- */
+
+/** Replace the totals of the days given. Anything older than 60 days is dropped. */
+export async function saveUsage(db: SQLiteDatabase, rows: UsageTotal[]): Promise<void> {
+  if (rows.length === 0) return;
+  await db.withTransactionAsync(async () => {
+    for (const day of new Set(rows.map((r) => r.dayKey))) await db.runAsync('DELETE FROM device_usage WHERE day_key = ?', [day]);
+    for (const r of rows) await put(db, 'device_usage', { day_key: r.dayKey, app: r.app, label: r.label, minutes: r.minutes, opens: r.opens });
+    await db.runAsync('DELETE FROM device_usage WHERE day_key < ?', [dateKey(new Date(Date.now() - 60 * 86_400_000))]);
+  });
+}
+
+export async function clearUsage(db: SQLiteDatabase): Promise<void> {
+  await db.runAsync('DELETE FROM device_usage');
+}
+
+export async function listUsage(db: SQLiteDatabase): Promise<UsageTotal[]> {
+  const rows = await db.getAllAsync<Row>('SELECT * FROM device_usage ORDER BY day_key DESC, minutes DESC');
+  return rows.map((r) => ({ dayKey: r.day_key as string, app: r.app as string, label: r.label as string, minutes: r.minutes as number, opens: r.opens as number }));
 }
 
 /* ---------- chat ---------- */

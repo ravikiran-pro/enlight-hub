@@ -240,7 +240,7 @@ function Runner({ practice, resumed, approach, place }: { practice: Practice; re
               <View style={{ gap: space.sm }}>
                 <Label>How long?</Label>
                 <View style={styles.chips}>
-                  {[...new Set([practice.durationSec / 60, ...DURATIONS])].sort((a, b) => a - b).map((m) => (
+                  {[...new Set([practice.durationSec / 60, ...DURATIONS, ...(practice.id === 'quiet-time' ? [60, 120] : [])])].sort((a, b) => a - b).map((m) => (
                     <Chip key={m} label={m < 1 ? t('{n} sec', { n: m * 60 }) : t('{n} min', { n: m })} selected={plannedSec === m * 60} onPress={() => setPlannedSec(m * 60)} />
                   ))}
                 </View>

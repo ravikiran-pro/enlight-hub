@@ -66,6 +66,7 @@ export default function Pause() {
             </View>
           ))}
         </View>
+        <TextLink label="Open an app on purpose" onPress={() => router.push('/open')} />
         <TextLink label={open === 'all' ? 'Hide the full library' : 'See the full library'} onPress={() => setOpen(open === 'all' ? null : 'all')} />
         {open === 'all' ? <View style={{ gap: space.sm }}>{PRACTICES.map((p) => <PracticeRow key={p.id} id={p.id} />)}</View> : null}
         <Rule />

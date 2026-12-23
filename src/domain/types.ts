@@ -171,7 +171,7 @@ export interface CueEvent {
 export interface Consent {
   /** Allow sending the chosen question and approved lesson context to the AI service. */
   aiSharing: boolean;
-  /** Allow reading usage data from the device. Not available in this build (see README). */
+  /** Allow reading usage data from the device. Needs an Android build, not Expo Go. */
   phoneUsage: boolean;
   /** Allow Return to remember approved facts for future guidance. */
   memory: boolean;

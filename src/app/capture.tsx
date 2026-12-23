@@ -43,7 +43,7 @@ export default function Capture() {
     const now = Date.now();
     return existing ?? newEntry({
       id: `e-${now}`,
-      kind: startKind === 'return' ? 'return' : 'incident',
+      kind: startKind === 'return' || startKind === 'screen_time' ? startKind : 'incident',
       createdAt: now,
       dayKey: logicalDayKey(new Date(now), reminders.window.startMinute),
       prompted: startKind === 'return' ? false : null,
@@ -104,7 +104,7 @@ export default function Capture() {
 
         {isScreenTime ? (
           <View style={{ gap: space.md }}>
-            <Muted>Enter what you remember. Return does not read your phone’s usage data.</Muted>
+            <Muted>Enter what you remember. A rough number is enough.</Muted>
             <Field label="Which app or activity?" value={app} onChangeText={setApp} placeholder="Instagram" />
             <Field label="About how many minutes?" value={minutes} onChangeText={setMinutes} keyboardType="number-pad" placeholder="18" />
           </View>

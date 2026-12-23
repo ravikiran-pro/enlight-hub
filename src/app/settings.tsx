@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { useConfirm } from '../components/Confirm';
 import { Rhythm } from '../components/Rhythm';
 import { Toggle } from '../components/controls';
-import { Button, Choice, Muted, Rule, Screen, Section, TextLink, useColors } from '../components/ui';
+import { Body, Button, Choice, Muted, Rule, Screen, Section, TextLink, useColors } from '../components/ui';
 import { exportAll, readBackup } from '../data/backup';
 import { cueLimit } from '../domain/experiments';
 import { logicalDayKey } from '../domain/time';
@@ -96,7 +96,14 @@ export default function Settings() {
           <Toggle label="Allow AI guide replies" value={consent.aiSharing} onChange={(v) => void saveConsent({ ...consent, aiSharing: v })} />
           <Muted>When on, only your question and the lesson and practice text are sent to the companion service. Moments and patterns are never sent.</Muted>
           <Muted>{COMPANION_URL ? 'A service is configured.' : 'No service is configured in this build, so replies stay on this phone.'}</Muted>
-          <Muted>Phone usage is not read. To compare time with what you intended, type it in yourself in Replay.</Muted>
+        </Section>
+
+        <Section title="Shortcuts">
+          <TextLink label="Open an app on purpose" onPress={() => router.push('/open')} />
+          <TextLink label="Time in apps" onPress={() => router.push('/usage')} />
+          <Muted>A sticker with an NFC chip can bring you back at a door or a desk. With any NFC app, write this link on it, using a place of your own:</Muted>
+          <Body raw selectable>return://moment?place=door</Body>
+          <Muted>On Android you can also add the “One breath” widget to your home screen.</Muted>
         </Section>
 
         <Section title="Your data">

@@ -15,6 +15,7 @@ import { t } from '../i18n';
 import { DARK } from '../theme';
 import { cancelCues, handleCueAnswer, rescheduleCues, type CueData } from '../services/notifications';
 import { lastError, noteError } from '../services/last-error';
+import { setShortcuts, setWidgetLine } from '../services/device';
 import { StoreProvider, useStore } from '../state/store';
 
 export default function RootLayout() {
@@ -39,6 +40,8 @@ const PAGES: Array<[string, string]> = [
   ['share', 'Share'],
   ['history', 'What you found'],
   ['routine', 'A sequence'],
+  ['usage', 'Time in apps'],
+  ['open', 'Open on purpose'],
 ];
 
 /** Side effects that depend on stored settings: cue scheduling, haptics and notification taps. */
@@ -65,6 +68,17 @@ function AppShell() {
     const sub = AppState.addEventListener('change', (s) => s === 'active' && plan());
     return () => sub.remove();
   }, [ready, reminders, profile.onboardedAt, db, experiment]);
+
+  // The home-screen widget and long-press shortcuts, where this build has them.
+  useEffect(() => {
+    if (!ready || profile.onboardedAt === null) return;
+    setWidgetLine(t('One breath before the next thing'));
+    setShortcuts([
+      { id: 'moment', label: t('One breath'), link: 'return://moment' },
+      { id: 'open', label: t('Open on purpose'), link: 'return://open' },
+      { id: 'capture', label: t('A moment'), link: 'return://capture' },
+    ]);
+  }, [ready, profile.onboardedAt]);
 
   const latest = useRef(reminders);
   latest.current = reminders;

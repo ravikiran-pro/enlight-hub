@@ -142,7 +142,7 @@ export async function handleCueAnswer(db: SQLiteDatabase, settings: ReminderSett
 const END_CHANNEL = 'practice-end';
 
 /** Tells the person a practice is over, even with the screen locked. Quietly does nothing without permission. */
-export async function scheduleEnd(id: string, title: string, seconds: number): Promise<void> {
+export async function scheduleEnd(id: string, title: string, seconds: number, route = '/pause'): Promise<void> {
   if (Platform.OS === 'web' || seconds < 5) return;
   try {
     if ((await getPermission()) !== 'granted') return;
@@ -151,7 +151,7 @@ export async function scheduleEnd(id: string, title: string, seconds: number): P
     }
     await Notifications.scheduleNotificationAsync({
       identifier: `sit-${id}`,
-      content: { title: t('Time is up'), body: t(title), data: { route: '/pause' }, sound: false },
+      content: { title: t('Time is up'), body: t(title), data: { route }, sound: false },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + seconds * 1000), channelId: END_CHANNEL },
     });
   } catch {
