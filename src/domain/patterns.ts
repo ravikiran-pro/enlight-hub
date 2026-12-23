@@ -1,0 +1,169 @@
+import type { Entry, LinkStatus, PatternDecision } from './types';
+
+/**
+ * Words the person writes, mapped to a small shared vocabulary of tags.
+ * Matching is deliberately simple and visible: every tag can be traced back
+ * to a word in an entry the person wrote.
+ */
+const VOCABULARY: Array<{ tag: string; words: string[] }> = [
+  { tag: 'scroll', words: ['scroll', 'scrolled', 'scrolling', 'feed', 'reels', 'reel', 'instagram', 'tiktok', 'youtube', 'shorts'] },
+  { tag: 'reply', words: ['reply', 'replied', 'replying', 'send', 'sent', 'message', 'messages', 'text', 'texted'] },
+  { tag: 'work', words: ['work', 'task', 'stuck', 'deadline', 'project', 'report'] },
+  { tag: 'friend', words: ['friend', 'friends', 'partner', 'colleague', 'family', 'someone'] },
+  { tag: 'bored', words: ['bored', 'boredom', 'empty', 'nothing'] },
+  { tag: 'restless', words: ['restless', 'fidget', 'fidgety', 'agitated', 'antsy'] },
+  { tag: 'tense', words: ['tense', 'tight', 'clench', 'clenched', 'anxious', 'anxiety'] },
+  { tag: 'phone', words: ['phone', 'screen', 'app', 'apps'] },
+  { tag: 'interrupt', words: ['interrupt', 'interrupted', 'interrupting', 'cut off'] },
+  { tag: 'avoid', words: ['avoid', 'avoided', 'avoiding', 'procrastinate', 'postpone', 'delayed'] },
+  { tag: 'fear', words: ['fear', 'afraid', 'worried', 'worry'] },
+  { tag: 'urge', words: ['urge', 'craving', 'wanted to', 'impulse'] },
+];
+
+/** Derive tags from free text. Returns sorted unique tags. */
+export function deriveTags(text: string): string[] {
+  const lower = text.toLowerCase();
+  const found = new Set<string>();
+  for (const { tag, words } of VOCABULARY) {
+    for (const w of words) {
+      const re = new RegExp(`(^|[^a-z])${w.replace(/\s+/g, '\\s+')}([^a-z]|$)`);
+      if (re.test(lower)) {
+        found.add(tag);
+        break;
+      }
+    }
+  }
+  return [...found].sort();
+}
+
+/** Context tags come from what led up to the moment; behaviour tags from what happened. */
+export function contextTags(e: Pick<Entry, 'situation' | 'feeling' | 'thought' | 'intention' | 'tags'>): string[] {
+  return uniq([...deriveTags([e.situation, e.feeling, e.thought, e.intention].join(' ')), ...e.tags.filter(isVocabularyTag)]);
+}
+
+export function behaviourTags(e: Pick<Entry, 'action' | 'consequence'>): string[] {
+  return deriveTags([e.action, e.consequence].join(' '));
+}
+
+function isVocabularyTag(t: string): boolean {
+  return VOCABULARY.some((v) => v.tag === t);
+}
+
+function uniq<T>(xs: T[]): T[] {
+  return [...new Set(xs)];
+}
+
+export interface PatternCard {
+  /** Stable key used to store the person's decision about this pattern. */
+  key: string;
+  context: string;
+  behaviour: string;
+  /** Entries where the context appeared. */
+  contextCount: number;
+  /** Entries where the context and the behaviour both appeared. */
+  matchCount: number;
+  /** Entries where the context appeared without the behaviour. */
+  exceptionEntryIds: string[];
+  /** Entries that show the pattern. */
+  exampleEntryIds: string[];
+  status: LinkStatus;
+  /** Plain-language description. Always phrased as an observation, never a cause. */
+  sentence: string;
+}
+
+/** Minimum number of supporting entries before a pattern is shown at all. */
+export const MIN_SUPPORT = 2;
+
+/**
+ * Derive pattern cards from the person's entries. Nothing is stored here:
+ * deleting an entry removes its contribution the next time this runs.
+ * The person's decisions (confirmed, unclear, rejected) are applied by key.
+ */
+export function derivePatterns(entries: Entry[], decisions: PatternDecision[]): PatternCard[] {
+  const live = entries.filter((e) => !e.deleted);
+  const decisionByKey = new Map(decisions.map((d) => [d.key, d.status]));
+
+  // Each (context, behaviour) pair collects the entries where both appear.
+  const byKey = new Map<string, { context: string; behaviour: string; matched: string[] }>();
+
+  for (const e of live) {
+    const ctx = contextTags(e);
+    const beh = behaviourTags(e);
+    for (const c of ctx) {
+      for (const b of beh) {
+        if (c === b) continue;
+        const key = `${c}->${b}`;
+        const slot = byKey.get(key) ?? { context: c, behaviour: b, matched: [] };
+        slot.matched.push(e.id);
+        byKey.set(key, slot);
+      }
+    }
+  }
+
+  // Exceptions for a pair: entries with the context but without the behaviour.
+  const cards: PatternCard[] = [];
+  for (const [key, slot] of byKey) {
+    const contextEntries = live.filter((e) => contextTags(e).includes(slot.context));
+    const exceptionIds = contextEntries
+      .filter((e) => !behaviourTags(e).includes(slot.behaviour))
+      .map((e) => e.id);
+    const matched = uniq(slot.matched);
+    if (matched.length < MIN_SUPPORT) continue;
+    cards.push({
+      key,
+      context: slot.context,
+      behaviour: slot.behaviour,
+      contextCount: contextEntries.length,
+      matchCount: matched.length,
+      exceptionEntryIds: exceptionIds,
+      exampleEntryIds: matched,
+      status: decisionByKey.get(key) ?? 'suggested',
+      sentence: describeObservation(slot.context, slot.behaviour, matched.length, contextEntries.length),
+    });
+  }
+
+  return cards
+    .filter((c) => c.status !== 'rejected')
+    .sort((a, b) => b.matchCount / b.contextCount - a.matchCount / a.contextCount || b.matchCount - a.matchCount);
+}
+
+/** Keys of patterns the person rejected, so the UI can offer to restore them. */
+export function rejectedPatternKeys(decisions: PatternDecision[]): string[] {
+  return decisions.filter((d) => d.status === 'rejected').map((d) => d.key);
+}
+
+export function describeObservation(context: string, behaviour: string, matches: number, contextTotal: number): string {
+  return `In ${matches} of the ${contextTotal} entries that mention “${labelOf(context)}”, “${labelOf(behaviour)}” also appears. This is an observation, not a cause.`;
+}
+
+export function labelOf(tag: string): string {
+  switch (tag) {
+    case 'scroll': return 'scrolling';
+    case 'reply': return 'replying';
+    case 'work': return 'work';
+    case 'friend': return 'a friend';
+    case 'bored': return 'boredom';
+    case 'restless': return 'restlessness';
+    case 'tense': return 'tension';
+    case 'phone': return 'the phone';
+    case 'interrupt': return 'interrupting';
+    case 'avoid': return 'avoidance';
+    case 'fear': return 'fear';
+    case 'urge': return 'an urge';
+    default: return tag;
+  }
+}
+
+/** Decide which practice the pattern points to, for 'Changed experiment'. */
+export function experimentFor(card: PatternCard): string {
+  if (card.behaviour === 'reply' || card.behaviour === 'scroll') {
+    return 'after-send';
+  }
+  if (card.context === 'work' || card.context === 'avoid') {
+    return 'next-action';
+  }
+  if (card.context === 'restless' || card.context === 'bored') {
+    return 'urge-observation';
+  }
+  return 'counterexample';
+}

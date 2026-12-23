@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Return",
+    "slug": "return",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.return.journal"
+    },
+    "android": {
+      "predictiveBackGestureEnabled": false,
+      "package": "app.return.journal",
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "VIBRATE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "scheme": "return",
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "root": "src/app"
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "color": "#E9B872"
+        }
+      ],
+      "expo-splash-screen"
+    ]
+  }
+}

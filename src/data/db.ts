@@ -1,0 +1,82 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+/**
+ * Local persistence. Everything the person records lives on the device in
+ * SQLite. Migrations are numbered and applied once, in order, guarded by
+ * PRAGMA user_version so reopening the app never repeats them.
+ */
+export const DB_NAME = 'return.db';
+
+interface Migration {
+  version: number;
+  up: string;
+}
+
+export const MIGRATIONS: Migration[] = [
+  {
+    version: 1,
+    up: `
+      CREATE TABLE IF NOT EXISTS kv (
+        key TEXT PRIMARY KEY NOT NULL,
+        value TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS entries (
+        id TEXT PRIMARY KEY NOT NULL,
+        kind TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        day_key TEXT NOT NULL,
+        situation TEXT NOT NULL DEFAULT '',
+        feeling TEXT NOT NULL DEFAULT '',
+        thought TEXT NOT NULL DEFAULT '',
+        action TEXT NOT NULL DEFAULT '',
+        consequence TEXT NOT NULL DEFAULT '',
+        intention TEXT NOT NULL DEFAULT '',
+        tags TEXT NOT NULL DEFAULT '[]',
+        source TEXT NOT NULL DEFAULT 'user',
+        practice_id TEXT,
+        usefulness INTEGER,
+        difficulty INTEGER,
+        deleted INTEGER NOT NULL DEFAULT 0,
+        is_sample INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX IF NOT EXISTS entries_created ON entries(created_at);
+      CREATE TABLE IF NOT EXISTS sessions (
+        id TEXT PRIMARY KEY NOT NULL,
+        practice_id TEXT NOT NULL,
+        started_at INTEGER NOT NULL,
+        ended_at INTEGER NOT NULL,
+        planned_sec INTEGER NOT NULL,
+        actual_sec INTEGER NOT NULL,
+        status TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        star INTEGER NOT NULL DEFAULT 0,
+        urge_before INTEGER,
+        urge_after INTEGER
+      );
+      CREATE TABLE IF NOT EXISTS decisions (
+        key TEXT PRIMARY KEY NOT NULL,
+        status TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS messages (
+        id TEXT PRIMARY KEY NOT NULL,
+        role TEXT NOT NULL,
+        content TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        source_ids TEXT NOT NULL DEFAULT '[]'
+      );
+    `,
+  },
+];
+
+export async function migrate(db: SQLiteDatabase): Promise<void> {
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  const current = row?.user_version ?? 0;
+  for (const m of MIGRATIONS) {
+    if (m.version <= current) continue;
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(m.up);
+      await db.execAsync(`PRAGMA user_version = ${m.version}`);
+    });
+  }
+}
