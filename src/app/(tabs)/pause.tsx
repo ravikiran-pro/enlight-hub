@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Body, Button, Chip, Display, Field, Heading, Label, Muted, Rule, Screen, TextLink, Title, useColors } from '../../components/ui';
 import { ResumeCard } from '../../components/ResumeCard';
 import { PRACTICES, getPractice } from '../../domain/practices';
+import { totalMinutes } from '../../domain/routines';
 import { SITUATIONS } from '../../domain/situations';
 import { t } from '../../i18n';
 import { logicalDayKey } from '../../domain/time';
@@ -19,7 +20,7 @@ const WHEN = { before: 'Before the action', during: 'During the action', after: 
  */
 export default function Pause() {
   const c = useColors();
-  const { reminders, addEntry } = useStore();
+  const { reminders, addEntry, routines } = useStore();
   const [timing, setTiming] = useState<'before' | 'during' | 'after' | null>(null);
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
@@ -67,6 +68,23 @@ export default function Pause() {
         </View>
         <TextLink label={open === 'all' ? 'Hide the full library' : 'See the full library'} onPress={() => setOpen(open === 'all' ? null : 'all')} />
         {open === 'all' ? <View style={{ gap: space.sm }}>{PRACTICES.map((p) => <PracticeRow key={p.id} id={p.id} />)}</View> : null}
+        <Rule />
+
+        <View style={{ gap: space.sm }}>
+          <Heading>My sequences</Heading>
+          {routines.length === 0 ? <Muted>Put a few practices in a row, for a morning, a break or the end of the day.</Muted> : null}
+          {routines.map((r) => (
+            <View key={r.id} style={[styles.row, { borderColor: c.line }]}>
+              <Pressable accessibilityRole="button" accessibilityLabel={t('Start {title}', { title: r.name })} disabled={r.steps.length === 0} onPress={() => router.push(`/practice/${r.steps[0]!.practiceId}?routine=${r.id}&step=0`)} style={{ flex: 1, gap: 2 }}>
+                <Body raw>{r.name}</Body>
+                <Muted raw>{r.steps.map((s) => t(getPractice(s.practiceId)?.title ?? '')).join(' → ')}</Muted>
+                <Muted raw>{t('About {n} min', { n: totalMinutes(r) })}</Muted>
+              </Pressable>
+              <TextLink label="Change" onPress={() => router.push(`/routine?id=${r.id}`)} />
+            </View>
+          ))}
+          <TextLink label="Make a sequence" onPress={() => router.push('/routine')} />
+        </View>
         <Rule />
 
         <View style={{ gap: space.md }}>

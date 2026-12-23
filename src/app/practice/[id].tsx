@@ -13,6 +13,7 @@ import { guidanceLevel } from '../../domain/history';
 import { STOP_REASONS, newSession, stageAt } from '../../domain/session';
 import { logicalDayKey } from '../../domain/time';
 import { APPROACH_TEXT, approachFor } from '../../domain/experiments';
+import type { Routine } from '../../domain/routines';
 import type { Approach, BodyMark, EntryPart, Practice, PracticeSession } from '../../domain/types';
 import { t } from '../../i18n';
 import { cancelEnd, scheduleEnd } from '../../services/notifications';
@@ -33,8 +34,8 @@ const DEFAULT_FIELDS: NonNullable<Practice['fields']> = [
 type Stage = 'invite' | 'active' | 'reflect' | 'saved';
 
 export default function PracticeScreen() {
-  const { id, resume, day } = useLocalSearchParams<{ id: string; resume?: string; day?: string }>();
-  const { ready, activeSession } = useStore();
+  const { id, resume, day, routine, step } = useLocalSearchParams<{ id: string; resume?: string; day?: string; routine?: string; step?: string }>();
+  const { ready, activeSession, routines } = useStore();
   const practice = getPractice(String(id));
   const [resumed] = useState(() => (resume && activeSession?.practiceId === id ? activeSession : null));
   if (!ready) return null;
@@ -47,7 +48,10 @@ export default function PracticeScreen() {
       </Screen>
     );
   }
-  return <Runner key={practice.id} practice={practice} resumed={resumed} approach={day ? approachFor(Number(day)) : null} />;
+  const at = Number(step ?? 0);
+  const sequence = routines.find((r) => r.id === routine);
+  const place = sequence?.steps[at] ? { routine: sequence, at } : null;
+  return <Runner key={`${practice.id}-${place ? at : ''}`} practice={practice} resumed={resumed} approach={day ? approachFor(Number(day)) : null} place={place} />;
 }
 
 function leave() {
@@ -60,14 +64,16 @@ function leave() {
  * practice is a data entry, not a new screen. A session is saved the moment it
  * starts, so a call or a closed app never loses it.
  */
-function Runner({ practice, resumed, approach }: { practice: Practice; resumed: PracticeSession | null; approach: Approach | null }) {
+function Runner({ practice, resumed, approach, place }: { practice: Practice; resumed: PracticeSession | null; approach: Approach | null; place: { routine: Routine; at: number } | null }) {
   const { reminders, sessions, saveSession, removeSession, addEntry, profile, saveProfile } = useStore();
   const c = useColors();
   const branch = practice.branch;
   const timed = practice.kind === 'timer' || practice.kind === 'urge' || practice.kind === 'observe';
 
   const [stage, setStage] = useState<Stage>(resumed ? 'active' : 'invite');
-  const [plannedSec, setPlannedSec] = useState(resumed?.plannedSec ?? practice.durationSec);
+  const ownLength = place?.routine.steps[place.at]?.seconds;
+  const [plannedSec, setPlannedSec] = useState(resumed?.plannedSec ?? (ownLength || practice.durationSec));
+  const following = place?.routine.steps[place.at + 1] ?? null;
   const [draft, setDraft] = useState<PracticeSession>(() => resumed ?? newSession({ id: `s-${Date.now()}`, practiceId: practice.id, startedAt: Date.now(), plannedSec: practice.durationSec, approach }));
   const [intent, setIntent] = useState<string | null>(null);
   const [words, setWords] = useState<Partial<Record<EntryPart, string>>>({});
@@ -148,18 +154,22 @@ function Runner({ practice, resumed, approach }: { practice: Practice; resumed: 
 
   const finish = (status: 'completed' | 'stopped_early') => {
     hold();
-    setFinishedAt(Date.now());
-    patch({ status, actualSec: timed ? timer.elapsedSec : Math.round((Date.now() - draft.startedAt) / 1000) });
-    setStage('reflect');
+    const ended = Date.now();
+    const done: PracticeSession = { ...draft, status, actualSec: timed ? timer.elapsedSec : Math.round((ended - draft.startedAt) / 1000) };
+    setFinishedAt(ended);
+    setDraft(done);
     buzz(status === 'completed' ? 'success' : 'light');
+    // Inside a sequence the questions wait until the last practice.
+    if (following && status === 'completed') void keepAll(done, ended).then(() => setStage('saved'));
+    else setStage('reflect');
   };
 
-  const save = async () => {
+  /** Save the session, and whatever was written as a moment. */
+  const keepAll = async (s: PracticeSession, ended: number) => {
     const now = Date.now();
-    const note = draft.note.trim();
+    const note = s.note.trim();
     // A timed practice lasts as long as its timer ran, not as long as the note took to write.
-    await saveSession({ ...draft, note, plannedSec: timed ? plannedSec : 0, endedAt: finishedAt ?? now });
-
+    await saveSession({ ...s, note, plannedSec: timed ? plannedSec : 0, endedAt: ended });
     const written = Object.fromEntries(Object.entries(words).map(([k, v]) => [k, v?.trim() ?? '']));
     const hasWords = Object.values(written).some(Boolean);
     if (hasWords || note || intent || Object.keys(marks).length > 0) {
@@ -175,6 +185,10 @@ function Runner({ practice, resumed, approach }: { practice: Practice; resumed: 
         practiceId: practice.id,
       }));
     }
+  };
+
+  const save = async () => {
+    await keepAll(draft, finishedAt ?? Date.now());
     buzz('success');
     setStage('saved');
     setTimeout(leave, 900);
@@ -186,7 +200,7 @@ function Runner({ practice, resumed, approach }: { practice: Practice; resumed: 
     <Screen style={{ paddingTop: 56 }}>
       <View style={styles.topRow}>
         <TextLink label="Close" onPress={leave} />
-        <Label>{practice.area}</Label>
+        {place ? <Label raw>{place.routine.name} · {t('{a} of {b}', { a: place.at + 1, b: place.routine.steps.length })}</Label> : <Label>{practice.area}</Label>}
       </View>
 
       <ScrollView contentContainerStyle={{ gap: space.lg, paddingBottom: space.xxl }} keyboardShouldPersistTaps="handled">
@@ -344,7 +358,13 @@ function Runner({ practice, resumed, approach }: { practice: Practice; resumed: 
 
         {stage === 'saved' && (
           <View style={{ paddingVertical: space.xxl, alignItems: 'center' }}>
-            <Body accessibilityLiveRegion="polite">Saved.</Body>
+            {place && following && !stopped ? (
+              <View style={{ alignSelf: 'stretch', gap: space.md }}>
+                <Muted raw style={{ textAlign: 'center' }}>{place.routine.name} · {t('{a} of {b}', { a: place.at + 1, b: place.routine.steps.length })}</Muted>
+                <Button label={t('Next: {title}', { title: t(getPractice(following.practiceId)?.title ?? '') })} onPress={() => router.replace(`/practice/${following.practiceId}?routine=${place.routine.id}&step=${place.at + 1}`)} />
+                <Button label="End here" quiet onPress={leave} />
+              </View>
+            ) : <Body accessibilityLiveRegion="polite">Saved.</Body>}
           </View>
         )}
       </ScrollView>

@@ -1,3 +1,4 @@
+import { ATTENTION } from './attention';
 import { INQUIRY } from './inquiry';
 import type { Practice } from './types';
 
@@ -295,6 +296,7 @@ export const PRACTICES: Practice[] = [
       'Label a thought lightly as planning, memory, fear or imagination if that helps.',
       'Finish whenever you like.',
     ],
+    tap: { label: 'A thought', kinds: ['Planning', 'Memory', 'Worry', 'Imagination', 'Judging'] },
     followUp: 'What kind of thoughts appeared? Was observing them easier than stopping them?',
     area: 'Meditation',
     phase: 'Next test',
@@ -490,6 +492,7 @@ export const PRACTICES: Practice[] = [
     care: 'This is about attention, not about what or how much you eat.',
     situationTags: ['eat', 'phone', 'automatic'],
   },
+  ...ATTENTION,
   ...INQUIRY,
 ];
 

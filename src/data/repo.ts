@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import type { Routine, RoutineStep } from '../domain/routines';
 import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
 import type {
@@ -428,6 +429,24 @@ export const saveRevisit = (db: SQLiteDatabase, r: Revisit) => put(db, 'revisits
 export async function listRevisits(db: SQLiteDatabase): Promise<Revisit[]> {
   const rows = await db.getAllAsync<Row>('SELECT * FROM revisits ORDER BY created_at DESC');
   return rows.map((r) => ({ targetId: r.target_id as string, answer: r.answer as Revisit['answer'], note: r.note as string, createdAt: r.created_at as number }));
+}
+
+/* ---------- sequences ---------- */
+
+export const saveRoutine = (db: SQLiteDatabase, r: Routine) => put(db, 'routines', { id: r.id, name: r.name, steps: JSON.stringify(r.steps), created_at: r.createdAt });
+
+export async function deleteRoutine(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync('DELETE FROM routines WHERE id = ?', [id]);
+}
+
+export async function listRoutines(db: SQLiteDatabase): Promise<Routine[]> {
+  const rows = await db.getAllAsync<Row>('SELECT * FROM routines ORDER BY created_at');
+  return rows.map((r) => {
+    let steps: unknown = [];
+    try { steps = JSON.parse(String(r.steps)); } catch { /* an unreadable sequence is shown empty */ }
+    const ok = (s: unknown): s is RoutineStep => typeof s === 'object' && s !== null && typeof (s as RoutineStep).practiceId === 'string' && typeof (s as RoutineStep).seconds === 'number';
+    return { id: r.id as string, name: r.name as string, steps: Array.isArray(steps) ? steps.filter(ok) : [], createdAt: r.created_at as number };
+  });
 }
 
 /* ---------- chat ---------- */

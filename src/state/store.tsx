@@ -5,6 +5,7 @@ import * as repo from '../data/repo';
 import { needsCare } from '../domain/care';
 import type { Experiment } from '../domain/experiments';
 import { emptyProfile } from '../domain/onboarding';
+import type { Routine } from '../domain/routines';
 import { sampleJourney } from '../domain/sample';
 import type { Consent, CueEvent, DayCheck, Entry, PatternDecision, PracticeSession, Profile, ReminderSettings, ReviewView, Revisit } from '../domain/types';
 
@@ -31,6 +32,7 @@ export interface StoreState {
   experiment: Experiment | null;
   reviews: ReviewView[];
   revisits: Revisit[];
+  routines: Routine[];
   sampleCount: number;
 }
 
@@ -55,6 +57,8 @@ export interface StoreActions {
   decide(key: string, change: Partial<Omit<PatternDecision, 'key'>>): Promise<void>;
   saveReviewView(v: ReviewView): Promise<void>;
   saveRevisit(r: Revisit): Promise<void>;
+  saveRoutine(r: Routine): Promise<void>;
+  removeRoutine(id: string): Promise<void>;
   setSample(on: boolean): Promise<void>;
   wipe(): Promise<void>;
   /** Replace everything on this phone with a checked backup. */
@@ -80,6 +84,7 @@ const EMPTY: StoreState = {
   experiment: null,
   reviews: [],
   revisits: [],
+  routines: [],
   sampleCount: 0,
 };
 
@@ -88,7 +93,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<StoreState>(EMPTY);
 
   const reload = useCallback(async () => {
-    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, experiments, reviews, revisits, sampleCount] = await Promise.all([
+    const [profile, reminders, consent, entries, all, decisions, dayChecks, cues, experiments, reviews, revisits, routines, sampleCount] = await Promise.all([
       repo.loadProfile(db),
       repo.loadReminders(db),
       repo.loadConsent(db),
@@ -100,9 +105,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       repo.listExperiments(db),
       repo.listReviewViews(db),
       repo.listRevisits(db),
+      repo.listRoutines(db),
       repo.loadSampleMode(db),
     ]);
-    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, experiments, experiment: experiments.find((x) => x.status === 'running' || x.status === 'paused') ?? null, reviews, revisits, sampleCount });
+    setState({ ready: true, profile, reminders, consent, entries, sessions: all.filter((s) => s.status !== 'active'), activeSession: all.find((s) => s.status === 'active') ?? null, decisions, dayChecks, cues, experiments, experiment: experiments.find((x) => x.status === 'running' || x.status === 'paused') ?? null, reviews, revisits, routines, sampleCount });
   }, [db]);
 
   useEffect(() => {
@@ -142,6 +148,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const now = state.decisions.find((d) => d.key === key) ?? { key, status: 'suggested', wording: '', exceptionIds: [], firstMoment: null, updatedAt: 0 };
         return run(() => repo.saveDecision(db, { ...now, ...change, updatedAt: Date.now() }))();
       },
+      saveRoutine: (r) => run(() => repo.saveRoutine(db, r))(),
+      removeRoutine: (id) => run(() => repo.deleteRoutine(db, id))(),
       saveRevisit: (r) => run(() => repo.saveRevisit(db, r))(),
       saveReviewView: (v) => run(() => repo.saveReviewView(db, v))(),
       setSample: (on) =>
