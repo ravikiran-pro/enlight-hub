@@ -642,6 +642,7 @@ async def restore_data(body: dict[str, Any], user: User = Depends(get_current_us
             _apply_entry(r, {**e, "id": eid})
             db.add(r)
             entry_id_map[orig_eid] = eid
+    await db.flush()
 
     for v in payload.get("voices", []):
         orig_eid = str(v.get("entryId") or "") if isinstance(v, dict) else ""

@@ -32,6 +32,7 @@ async def install(db: AsyncSession = Depends(get_db)) -> dict[str, str]:
     token = new_token()
     user = User(id=f"u-{uuid.uuid4().hex}", token_hash=hash_token(token), created_at=now_ms())
     db.add(user)
+    await db.flush()
     db.add(ProfileRow(user_id=user.id, data=dict(DEFAULT_PROFILE), updated_at=now_ms()))
     db.add(
         RemindersRow(

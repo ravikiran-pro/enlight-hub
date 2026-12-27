@@ -9,8 +9,11 @@ from app.config import get_settings
 logger = logging.getLogger(__name__)
 
 EMBEDDING_DIM = 384
-EMBEDDING_URL = "https://router.huggingface.co/v1/embeddings"
 EmbedRole = Literal["query", "passage"]
+
+
+def embedding_url(model: str) -> str:
+    return f"https://router.huggingface.co/hf-inference/models/{model}/pipeline/feature-extraction"
 
 
 def _normalize_vector(vec: list[float]) -> list[float]:
@@ -38,12 +41,21 @@ def _format_input(text: str, model: str, role: EmbedRole) -> str:
     return clipped
 
 
-async def embed_texts(texts: list[str], role: EmbedRole = "passage") -> list[list[float] | None]:
-    """Batch 384-dim multilingual embeddings via Hugging Face Inference Providers router.
+def _parse_single_vector(item: object) -> list[float] | None:
+    if isinstance(item, list) and len(item) == EMBEDDING_DIM and all(isinstance(x, (int, float)) for x in item):
+        return _normalize_vector([float(x) for x in item])
+    # Mean-pool 2D token embeddings if returned
+    if isinstance(item, list) and item and isinstance(item[0], list) and len(item[0]) == EMBEDDING_DIM:
+        pooled = [sum(float(row[i]) for row in item) / len(item) for i in range(EMBEDDING_DIM)]
+        return _normalize_vector(pooled)
+    return None
 
-    Uses https://router.huggingface.co/v1/embeddings (OpenAI-compatible) so zero model
-    weights run locally or on Render's 512 MB RAM tier. Returns None per item when
-    HF_TOKEN is missing or the upstream call fails.
+
+async def embed_texts(texts: list[str], role: EmbedRole = "passage") -> list[list[float] | None]:
+    """Batch 384-dim multilingual embeddings via Hugging Face Inference API (hf-inference).
+
+    Zero model weights run locally or on Render's 512 MB RAM tier. Returns None per item
+    when HF_TOKEN is missing or upstream billing/network fails.
     """
     settings = get_settings()
     token = settings.hf_token.strip()
@@ -56,26 +68,25 @@ async def embed_texts(texts: list[str], role: EmbedRole = "passage") -> list[lis
         return results
 
     payload_inputs = [_format_input(texts[i], settings.return_embed_model, role) for i in valid_indices]
+    url = embedding_url(settings.return_embed_model)
     try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
+        async with httpx.AsyncClient(timeout=25.0) as client:
             res = await client.post(
-                EMBEDDING_URL,
+                url,
                 headers={"Authorization": f"Bearer {token}"},
-                json={"model": settings.return_embed_model, "input": payload_inputs},
+                json={"inputs": payload_inputs},
             )
             if res.status_code != 200:
-                logger.warning("HF embeddings API returned %s: %s", res.status_code, res.text[:200])
+                logger.warning("HF embeddings API returned %s: %s", res.status_code, res.text[:220])
                 return results
             body = res.json()
-            data = body.get("data") if isinstance(body, dict) else None
-            if not isinstance(data, list):
-                return results
-            for pos, item in enumerate(sorted(data, key=lambda x: x.get("index", 0))):
-                if pos >= len(valid_indices):
-                    break
-                vec = item.get("embedding")
-                if isinstance(vec, list) and len(vec) == EMBEDDING_DIM:
-                    results[valid_indices[pos]] = _normalize_vector([float(x) for x in vec])
+            if isinstance(body, list):
+                # Single vector case (1 input)
+                if len(valid_indices) == 1 and body and isinstance(body[0], (int, float)):
+                    results[valid_indices[0]] = _parse_single_vector(body)
+                    return results
+                for idx, item in zip(valid_indices, body, strict=False):
+                    results[idx] = _parse_single_vector(item)
             return results
     except Exception as exc:
         logger.warning("HF embeddings request failed: %s", exc)

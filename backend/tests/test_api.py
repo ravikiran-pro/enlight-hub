@@ -253,12 +253,7 @@ async def test_embeddings_router_backfill_and_semantic_context(client, monkeypat
             self._inputs = inputs
 
         def json(self):
-            return {
-                "data": [
-                    {"index": i, "embedding": vec_a if "scroll" in s.lower() else vec_b}
-                    for i, s in enumerate(self._inputs)
-                ]
-            }
+            return [vec_a if "scroll" in s.lower() else vec_b for s in self._inputs]
 
     class _FakeClient:
         def __init__(self, *args, **kwargs):
@@ -271,10 +266,10 @@ async def test_embeddings_router_backfill_and_semantic_context(client, monkeypat
             return False
 
         async def post(self, url, headers=None, json=None):
-            assert url == embeddings.EMBEDDING_URL
+            assert url == embeddings.embedding_url("intfloat/multilingual-e5-small")
             assert headers and headers["Authorization"] == "Bearer hf_test_token"
-            assert json and all(s.startswith(("query: ", "passage: ")) for s in json["input"])
-            return _FakeResp(json["input"])
+            assert json and all(s.startswith(("query: ", "passage: ")) for s in json["inputs"])
+            return _FakeResp(json["inputs"])
 
     monkeypatch.setattr(embeddings.httpx, "AsyncClient", _FakeClient)
 
