@@ -44,9 +44,11 @@ def do_run_migrations(connection: Connection) -> None:
         connection.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema}"'))
         connection.execute(text(f'SET LOCAL search_path TO "{schema}", public'))
         try:
-            connection.execute(text(f'CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA "{schema}"'))
+            with connection.begin_nested():
+                connection.execute(text(f'CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA "{schema}"'))
         except Exception:
             connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        connection = connection.execution_options(schema_translate_map={None: schema})
 
     context.configure(
         connection=connection,

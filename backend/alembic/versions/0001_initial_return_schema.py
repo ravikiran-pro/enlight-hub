@@ -4,8 +4,8 @@ Revision ID: 0001_initial_return_schema
 Revises:
 Create Date: 2026-12-28
 
-Targets ONLY the configured RETURN_DB_SCHEMA (default: return_app).
-Never modifies `public` or `catalog` schemas in shared Postgres instances.
+Targets ONLY the configured RETURN_DB_SCHEMA (default: return_app) via
+`schema_translate_map={None: schema}`. Never touches `public` or `catalog`.
 """
 
 from collections.abc import Sequence
@@ -29,15 +29,21 @@ def upgrade() -> None:
         bind.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema}"'))
         bind.execute(text(f'SET LOCAL search_path TO "{schema}", public'))
         try:
-            bind.execute(text(f'CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA "{schema}"'))
+            with bind.begin_nested():
+                bind.execute(text(f'CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA "{schema}"'))
         except Exception:
             bind.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-    Base.metadata.create_all(bind=bind)
+        scoped = bind.execution_options(schema_translate_map={None: schema})
+        Base.metadata.create_all(bind=scoped)
+    else:
+        Base.metadata.create_all(bind=bind)
 
 
 def downgrade() -> None:
     bind = op.get_bind()
     if bind.dialect.name == "postgresql":
         schema = get_settings().safe_schema
-        bind.execute(text(f'SET LOCAL search_path TO "{schema}", public'))
-    Base.metadata.drop_all(bind=bind)
+        scoped = bind.execution_options(schema_translate_map={None: schema})
+        Base.metadata.drop_all(bind=scoped)
+    else:
+        Base.metadata.drop_all(bind=bind)

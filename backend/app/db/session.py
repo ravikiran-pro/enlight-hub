@@ -18,8 +18,10 @@ def get_engine() -> AsyncEngine:
         if settings.is_postgres:
             schema = settings.safe_schema
             kwargs["pool_pre_ping"] = True
-            # Isolate EVERY Return query/table strictly inside `return_app` (never touching `public` or `catalog`).
+            # Strictly qualify EVERY Return table in `return_app` via schema_translate_map
+            # so SQLAlchemy never collides with Rquest's `public.users` or `catalog.*` tables.
             kwargs["connect_args"] = {"server_settings": {"search_path": f"{schema},public"}}
+            kwargs["execution_options"] = {"schema_translate_map": {None: schema}}
         _engine = create_async_engine(settings.normalized_database_url, **kwargs)
     return _engine
 
@@ -39,12 +41,14 @@ async def init_db(engine: AsyncEngine | None = None) -> None:
             schema = settings.safe_schema
             await conn.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema}"'))
             await conn.execute(text(f'SET LOCAL search_path TO "{schema}", public'))
-            # Install pgvector inside Return's schema when possible so `public` stays untouched.
             try:
-                await conn.execute(text(f'CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA "{schema}"'))
+                async with conn.begin_nested():
+                    await conn.execute(text(f'CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA "{schema}"'))
             except Exception:
                 await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-        await conn.run_sync(Base.metadata.create_all)
+            await conn.execution_options(schema_translate_map={None: schema}).run_sync(Base.metadata.create_all)
+        else:
+            await conn.run_sync(Base.metadata.create_all)
 
 
 async def get_db() -> AsyncIterator[AsyncSession]:
