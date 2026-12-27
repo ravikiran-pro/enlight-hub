@@ -46,7 +46,8 @@ async def init_db(engine: AsyncEngine | None = None) -> None:
                     await conn.execute(text(f'CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA "{schema}"'))
             except Exception:
                 await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-            await conn.execution_options(schema_translate_map={None: schema}).run_sync(Base.metadata.create_all)
+            scoped = await conn.execution_options(schema_translate_map={None: schema})
+            await scoped.run_sync(Base.metadata.create_all)
         else:
             await conn.run_sync(Base.metadata.create_all)
 
