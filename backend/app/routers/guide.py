@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.context import build_user_context, context_strings_for_safety
+from app.ai.context import build_user_context, context_strings_for_safety, pattern_entry_ids_for
 from app.ai.guide import run_guide_chain
 from app.ai.stt import transcribe_audio
 from app.config import get_settings
@@ -118,8 +118,8 @@ async def chat(
         source_ids=[],
         entry_ids=[],
     )
-    pattern_map = {p["key"]: p for p in context.get("patterns") or []}
     full_text = "\n\n".join(x for x in [reply["text"], reply.get("question")] if x)
+    cited_entry_ids = await pattern_entry_ids_for(db, user.id, reply.get("sourceIds") or [])
     comp_msg = MessageRow(
         id=f"c-{uuid.uuid4().hex[:12]}",
         user_id=user.id,
@@ -127,7 +127,7 @@ async def chat(
         content=full_text,
         created_at=t_now + 1,
         source_ids=reply.get("sourceIds") or [],
-        entry_ids=[eid for sid in (reply.get("sourceIds") or []) if sid in pattern_map for eid in []],
+        entry_ids=cited_entry_ids,
         suggested_action=reply.get("suggestedAction"),
     )
     db.add(user_msg)

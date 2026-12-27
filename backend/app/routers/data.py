@@ -479,6 +479,48 @@ async def list_lessons(drafts: bool = Query(default=False), db: AsyncSession = D
     return {"lessons": [lesson_to_dict(r) for r in visible]}
 
 
+class VoiceInput(BaseModel):
+    id: str | None = None
+    entryId: str = Field(min_length=1, max_length=128)
+    file: str = Field(default="", max_length=255)
+    seconds: int = Field(default=0, ge=0, le=3600)
+    transcript: str = Field(default="", max_length=4000)
+    createdAt: int | None = None
+
+
+@router.post("/voices")
+async def save_voice(body: VoiceInput, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
+    entry = (await db.execute(select(EntryRow).where(EntryRow.id == body.entryId, EntryRow.user_id == user.id))).scalar_one_or_none()
+    if entry is None:
+        raise HTTPException(status_code=404, detail={"error": "entry_not_found"})
+    vid = body.id or f"v-{uuid.uuid4().hex[:10]}"
+    row = (await db.execute(select(VoiceNoteRow).where(VoiceNoteRow.id == vid, VoiceNoteRow.user_id == user.id))).scalar_one_or_none()
+    if row is None:
+        row = VoiceNoteRow(
+            id=vid,
+            user_id=user.id,
+            entry_id=body.entryId,
+            file=body.file,
+            seconds=body.seconds,
+            transcript=body.transcript.strip(),
+            created_at=body.createdAt or now_ms(),
+        )
+        db.add(row)
+    else:
+        row.file = body.file or row.file
+        row.seconds = body.seconds or row.seconds
+        row.transcript = body.transcript.strip()
+    await db.commit()
+    return voice_to_dict(row)
+
+
+@router.delete("/voices/{voice_id}")
+async def delete_voice(voice_id: str, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)) -> dict[str, bool]:
+    await db.execute(delete(VoiceNoteRow).where(VoiceNoteRow.id == voice_id, VoiceNoteRow.user_id == user.id))
+    await db.commit()
+    return {"ok": True}
+
+
 class FactInput(BaseModel):
     id: str | None = None
     text: str = Field(min_length=1, max_length=300)

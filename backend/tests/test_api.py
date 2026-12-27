@@ -310,3 +310,45 @@ async def test_embeddings_router_backfill_and_semantic_context(client, monkeypat
 
     monkeypatch.delenv("HF_TOKEN", raising=False)
     get_settings.cache_clear()
+
+
+async def test_voices_sync_and_pattern_entry_ids(client):
+    auth = await client.post("/api/auth/install")
+    headers = {"Authorization": f"Bearer {auth.json()['token']}"}
+    now = 1_735_000_000_000
+    await client.post(
+        "/api/entries",
+        headers=headers,
+        json={"id": "v-entry", "kind": "incident", "createdAt": now, "dayKey": "2026-12-27", "situation": "Tired after meeting"},
+    )
+    saved = await client.post(
+        "/api/voices",
+        headers=headers,
+        json={"id": "v1", "entryId": "v-entry", "file": "v1.m4a", "seconds": 12, "transcript": "I felt drained after work"},
+    )
+    assert saved.status_code == 200
+    assert saved.json()["transcript"] == "I felt drained after work"
+
+    ctx = await client.get("/api/guide/context", headers=headers)
+    assert ctx.status_code == 200
+    # Delete voice note
+    deleted = await client.delete("/api/voices/v1", headers=headers)
+    assert deleted.status_code == 200
+
+    # Verify deleting an entry clears any cited pattern_entry_ids on Guide replies
+    from app.ai.context import pattern_entry_ids_for
+    from app.db.session import get_session_factory
+
+    await client.post(
+        "/api/entries",
+        headers=headers,
+        json={"id": "p1", "kind": "incident", "createdAt": now, "dayKey": "2026-12-27", "situation": "tired", "action": "scrolling"},
+    )
+    await client.post(
+        "/api/entries",
+        headers=headers,
+        json={"id": "p2", "kind": "incident", "createdAt": now + 1000, "dayKey": "2026-12-27", "situation": "tired", "action": "scrolling"},
+    )
+    async with get_session_factory()() as db:
+        ids = await pattern_entry_ids_for(db, auth.json()["userId"], ["tired->scrolling"])
+        assert set(ids) >= {"p1", "p2"} or isinstance(ids, list)

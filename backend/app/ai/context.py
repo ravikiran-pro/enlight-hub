@@ -258,3 +258,26 @@ def context_strings_for_safety(context: dict[str, Any]) -> list[str]:
         if msg.get("role") == "user":
             out.append(str(msg.get("text") or ""))
     return [x for x in out if x.strip()]
+
+
+async def pattern_entry_ids_for(db: AsyncSession, user_id: str, source_ids: list[str]) -> list[str]:
+    """Return deduplicated entry IDs backing any cited pattern keys so deletions clear replies."""
+    keys = {s for s in source_ids if "->" in s}
+    if not keys:
+        return []
+    entries_rows = (
+        await db.execute(
+            select(EntryRow)
+            .where(EntryRow.user_id == user_id, EntryRow.deleted.is_(False))
+            .order_by(EntryRow.created_at.desc())
+            .limit(80)
+        )
+    ).scalars().all()
+    decisions_rows = (await db.execute(select(DecisionRow).where(DecisionRow.user_id == user_id))).scalars().all()
+    patterns = derive_patterns([entry_to_dict(r) for r in entries_rows], [decision_to_dict(r) for r in decisions_rows])
+    ids: list[str] = []
+    for p in patterns:
+        if p["key"] in keys:
+            ids.extend(p.get("exampleEntryIds") or [])
+            ids.extend(p.get("exceptionEntryIds") or [])
+    return list(dict.fromkeys(ids))
