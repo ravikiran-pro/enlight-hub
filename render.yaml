@@ -1,0 +1,53 @@
+# Render Blueprint for Return's Python + FastAPI + LangChain + xAI Grok backend.
+# Database uses PostgreSQL with pgvector. Note: Render's `free` Postgres expires
+# after 30 days; switch plan to `basic-256mb` when ready for permanent storage.
+
+databases:
+  - name: return-db
+    databaseName: return_db
+    user: return_user
+    plan: free
+    region: oregon
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: return-api
+    runtime: python
+    rootDir: backend
+    region: oregon
+    plan: free
+    buildCommand: pip install .
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: return-db
+          property: connectionString
+      - key: XAI_API_KEY
+        sync: false
+      - key: HF_TOKEN
+        sync: false
+      - key: RETURN_EMBED_MODEL
+        value: intfloat/multilingual-e5-small
+      - key: RETURN_AI_MODEL
+        value: grok-4.20-0309-non-reasoning
+      - key: RETURN_STT_MODEL
+        value: grok-voice-transcribe-2.0
+      - key: RETURN_PRICE_IN
+        value: "1.25"
+      - key: RETURN_PRICE_OUT
+        value: "2.50"
+      - key: RETURN_STT_USD_PER_HOUR
+        value: "0.10"
+      - key: RETURN_MONTHLY_USD
+        value: "5.0"
+      - key: RETURN_PER_DAY
+        value: "50"
+      - key: RETURN_CORS_ORIGINS
+        value: "*"
+      - key: RETURN_ENV
+        value: production

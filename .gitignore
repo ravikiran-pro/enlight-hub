@@ -47,3 +47,13 @@ yarn-error.*
 dist-*/
 preview-web/return-preview.html
 server-data/
+
+# Python backend
+backend/.venv/
+backend/*.egg-info/
+backend/*.db
+backend/.pytest_cache/
+backend/.ruff_cache/
+backend/.env
+**/__pycache__/
+*.pyc

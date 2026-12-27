@@ -1,0 +1,5841 @@
+{
+  "version": 1,
+  "exportedAt": "2026-12-27T21:50:42.153Z",
+  "practices": [
+    {
+      "id": "first-reading",
+      "title": "Read with the phone in your hand",
+      "family": "onboarding",
+      "kind": "timer",
+      "durationSec": 60,
+      "invitation": "Keep reading this line while you feel the weight of the phone. Nothing else is needed.",
+      "steps": [
+        "Feel the phone’s weight in your hand.",
+        "Keep reading the words on screen without rushing.",
+        "When you notice you have drifted, come back to the next word."
+      ],
+      "followUp": "What did you notice just before you came back?",
+      "area": "Onboarding",
+      "phase": "First app",
+      "lessonId": "return-first-attention",
+      "situationTags": [
+        "phone",
+        "reading",
+        "attention"
+      ]
+    },
+    {
+      "id": "silent-sitting",
+      "title": "Silent sitting",
+      "family": "meditation",
+      "kind": "timer",
+      "durationSec": 300,
+      "invitation": "Sit quietly for a few minutes. You can finish at any time.",
+      "steps": [
+        "Sit comfortably with your back supported.",
+        "Let the breath happen without shaping it.",
+        "When thoughts arrive, notice them and let them pass."
+      ],
+      "followUp": "What occurred just before you stopped?",
+      "area": "Meditation",
+      "phase": "First app",
+      "lessonId": "return-observe-without-control",
+      "insteadId": "sound-silence",
+      "situationTags": [
+        "restless",
+        "tense",
+        "stillness"
+      ]
+    },
+    {
+      "id": "after-send",
+      "title": "After sending",
+      "family": "habits",
+      "kind": "timer",
+      "durationSec": 60,
+      "invitation": "You have just sent a message. Pause before you open the feed, then choose.",
+      "steps": [
+        "Put the phone face down for one breath.",
+        "Ask yourself what you wanted to do next.",
+        "Choose: leave the phone, or stay and do it on purpose."
+      ],
+      "followUp": "Did you leave the phone, or stay on purpose? What made the choice?",
+      "area": "Habits",
+      "phase": "Pilot",
+      "lessonId": "return-pause-after-send",
+      "situationTags": [
+        "reply",
+        "message",
+        "instagram",
+        "reels",
+        "scroll"
+      ]
+    },
+    {
+      "id": "urge-observation",
+      "title": "Observe an urge",
+      "family": "habits",
+      "kind": "urge",
+      "durationSec": 90,
+      "invitation": "Rate the urge, sit with it briefly without acting, then rate it again.",
+      "steps": [
+        "Rate how strong the urge is from 0 (none) to 10 (very strong).",
+        "Stay with the feeling for ninety seconds. You may stop early.",
+        "Rate it again. Either answer is useful."
+      ],
+      "followUp": "Did the intensity rise, fall or stay the same? What were you wanting?",
+      "area": "Habits",
+      "phase": "Pilot",
+      "lessonId": "return-urges-change",
+      "situationTags": [
+        "urge",
+        "scroll",
+        "restless"
+      ]
+    },
+    {
+      "id": "boredom",
+      "title": "A minute without entertainment",
+      "family": "habits",
+      "kind": "timer",
+      "durationSec": 60,
+      "invitation": "For one minute, do nothing that entertains you. Leaving early is fine.",
+      "steps": [
+        "Put the phone away or close the app.",
+        "Notice boredom, restlessness or the wish to switch.",
+        "Let that wish be there. You may return to the phone afterwards."
+      ],
+      "followUp": "What did you want next, the moment the wish appeared?",
+      "area": "Habits",
+      "phase": "Pilot",
+      "lessonId": "return-urges-change",
+      "situationTags": [
+        "bored",
+        "scroll",
+        "phone"
+      ]
+    },
+    {
+      "id": "intention-before-opening",
+      "title": "Intention before opening",
+      "family": "habits",
+      "kind": "intention",
+      "durationSec": 0,
+      "invitation": "Before you open the app, name a reason and how long you plan to use it.",
+      "steps": [
+        "Say the reason in a few words.",
+        "Choose a planned duration.",
+        "Continue on purpose, or leave through the shortcut."
+      ],
+      "followUp": "Did the activity match the purpose? How long did it really take?",
+      "area": "Habits",
+      "phase": "Pilot",
+      "lessonId": "return-intention",
+      "situationTags": [
+        "instagram",
+        "reels",
+        "open",
+        "scroll"
+      ]
+    },
+    {
+      "id": "habit-reconstruction",
+      "title": "Rebuild the turning point",
+      "family": "habits",
+      "kind": "write",
+      "durationSec": 0,
+      "invitation": "Choose one moment and lay it out in order: before, action, after.",
+      "steps": [
+        "Write the situation right before the habit began.",
+        "Write what you did, and the small reward it gave.",
+        "Write what happened later. Then mark the point where a different choice was possible."
+      ],
+      "followUp": "Where could the next turning point be practised?",
+      "area": "Habits",
+      "phase": "Pilot",
+      "lessonId": "return-turning-points",
+      "fields": [
+        {
+          "part": "situation",
+          "label": "Just before",
+          "placeholder": "Where you were, what had just ended…"
+        },
+        {
+          "part": "action",
+          "label": "What you did, and what it gave you",
+          "placeholder": "Opened the feed. A moment of relief."
+        },
+        {
+          "part": "consequence",
+          "label": "What happened later",
+          "placeholder": "And where a different choice was possible"
+        }
+      ],
+      "situationTags": [
+        "turning point",
+        "scroll",
+        "reels"
+      ]
+    },
+    {
+      "id": "impulse-pause",
+      "title": "Pause before the reply",
+      "family": "habits",
+      "kind": "timer",
+      "durationSec": 30,
+      "invitation": "Before a reactive message or task switch, take one slow breath.",
+      "steps": [
+        "Notice the impulse arriving.",
+        "Breathe out slowly once.",
+        "Decide: send or wait, switch or stay."
+      ],
+      "followUp": "Was there a real opportunity to choose? What did you choose?",
+      "area": "Habits",
+      "phase": "Next test",
+      "lessonId": "return-turning-points",
+      "situationTags": [
+        "reply",
+        "message",
+        "impulse",
+        "friend"
+      ]
+    },
+    {
+      "id": "effort-non-forcing",
+      "title": "Return with and without effort",
+      "family": "inquiry",
+      "kind": "timer",
+      "durationSec": 120,
+      "invitation": "Try two short ways of returning to attention, on two occasions. Compare them.",
+      "steps": [
+        "First minute: return to the task deliberately, noticing the effort it takes.",
+        "Second minute: stop forcing. Observe what is present without steering it.",
+        "Notice where the tension sits in the body."
+      ],
+      "followUp": "Which helped in this context? Did effort create strain?",
+      "area": "Inquiry",
+      "phase": "Pilot",
+      "lessonId": "return-two-ways",
+      "stages": [
+        {
+          "at": 0,
+          "text": "Bring attention back on purpose, each time it leaves."
+        },
+        {
+          "at": 0.5,
+          "text": "Now stop steering. Let attention go where it goes, and watch."
+        }
+      ],
+      "situationTags": [
+        "work",
+        "stuck",
+        "tense",
+        "effort"
+      ]
+    },
+    {
+      "id": "urge-to-interrupt",
+      "title": "Let the sentence finish",
+      "family": "daily_life",
+      "kind": "timer",
+      "durationSec": 60,
+      "invitation": "In your next conversation, feel the urge to interrupt and let the speaker finish.",
+      "steps": [
+        "Notice the impulse to speak before the sentence ends.",
+        "Wait until the speaker has finished.",
+        "Afterwards, note your own experience only."
+      ],
+      "followUp": "When did the reply start forming? Did you hear the last part of the sentence?",
+      "area": "Daily life",
+      "phase": "Pilot",
+      "lessonId": "return-listening",
+      "situationTags": [
+        "friend",
+        "interrupt",
+        "conversation",
+        "listening"
+      ]
+    },
+    {
+      "id": "door-anchor",
+      "title": "Return at a doorway",
+      "family": "daily_life",
+      "kind": "check",
+      "durationSec": 0,
+      "invitation": "Choose an everyday cue, such as a door, a glass of water or a mirror. Use it to come back.",
+      "steps": [
+        "Pick the cue you will use today.",
+        "When you pass it, stop for one breath.",
+        "Notice what you are doing and return to it, or choose something else."
+      ],
+      "followUp": "Which cue worked without a screen? Did you return on your own?",
+      "area": "Daily life",
+      "phase": "Pilot",
+      "situationTags": [
+        "cue",
+        "routine",
+        "reminder"
+      ]
+    },
+    {
+      "id": "next-action",
+      "title": "Write one next action",
+      "family": "daily_life",
+      "kind": "write",
+      "durationSec": 60,
+      "invitation": "When you feel stuck, write one small next step before switching tasks.",
+      "steps": [
+        "Write the task you are stuck on in a few words.",
+        "Write the smallest next action.",
+        "Do that one action, then decide."
+      ],
+      "followUp": "Did writing the step help you return to the work?",
+      "area": "Daily life",
+      "phase": "Pilot",
+      "lessonId": "return-next-step",
+      "fields": [
+        {
+          "part": "situation",
+          "label": "What you are stuck on",
+          "placeholder": "The report, a bug, a call…"
+        },
+        {
+          "part": "intention",
+          "label": "The smallest next action",
+          "placeholder": "Open the file and write one line"
+        }
+      ],
+      "situationTags": [
+        "work",
+        "stuck",
+        "task",
+        "avoid"
+      ]
+    },
+    {
+      "id": "morning-intention",
+      "title": "Morning intention",
+      "family": "daily_rhythm",
+      "kind": "write",
+      "durationSec": 30,
+      "invitation": "Pick one situation where you would like to notice yourself today.",
+      "steps": [
+        "Name the situation.",
+        "Choose one response you would like to try.",
+        "Keep it small enough to remember."
+      ],
+      "followUp": "Can you name a concrete cue for it?",
+      "area": "Daily rhythm",
+      "phase": "Pilot",
+      "fields": [
+        {
+          "part": "situation",
+          "label": "The situation to watch for",
+          "placeholder": "After I send a message…"
+        },
+        {
+          "part": "intention",
+          "label": "One response to try",
+          "placeholder": "Put the phone down for one breath"
+        }
+      ],
+      "situationTags": [
+        "morning",
+        "intention"
+      ]
+    },
+    {
+      "id": "evening-review",
+      "title": "Evening review",
+      "family": "daily_rhythm",
+      "kind": "write",
+      "durationSec": 120,
+      "invitation": "Choose one moment from today. You do not need to cover the whole day.",
+      "steps": [
+        "Pick one moment that stands out.",
+        "Describe what happened immediately before it.",
+        "Say what you would like to try next time."
+      ],
+      "followUp": "What changed the next decision, if anything?",
+      "area": "Daily rhythm",
+      "phase": "Pilot",
+      "lessonId": "return-turning-points",
+      "fields": [
+        {
+          "part": "situation",
+          "label": "What was happening just before",
+          "placeholder": "One moment is enough"
+        },
+        {
+          "part": "action",
+          "label": "What you did",
+          "placeholder": "In plain words"
+        },
+        {
+          "part": "intention",
+          "label": "What you want to try next time",
+          "placeholder": "Optional"
+        }
+      ],
+      "situationTags": [
+        "evening",
+        "review"
+      ]
+    },
+    {
+      "id": "thought-observation",
+      "title": "Observe thoughts for thirty seconds",
+      "family": "meditation",
+      "kind": "timer",
+      "durationSec": 30,
+      "invitation": "Watch thoughts for half a minute. There is no target number of thoughts.",
+      "steps": [
+        "Let thoughts come and go without choosing them.",
+        "Label a thought lightly as planning, memory, fear or imagination if that helps.",
+        "Finish whenever you like."
+      ],
+      "tap": {
+        "label": "A thought",
+        "kinds": [
+          "Planning",
+          "Memory",
+          "Worry",
+          "Imagination",
+          "Judging"
+        ]
+      },
+      "followUp": "What kind of thoughts appeared? Was observing them easier than stopping them?",
+      "area": "Meditation",
+      "phase": "Next test",
+      "lessonId": "return-observe-without-control",
+      "situationTags": [
+        "thoughts",
+        "mind",
+        "restless"
+      ]
+    },
+    {
+      "id": "body-scan",
+      "title": "Body scan",
+      "family": "meditation",
+      "kind": "timer",
+      "durationSec": 180,
+      "invitation": "Move your attention slowly through the body. Skip any area you prefer not to explore.",
+      "steps": [
+        "Start with the feet, then move upward at your own pace.",
+        "Note neutral sensations and any tension.",
+        "Return to the breath whenever you wish."
+      ],
+      "followUp": "Where did you notice tension? What changed when you noticed it?",
+      "area": "Meditation",
+      "phase": "Next test",
+      "body": true,
+      "insteadId": "sound-silence",
+      "care": "If the body is not a comfortable place today, listen to sounds instead. You can leave at any moment.",
+      "stages": [
+        {
+          "at": 0,
+          "text": "Feet and legs"
+        },
+        {
+          "at": 0.25,
+          "text": "Hips and belly"
+        },
+        {
+          "at": 0.5,
+          "text": "Chest, shoulders and hands"
+        },
+        {
+          "at": 0.75,
+          "text": "Neck, jaw and face"
+        }
+      ],
+      "situationTags": [
+        "tense",
+        "body",
+        "anger"
+      ]
+    },
+    {
+      "id": "divided-attention",
+      "title": "Read and feel the hands",
+      "family": "attention",
+      "kind": "timer",
+      "durationSec": 90,
+      "invitation": "Read a paragraph while keeping the hands in awareness.",
+      "steps": [
+        "Read normally and keep reading.",
+        "Let a part of attention rest on the hands.",
+        "Notice when attention shifts between the two."
+      ],
+      "followUp": "Could both stay in awareness? Which one slipped first?",
+      "area": "Attention",
+      "phase": "Next test",
+      "situationTags": [
+        "reading",
+        "attention"
+      ]
+    },
+    {
+      "id": "belief-investigation",
+      "title": "Investigate a belief",
+      "family": "inquiry",
+      "kind": "write",
+      "durationSec": 0,
+      "invitation": "Pick one belief that keeps showing up. Write where it came from and what supports it.",
+      "steps": [
+        "Write the belief in one sentence.",
+        "Write where you first heard it or learned it.",
+        "Write one exception where it did not hold."
+      ],
+      "followUp": "Which part is known, and which part is still uncertain?",
+      "area": "Inquiry",
+      "phase": "Next test",
+      "lessonId": "return-inquiry",
+      "fields": [
+        {
+          "part": "thought",
+          "label": "The belief, in one sentence",
+          "placeholder": "People will think I am lazy"
+        },
+        {
+          "part": "situation",
+          "label": "Where it came from",
+          "placeholder": "Who first said it, or when you first felt it"
+        },
+        {
+          "part": "consequence",
+          "label": "One time it was not true",
+          "placeholder": "“I don’t know” is an answer"
+        }
+      ],
+      "situationTags": [
+        "belief",
+        "fear",
+        "identity"
+      ]
+    },
+    {
+      "id": "counterexample",
+      "title": "Look for the exception",
+      "family": "map_and_ai",
+      "kind": "write",
+      "durationSec": 0,
+      "invitation": "Your map suggests a pattern. Find one occasion when the same cue led to a different result.",
+      "steps": [
+        "Recall a time the pattern seemed present.",
+        "Recall a time it was absent or different.",
+        "Decide whether the explanation still fits."
+      ],
+      "followUp": "Which explanation no longer holds? What is the new one?",
+      "area": "Map and AI",
+      "phase": "Pilot",
+      "lessonId": "return-inquiry",
+      "fields": [
+        {
+          "part": "situation",
+          "label": "A time the pattern was there",
+          "placeholder": "What came before"
+        },
+        {
+          "part": "action",
+          "label": "A time it was not",
+          "placeholder": "What was different"
+        },
+        {
+          "part": "thought",
+          "label": "Does the explanation still fit?",
+          "placeholder": "Yes, partly, no, don’t know"
+        }
+      ],
+      "situationTags": [
+        "pattern",
+        "exception"
+      ]
+    },
+    {
+      "id": "sound-silence",
+      "title": "Sound and silence",
+      "family": "meditation",
+      "kind": "timer",
+      "durationSec": 120,
+      "invitation": "Listen for the beginning and end of a sound, then for quieter ambient noise.",
+      "steps": [
+        "Listen for the start of a sound.",
+        "Follow it until it ends.",
+        "Rest in whatever quiet remains."
+      ],
+      "followUp": "How did attention change when the sound stopped?",
+      "area": "Meditation",
+      "phase": "Next test",
+      "stages": [
+        {
+          "at": 0,
+          "text": "Find one sound and hear where it begins."
+        },
+        {
+          "at": 0.4,
+          "text": "Follow a sound until it is gone."
+        },
+        {
+          "at": 0.7,
+          "text": "Rest in what is left."
+        }
+      ],
+      "situationTags": [
+        "sound",
+        "restless",
+        "listening"
+      ]
+    },
+    {
+      "id": "breathing",
+      "title": "Follow the breath",
+      "family": "meditation",
+      "kind": "timer",
+      "durationSec": 120,
+      "invitation": "A circle opens and closes slowly. Follow it, or let your own breath lead and ignore it.",
+      "steps": [
+        "Breathe in as the circle opens and out as it closes.",
+        "There is nothing to hold and no count to reach.",
+        "If your breath wants another pace, follow your breath."
+      ],
+      "followUp": "Was it easier to follow the circle or your own breath?",
+      "area": "Meditation",
+      "phase": "Next test",
+      "visual": "breath",
+      "insteadId": "sound-silence",
+      "care": "If watching the breath makes you uneasy, stop and listen to sounds instead.",
+      "situationTags": [
+        "restless",
+        "tense",
+        "breath"
+      ]
+    },
+    {
+      "id": "stillness",
+      "title": "The urge to move",
+      "family": "meditation",
+      "kind": "timer",
+      "durationSec": 60,
+      "invitation": "Sit as you are. When you want to move, look at the wanting first. Then move freely.",
+      "steps": [
+        "Sit in any position that is comfortable.",
+        "Notice the first wish to shift, scratch or reach.",
+        "Look at it for one breath, then move whenever you like."
+      ],
+      "followUp": "What came before the movement?",
+      "area": "Meditation",
+      "phase": "Next test",
+      "insteadId": "walking",
+      "care": "This is not about enduring pain. If something hurts, move.",
+      "tap": {
+        "label": "I wanted to move",
+        "kinds": []
+      },
+      "situationTags": [
+        "restless",
+        "stillness",
+        "urge"
+      ]
+    },
+    {
+      "id": "walking",
+      "title": "Walk without the phone",
+      "family": "daily_life",
+      "kind": "timer",
+      "durationSec": 300,
+      "invitation": "Put the phone in a pocket and walk. It vibrates when the time is over.",
+      "steps": [
+        "Keep your eyes up and stay aware of people and traffic.",
+        "Feel each foot meet the ground.",
+        "When you notice you have been elsewhere, feel the next step."
+      ],
+      "followUp": "What brought you back, and to what?",
+      "area": "Daily life",
+      "phase": "Next test",
+      "phoneAway": true,
+      "care": "Your surroundings come first. Stop practising whenever you need to cross a road.",
+      "situationTags": [
+        "walk",
+        "restless",
+        "outside"
+      ]
+    },
+    {
+      "id": "eating",
+      "title": "One conscious bite",
+      "family": "daily_life",
+      "kind": "timer",
+      "durationSec": 120,
+      "invitation": "Eat the way you normally do. For one bite, notice everything about it.",
+      "steps": [
+        "Put the phone face down, out of reach.",
+        "Notice the taste and texture of one bite.",
+        "Notice when your hand reaches for the phone or the next bite by itself."
+      ],
+      "followUp": "Which part happened by itself?",
+      "area": "Daily life",
+      "phase": "Next test",
+      "phoneAway": true,
+      "care": "This is about attention, not about what or how much you eat.",
+      "situationTags": [
+        "eat",
+        "phone",
+        "automatic"
+      ]
+    },
+    {
+      "id": "visualization",
+      "title": "See a quiet place",
+      "family": "meditation",
+      "kind": "timer",
+      "durationSec": 180,
+      "invitation": "Bring to mind a quiet place you know. Stay with what you can see, hear and feel there.",
+      "steps": [
+        "Choose a place that already feels steady.",
+        "Notice light, sound and the feeling of being there.",
+        "When the picture fades, return to it without forcing it."
+      ],
+      "followUp": "What stayed with you from that place? What pulled you away?",
+      "area": "Meditation",
+      "phase": "First app",
+      "situationTags": [
+        "stillness",
+        "restless",
+        "visualization"
+      ]
+    },
+    {
+      "id": "quiet-time",
+      "title": "Time without the phone",
+      "family": "daily_life",
+      "kind": "timer",
+      "durationSec": 1800,
+      "invitation": "Leave the phone in another room for a while. It vibrates when the time is over.",
+      "steps": [
+        "Tell anyone who may need you.",
+        "Put the phone where you cannot see it.",
+        "When your hand looks for it, notice that, and go on."
+      ],
+      "followUp": "When did you think of the phone, and what was happening just then?",
+      "area": "Daily life",
+      "phase": "Next test",
+      "phoneAway": true,
+      "situationTags": [
+        "phone",
+        "evening",
+        "scroll"
+      ]
+    },
+    {
+      "id": "self-remembering",
+      "title": "Remember yourself while doing this",
+      "family": "attention",
+      "kind": "timer",
+      "durationSec": 60,
+      "invitation": "Keep looking at what is in front of you, and at the same time include the one who is looking.",
+      "steps": [
+        "Carry on with something simple: reading this, holding a cup, sitting.",
+        "Leave part of your attention there. Let another part rest on yourself, here, doing it.",
+        "It is likely to last only a moment. When you notice it has gone, begin again."
+      ],
+      "followUp": "What happened to the activity when you included yourself? And what happened to you?",
+      "area": "Attention",
+      "phase": "First app",
+      "insteadId": "sound-silence",
+      "care": "Practise with something safe and simple. Never while driving or using machines.",
+      "stages": [
+        {
+          "at": 0,
+          "text": "Keep your eyes on what is in front of you."
+        },
+        {
+          "at": 0.3,
+          "text": "Now include yourself, the one who is looking."
+        },
+        {
+          "at": 0.65,
+          "text": "Both at once, without holding tightly."
+        }
+      ],
+      "situationTags": [
+        "remember",
+        "attention",
+        "aware",
+        "automatic"
+      ]
+    },
+    {
+      "id": "present-sensations",
+      "title": "What is here right now",
+      "family": "attention",
+      "kind": "timer",
+      "durationSec": 60,
+      "invitation": "Notice what you can feel, hear and see at this moment. None of it needs a verdict.",
+      "steps": [
+        "Feel where your body touches something.",
+        "Notice one sound, then the temperature of the air.",
+        "When a thought comments on it, notice that too, and return to one sensation."
+      ],
+      "followUp": "What was already here that you had not noticed?",
+      "area": "Attention",
+      "phase": "First app",
+      "insteadId": "sound-silence",
+      "stages": [
+        {
+          "at": 0,
+          "text": "Where does your body touch something?"
+        },
+        {
+          "at": 0.35,
+          "text": "What can you hear?"
+        },
+        {
+          "at": 0.7,
+          "text": "What else is here, before you name it?"
+        }
+      ],
+      "situationTags": [
+        "body",
+        "attention",
+        "present"
+      ]
+    },
+    {
+      "id": "open-awareness",
+      "title": "Nothing in particular",
+      "family": "meditation",
+      "kind": "timer",
+      "durationSec": 180,
+      "invitation": "Sit without choosing anything to attend to. Sounds, thoughts and feelings may come and go.",
+      "steps": [
+        "Let the eyes rest, open or closed.",
+        "Whatever appears, let it appear. Do not follow it and do not push it away.",
+        "If you find you were carried off, that is simply the next thing to notice."
+      ],
+      "followUp": "Was there anything you kept choosing without meaning to?",
+      "area": "Meditation",
+      "phase": "First app",
+      "insteadId": "sound-silence",
+      "care": "If having nothing to hold on to feels unsettling, listen to sounds instead.",
+      "situationTags": [
+        "stillness",
+        "silence",
+        "aware"
+      ]
+    },
+    {
+      "id": "remember-listening",
+      "title": "Remember yourself while listening",
+      "family": "daily_life",
+      "kind": "check",
+      "durationSec": 0,
+      "invitation": "In one conversation today, listen to the other person and stay aware of yourself listening.",
+      "steps": [
+        "Choose the conversation now, if you can.",
+        "While they speak, feel your feet or your hands and keep listening.",
+        "Notice when your answer begins to form. The conversation can go exactly as usual."
+      ],
+      "followUp": "Was there a moment when you were aware of both of you?",
+      "area": "Daily life",
+      "phase": "First app",
+      "situationTags": [
+        "friend",
+        "conversation",
+        "listening",
+        "remember"
+      ]
+    },
+    {
+      "id": "self-observation",
+      "title": "Watch without correcting",
+      "family": "inquiry",
+      "kind": "write",
+      "durationSec": 0,
+      "invitation": "Take one reaction from today and describe it as if you were watching it, with nothing to improve.",
+      "steps": [
+        "Pick something small: a tone of voice, a hurry, a judgement.",
+        "Write what the body, the feelings and the thoughts each did.",
+        "Leave out why, and leave out what you should have done."
+      ],
+      "followUp": "Did wanting to change it get in the way of seeing it?",
+      "area": "Inquiry",
+      "phase": "First app",
+      "fields": [
+        {
+          "part": "situation",
+          "label": "What was happening",
+          "placeholder": "I was talking to someone about something important…"
+        },
+        {
+          "part": "feeling",
+          "label": "In the body and the feelings",
+          "placeholder": "My shoulders went up. Impatience."
+        },
+        {
+          "part": "thought",
+          "label": "In the thoughts",
+          "placeholder": "I was already preparing my reply…"
+        }
+      ],
+      "situationTags": [
+        "reaction",
+        "automatic",
+        "judge",
+        "anger"
+      ]
+    },
+    {
+      "id": "contemplation",
+      "title": "Stay with one question",
+      "family": "inquiry",
+      "kind": "timer",
+      "durationSec": 120,
+      "invitation": "Choose a question that matters to you. Stay near it without trying to settle it.",
+      "steps": [
+        "Put the question in a few plain words.",
+        "Notice the answers you already have, and set each one aside for now.",
+        "See what is left when you do not know."
+      ],
+      "followUp": "Did the question change while you stayed with it?",
+      "area": "Inquiry",
+      "phase": "First app",
+      "insteadId": "sound-silence",
+      "stages": [
+        {
+          "at": 0,
+          "text": "Say the question once, quietly."
+        },
+        {
+          "at": 0.35,
+          "text": "Which answers arrive first? Let them go by."
+        },
+        {
+          "at": 0.7,
+          "text": "What is it like not to know?"
+        }
+      ],
+      "situationTags": [
+        "meaning",
+        "question",
+        "self"
+      ]
+    },
+    {
+      "id": "attention-anchor",
+      "title": "One point",
+      "family": "attention",
+      "kind": "timer",
+      "durationSec": 60,
+      "invitation": "Rest your eyes on a small point. When you find you were somewhere else, tap and come back.",
+      "steps": [
+        "Let the eyes rest on the point. Blink as usual.",
+        "You will drift. That is the exercise, not a mistake.",
+        "Tap when you notice, then come back."
+      ],
+      "followUp": "What was it like, the moment you noticed you had gone?",
+      "area": "Attention",
+      "phase": "Next test",
+      "visual": "point",
+      "insteadId": "sound-silence",
+      "tap": {
+        "label": "I was somewhere else",
+        "kinds": []
+      },
+      "situationTags": [
+        "attention",
+        "work"
+      ]
+    },
+    {
+      "id": "attention-switch",
+      "title": "Moving attention on purpose",
+      "family": "attention",
+      "kind": "timer",
+      "durationSec": 90,
+      "invitation": "Move attention from one place to the next when the words change. Feel the moment it moves.",
+      "steps": [
+        "Stay with the first place until the words change.",
+        "Then move, and notice what the moving is like."
+      ],
+      "followUp": "Which place held you, and which one let you go?",
+      "area": "Attention",
+      "phase": "Next test",
+      "stages": [
+        {
+          "at": 0,
+          "text": "Sounds in the room"
+        },
+        {
+          "at": 0.17,
+          "text": "The soles of your feet"
+        },
+        {
+          "at": 0.34,
+          "text": "One colour you can see"
+        },
+        {
+          "at": 0.5,
+          "text": "Your hands"
+        },
+        {
+          "at": 0.67,
+          "text": "The furthest sound"
+        },
+        {
+          "at": 0.84,
+          "text": "All of it together"
+        }
+      ],
+      "situationTags": [
+        "attention",
+        "restless"
+      ]
+    },
+    {
+      "id": "wide-view",
+      "title": "Seeing the edges",
+      "family": "attention",
+      "kind": "timer",
+      "durationSec": 60,
+      "invitation": "Look at the middle and let the edges of the screen, then of the room, be seen as well.",
+      "steps": [
+        "Keep the eyes soft on the middle.",
+        "Notice the slow lights near the edge without looking at them.",
+        "Then let the view grow wider than the phone."
+      ],
+      "followUp": "Did anything in the body change when the view became wide?",
+      "area": "Attention",
+      "phase": "Next test",
+      "visual": "edges",
+      "insteadId": "sound-silence",
+      "care": "If moving lights bother your eyes, turn on “reduce motion” on your phone. The lights will stay still.",
+      "situationTags": [
+        "attention",
+        "tense",
+        "screen"
+      ]
+    },
+    {
+      "id": "fear-tree",
+      "title": "What am I afraid of?",
+      "family": "inquiry",
+      "kind": "branch",
+      "durationSec": 0,
+      "invitation": "Take one worry and look at it from a few sides. Stop whenever you like.",
+      "steps": [
+        "Answer in a few words, or not at all.",
+        "You can go back at any point."
+      ],
+      "followUp": "Is it the same size as when you began?",
+      "area": "Inquiry",
+      "phase": "Next test",
+      "insteadId": "sound-silence",
+      "care": "Choose a small worry the first time. For something very big, please do this with a person you trust.",
+      "branch": {
+        "start": "what",
+        "nodes": {
+          "what": {
+            "ask": "What is the worry, in one sentence?",
+            "write": "thought",
+            "placeholder": "They will say no",
+            "to": "kind"
+          },
+          "kind": {
+            "ask": "What would be hard about it?",
+            "part": "feeling",
+            "options": [
+              {
+                "label": "Losing something or someone",
+                "to": "now"
+              },
+              {
+                "label": "What people will think of me",
+                "to": "who"
+              },
+              {
+                "label": "Not being able to cope",
+                "to": "before"
+              },
+              {
+                "label": "I don’t know",
+                "to": "body"
+              }
+            ]
+          },
+          "who": {
+            "ask": "Whose opinion do you mean, exactly?",
+            "write": "situation",
+            "placeholder": "One person, or “everyone”",
+            "to": "now"
+          },
+          "before": {
+            "ask": "When did something like this last happen? What did you do then?",
+            "write": "situation",
+            "placeholder": "What got you through it",
+            "to": "now"
+          },
+          "now": {
+            "ask": "Is it happening right now, in this room?",
+            "options": [
+              {
+                "label": "Yes",
+                "to": "first"
+              },
+              {
+                "label": "No, I am imagining it",
+                "to": "body"
+              },
+              {
+                "label": "I don’t know",
+                "to": "body"
+              }
+            ]
+          },
+          "first": {
+            "ask": "What is the first small thing you can do about it?",
+            "write": "intention",
+            "placeholder": "Call, write, ask, leave",
+            "to": "body"
+          },
+          "body": {
+            "ask": "Leave the story for a moment. Where is it in the body?",
+            "hold": 20,
+            "to": null
+          }
+        }
+      },
+      "situationTags": [
+        "fear",
+        "worry",
+        "tense"
+      ]
+    },
+    {
+      "id": "competing-needs",
+      "title": "Two wishes at once",
+      "family": "inquiry",
+      "kind": "branch",
+      "durationSec": 0,
+      "invitation": "When you want two things that do not fit together, let each one speak.",
+      "steps": [
+        "Neither wish has to win.",
+        "Look for what each one protects."
+      ],
+      "followUp": "What would respect both, even a little?",
+      "area": "Inquiry",
+      "phase": "Next test",
+      "branch": {
+        "start": "one",
+        "nodes": {
+          "one": {
+            "ask": "One part of me wants to…",
+            "write": "intention",
+            "placeholder": "finish the work tonight",
+            "to": "two"
+          },
+          "two": {
+            "ask": "Another part wants to…",
+            "write": "action",
+            "placeholder": "lie down and scroll",
+            "to": "protect"
+          },
+          "protect": {
+            "ask": "What is the second one looking after?",
+            "part": "feeling",
+            "options": [
+              {
+                "label": "Rest",
+                "to": "heard"
+              },
+              {
+                "label": "Company",
+                "to": "heard"
+              },
+              {
+                "label": "Freedom",
+                "to": "heard"
+              },
+              {
+                "label": "Not failing",
+                "to": "heard"
+              },
+              {
+                "label": "I don’t know",
+                "to": "heard"
+              }
+            ]
+          },
+          "heard": {
+            "ask": "Which one have you listened to less this week?",
+            "options": [
+              {
+                "label": "The first",
+                "to": "step"
+              },
+              {
+                "label": "The second",
+                "to": "step"
+              },
+              {
+                "label": "Both the same",
+                "to": "step"
+              }
+            ]
+          },
+          "step": {
+            "ask": "What would be a small, honest step towards that one?",
+            "write": "consequence",
+            "placeholder": "Ten minutes on the bed without the phone",
+            "to": null
+          }
+        }
+      },
+      "situationTags": [
+        "stuck",
+        "work",
+        "choice"
+      ]
+    },
+    {
+      "id": "self-enquiry",
+      "title": "Who noticed that?",
+      "family": "inquiry",
+      "kind": "timer",
+      "durationSec": 120,
+      "invitation": "Whatever appears, ask quietly who it appears to. Do not answer in words.",
+      "steps": [
+        "Wait for a thought, a sound or a feeling.",
+        "Ask: who noticed that?",
+        "Look, instead of thinking of an answer. Then let the question go."
+      ],
+      "followUp": "What was there when no answer came?",
+      "area": "Inquiry",
+      "phase": "Next test",
+      "insteadId": "sound-silence",
+      "care": "If this makes things feel unreal or far away, stop. Look around you and name five things you can see.",
+      "stages": [
+        {
+          "at": 0,
+          "text": "Wait for something to appear."
+        },
+        {
+          "at": 0.3,
+          "text": "Who noticed that?"
+        },
+        {
+          "at": 0.7,
+          "text": "Let the question go too."
+        }
+      ],
+      "situationTags": [
+        "meaning",
+        "thoughts",
+        "self"
+      ]
+    },
+    {
+      "id": "feeling-place",
+      "title": "Where is the feeling?",
+      "family": "inquiry",
+      "kind": "write",
+      "durationSec": 0,
+      "invitation": "Name a feeling, then find where it is. Mark it on the outline if you like.",
+      "steps": [
+        "Use your own word for it, even a strange one.",
+        "See whether it has an edge, a weight or a temperature.",
+        "Nothing has to be changed."
+      ],
+      "followUp": "Mark the places you noticed, if you want to.",
+      "area": "Inquiry",
+      "phase": "Next test",
+      "body": true,
+      "insteadId": "sound-silence",
+      "care": "If the body is not a comfortable place today, listen to sounds instead.",
+      "fields": [
+        {
+          "part": "feeling",
+          "label": "The feeling",
+          "placeholder": "Heavy, buzzing, like before an exam…"
+        },
+        {
+          "part": "situation",
+          "label": "What was going on",
+          "placeholder": "Optional"
+        }
+      ],
+      "situationTags": [
+        "feeling",
+        "body",
+        "tense",
+        "anger"
+      ]
+    },
+    {
+      "id": "impermanence",
+      "title": "What has already changed?",
+      "family": "inquiry",
+      "kind": "timer",
+      "durationSec": 90,
+      "invitation": "Look for one thing that ends while you are watching it.",
+      "steps": [
+        "A sound, a breath, an itch, a mood.",
+        "Watch it until it is gone, or until it is different.",
+        "Notice what you did when it went."
+      ],
+      "followUp": "What ended, and did you see it end?",
+      "area": "Inquiry",
+      "phase": "Next test",
+      "care": "If you are grieving, you may want to leave this one for another time.",
+      "situationTags": [
+        "meaning",
+        "change",
+        "feeling"
+      ]
+    },
+    {
+      "id": "gratitude",
+      "title": "One thing that was given",
+      "family": "daily_rhythm",
+      "kind": "write",
+      "durationSec": 60,
+      "invitation": "Find one thing today that you did not make happen. It can be very small.",
+      "steps": [
+        "Someone’s effort, a place, a bit of luck.",
+        "If nothing comes, that is fine. Leave it."
+      ],
+      "followUp": "Who or what made it possible?",
+      "area": "Daily rhythm",
+      "phase": "Next test",
+      "fields": [
+        {
+          "part": "situation",
+          "label": "What was given",
+          "placeholder": "Someone held the lift"
+        }
+      ],
+      "situationTags": [
+        "evening",
+        "people"
+      ]
+    },
+    {
+      "id": "dream-note",
+      "title": "A dream, before it goes",
+      "family": "daily_rhythm",
+      "kind": "write",
+      "durationSec": 60,
+      "invitation": "Write what you still have of it. The app will not interpret it or use it in your map.",
+      "steps": [
+        "Write it in pieces, in any order.",
+        "Add the feeling it left."
+      ],
+      "followUp": "Is any of the feeling still here now?",
+      "area": "Daily rhythm",
+      "phase": "Next test",
+      "entryTags": [
+        "dream"
+      ],
+      "fields": [
+        {
+          "part": "situation",
+          "label": "What you still have",
+          "placeholder": "A house with too many doors"
+        },
+        {
+          "part": "feeling",
+          "label": "The feeling it left",
+          "placeholder": "Optional"
+        }
+      ],
+      "situationTags": [
+        "morning",
+        "dream"
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "return-first-attention",
+      "title": "Attention wanders, and returning is the practice",
+      "body": "Attention drifts within seconds of starting almost any activity. Noticing the drift is the moment of awareness. Coming back is the practice itself, not a sign of failure.",
+      "attribution": "Return",
+      "topics": [
+        "attention",
+        "drift",
+        "wander",
+        "focus",
+        "reading",
+        "phone"
+      ],
+      "practiceIds": [
+        "first-reading",
+        "divided-attention"
+      ]
+    },
+    {
+      "id": "return-observe-without-control",
+      "title": "Observing is different from controlling",
+      "body": "You can watch a thought, a feeling or a sensation without trying to change it. Some people find that trying to stop thinking adds tension; others find that clear noticing softens it. Notice which applies to you.",
+      "attribution": "Return",
+      "contraryView": "Others find that a clear task, such as counting breaths, makes observing easier than leaving attention free.",
+      "topics": [
+        "thoughts",
+        "control",
+        "stillness",
+        "restless",
+        "silence",
+        "mind"
+      ],
+      "practiceIds": [
+        "silent-sitting",
+        "thought-observation"
+      ]
+    },
+    {
+      "id": "return-two-ways",
+      "title": "Two ways of coming back",
+      "body": "You can bring attention back on purpose, again and again. Or you can stop steering and watch where it goes. Some people find the first one tiring, and others find the second one vague. Try both on different days and compare.",
+      "attribution": "Return",
+      "contraryView": "You may not need two ways. If one of them already works in ordinary life, keep it.",
+      "topics": [
+        "effort",
+        "force",
+        "tension",
+        "strain",
+        "attention",
+        "compare",
+        "work"
+      ],
+      "practiceIds": [
+        "effort-non-forcing",
+        "silent-sitting"
+      ]
+    },
+    {
+      "id": "return-urges-change",
+      "title": "Urges rise and change",
+      "body": "An urge is a sensation with a shape: it grows, peaks and fades. Rating it before and after a short pause shows whether you can let it change without acting on it. The result is information, not a score.",
+      "attribution": "Return",
+      "topics": [
+        "urge",
+        "craving",
+        "scroll",
+        "bored",
+        "restless",
+        "impulse"
+      ],
+      "practiceIds": [
+        "urge-observation",
+        "boredom"
+      ]
+    },
+    {
+      "id": "return-pause-after-send",
+      "title": "The moment after you finish",
+      "body": "Many habits begin right after a task ends, when attention is free. A short pause at that moment, before the next app opens, shows where the choice really sits.",
+      "attribution": "Return",
+      "topics": [
+        "reply",
+        "message",
+        "send",
+        "instagram",
+        "reels",
+        "after",
+        "finish"
+      ],
+      "practiceIds": [
+        "after-send",
+        "impulse-pause"
+      ]
+    },
+    {
+      "id": "return-intention",
+      "title": "Naming the purpose before you begin",
+      "body": "Saying why you are about to use something, and for how long, makes it easier to notice when the activity has drifted from its purpose. The aim is accuracy, not restriction.",
+      "attribution": "Return",
+      "topics": [
+        "intention",
+        "purpose",
+        "open",
+        "instagram",
+        "reels",
+        "plan"
+      ],
+      "practiceIds": [
+        "intention-before-opening"
+      ]
+    },
+    {
+      "id": "return-turning-points",
+      "title": "Finding the turning point",
+      "body": "A pattern usually has a moment where a different response was possible. Describing the situation, the action and what followed helps locate that moment, which is where practice is most useful.",
+      "attribution": "Return",
+      "topics": [
+        "turning",
+        "pattern",
+        "review",
+        "moment",
+        "choice",
+        "situation"
+      ],
+      "practiceIds": [
+        "habit-reconstruction",
+        "evening-review",
+        "impulse-pause"
+      ]
+    },
+    {
+      "id": "return-listening",
+      "title": "Listening until the end",
+      "body": "The urge to interrupt often appears before the other person has finished. Letting one sentence complete, and noticing the impulse, can show you when your reply began to form.",
+      "attribution": "Return",
+      "topics": [
+        "listening",
+        "interrupt",
+        "conversation",
+        "friend",
+        "speak"
+      ],
+      "practiceIds": [
+        "urge-to-interrupt"
+      ]
+    },
+    {
+      "id": "return-next-step",
+      "title": "A small next step",
+      "body": "When a task feels heavy, naming the smallest next action often loosens the stuck feeling. You can then decide whether to act or to pause, rather than drift.",
+      "attribution": "Return",
+      "topics": [
+        "work",
+        "stuck",
+        "task",
+        "avoid",
+        "next",
+        "step"
+      ],
+      "practiceIds": [
+        "next-action"
+      ]
+    },
+    {
+      "id": "return-inquiry",
+      "title": "Testing a belief against experience",
+      "body": "Beliefs often feel more certain than the evidence behind them. Writing where a belief came from, what supports it and where it fails separates what you know from what you assume.",
+      "attribution": "Return",
+      "topics": [
+        "belief",
+        "pattern",
+        "exception",
+        "fear",
+        "identity",
+        "explanation"
+      ],
+      "practiceIds": [
+        "belief-investigation",
+        "counterexample"
+      ]
+    },
+    {
+      "id": "return-remembering",
+      "title": "Forgetting is not the opposite of practice",
+      "body": "You cannot decide to notice that you have forgotten yourself. It happens, and in that moment you are already back. What you can do is meet the moment without annoyance, and include yourself in whatever you were doing.",
+      "contraryView": "Some teachers ask for a deliberate, repeated effort here. Others say that effort is exactly what gets in the way.",
+      "attribution": "Return",
+      "topics": [
+        "remember",
+        "forget",
+        "aware",
+        "automatic",
+        "day",
+        "conscious"
+      ],
+      "practiceIds": [
+        "self-remembering",
+        "door-anchor",
+        "divided-attention"
+      ]
+    },
+    {
+      "id": "return-seeing-first",
+      "title": "Seeing before changing",
+      "body": "When you catch a reaction, the wish to correct it arrives almost at once. That wish is a second reaction. Describing what happened in the body, the feelings and the thoughts gives the first one a chance to be seen.",
+      "contraryView": "Sometimes a reaction hurts someone, and stopping it matters more than watching it.",
+      "attribution": "Return",
+      "topics": [
+        "reaction",
+        "anger",
+        "judge",
+        "self",
+        "observe",
+        "pattern"
+      ],
+      "practiceIds": [
+        "self-observation",
+        "feeling-place"
+      ]
+    },
+    {
+      "id": "return-open",
+      "title": "With nothing to hold on to",
+      "body": "Most exercises give attention a place to rest. Without one, it usually finds something by itself: a plan, a sound, a worry. Noticing what it chose is already the practice. There is no empty state you need to reach.",
+      "contraryView": "Many people find it steadier to begin with the breath or with sounds, and some always prefer that.",
+      "attribution": "Return",
+      "topics": [
+        "open",
+        "awareness",
+        "silence",
+        "attention",
+        "choose",
+        "stillness"
+      ],
+      "practiceIds": [
+        "open-awareness",
+        "wide-view",
+        "present-sensations"
+      ]
+    },
+    {
+      "id": "return-carrying-question",
+      "title": "Keeping a question open",
+      "body": "Some questions close as soon as they are answered with words. Who am I is one of them, and what matters is another. You can stay near such a question for a day, and let ordinary moments speak to it.",
+      "contraryView": "A question can also become a way of not living. If it tires you, put it down.",
+      "attribution": "Return",
+      "topics": [
+        "question",
+        "who",
+        "meaning",
+        "truth",
+        "self",
+        "purpose"
+      ],
+      "practiceIds": [
+        "contemplation",
+        "self-enquiry"
+      ]
+    }
+  ],
+  "teachings": [
+    {
+      "id": "ouspensky-two-directions",
+      "title": "Attention that goes two ways",
+      "body": "Ouspensky describes ordinary attention as an arrow pointing only at the thing you look at. In remembering yourself the arrow has two heads. Part of the attention stays on the thing, and part rests on the one who is looking.",
+      "contraryView": "Krishnamurti would ask who is doing the dividing, and whether that adds one more observer.",
+      "limits": "This is one person’s account of his own attempts. It is not a measure of anything.",
+      "attribution": "Ouspensky",
+      "sourceUrl": "https://www.gurdjieff.org/ouspensky-collin.htm",
+      "sourceNote": "In Search of the Miraculous, pages 117 to 120, as excerpted on the linked page",
+      "rights": "The page is © 2013 Gurdjieff Electronic Publishing. Only our own paraphrase is used.",
+      "topics": [
+        "attention",
+        "hands",
+        "read",
+        "two",
+        "divide",
+        "work"
+      ],
+      "practiceIds": [
+        "divided-attention",
+        "door-anchor"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "ouspensky-not-noticed",
+      "title": "We do not notice that we forget",
+      "body": "In this account, people rarely see that they are not aware of themselves, and most would say that they are. Seeing that you cannot hold it for long is treated as a beginning, not as a failure.",
+      "contraryView": "You may find you are aware of yourself more often than this suggests. Trust what you see.",
+      "limits": "It cannot tell you how aware you “should” be.",
+      "attribution": "Ouspensky",
+      "sourceUrl": "https://www.gurdjieff.org/ouspensky-collin.htm",
+      "sourceNote": "In Search of the Miraculous, pages 117 to 120, as excerpted on the linked page",
+      "rights": "The page is © 2013 Gurdjieff Electronic Publishing. Only our own paraphrase is used.",
+      "topics": [
+        "forget",
+        "aware",
+        "remember",
+        "drift",
+        "automatic"
+      ],
+      "practiceIds": [
+        "first-reading",
+        "door-anchor"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "ouspensky-short",
+      "title": "It lasts a very short time",
+      "body": "Ouspensky writes that at first he could remember himself only for moments. The attempts felt a little like his earlier efforts to stop thinking, with one difference: here the attention was shared, not used up in pushing thoughts away.",
+      "contraryView": "If a short attempt feels strained, watching without trying may suit you better.",
+      "limits": "A longer moment is not a better person.",
+      "attribution": "Ouspensky",
+      "sourceUrl": "https://www.gurdjieff.org/ouspensky-collin.htm",
+      "sourceNote": "In Search of the Miraculous, pages 117 to 120, as excerpted on the linked page",
+      "rights": "The page is © 2013 Gurdjieff Electronic Publishing. Only our own paraphrase is used.",
+      "topics": [
+        "short",
+        "moment",
+        "thought",
+        "stop",
+        "effort"
+      ],
+      "practiceIds": [
+        "effort-non-forcing",
+        "thought-observation"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "ouspensky-not-thinking",
+      "title": "Not the same as thinking about yourself",
+      "body": "Remembering yourself, as he uses the words, is not analysing yourself or dwelling on your feelings. It is a plain sense of being here while something else is also being noticed.",
+      "contraryView": "Some people do need to think about what they feel. That is a different and useful activity.",
+      "limits": "The words are hard to pin down, and he says so in his own way too.",
+      "attribution": "Ouspensky",
+      "sourceUrl": "https://www.gurdjieff.org/ouspensky-collin.htm",
+      "sourceNote": "In Search of the Miraculous, pages 117 to 120, as excerpted on the linked page",
+      "rights": "The page is © 2013 Gurdjieff Electronic Publishing. Only our own paraphrase is used.",
+      "topics": [
+        "myself",
+        "think",
+        "analyse",
+        "feeling",
+        "self"
+      ],
+      "practiceIds": [
+        "divided-attention",
+        "first-reading"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "ouspensky-by-itself",
+      "title": "Moments when it happens by itself",
+      "body": "He notes that such moments also come without trying: in an unfamiliar place while travelling, in strong emotion, in danger. They are rare, and they feel both new and familiar.",
+      "contraryView": "Strong moments are not a goal. Quiet ones count as much.",
+      "limits": "Do not look for danger or intensity in order to feel awake.",
+      "attribution": "Ouspensky",
+      "sourceUrl": "https://www.gurdjieff.org/ouspensky-collin.htm",
+      "sourceNote": "In Search of the Miraculous, pages 117 to 120, as excerpted on the linked page",
+      "rights": "The page is © 2013 Gurdjieff Electronic Publishing. Only our own paraphrase is used.",
+      "topics": [
+        "travel",
+        "new",
+        "strong",
+        "emotion",
+        "memory",
+        "moment"
+      ],
+      "practiceIds": [
+        "walking",
+        "door-anchor"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "ouspensky-keep-both",
+      "title": "Without losing what you were doing",
+      "body": "The difficulty he points to is keeping attention on yourself without letting go of the thing in front of you. If the task disappears, the attention has only changed direction.",
+      "contraryView": "For demanding or risky work, give the task all of your attention.",
+      "limits": "Never practise this while driving or using machines.",
+      "attribution": "Ouspensky",
+      "sourceUrl": "https://www.gurdjieff.org/ouspensky-collin.htm",
+      "sourceNote": "In Search of the Miraculous, pages 117 to 120, as excerpted on the linked page",
+      "rights": "The page is © 2013 Gurdjieff Electronic Publishing. Only our own paraphrase is used.",
+      "topics": [
+        "task",
+        "work",
+        "both",
+        "lose",
+        "focus"
+      ],
+      "practiceIds": [
+        "divided-attention",
+        "effort-non-forcing"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "krishnamurti-contradiction",
+      "title": "Effort begins with a contradiction",
+      "body": "In these talks Krishnamurti links effort to a split: what I am on one side, and what I think I should be on the other. He suggests that without the split there would be no struggle.",
+      "contraryView": "Ouspensky’s account asks for a deliberate attempt. Many people find that a small, clear effort helps.",
+      "limits": "He is raising a question to look at. He does not offer a method.",
+      "attribution": "Krishnamurti",
+      "sourceUrl": "https://kfoundation.org/urgency-of-change-podcast-episode-138-krishnamurti-on-effort/",
+      "sourceNote": "Extracts from talks in Madras and New Delhi (1964) and Saanen (1965)",
+      "rights": "The page is © Krishnamurti Foundation Trust Ltd. Only our own paraphrase is used.",
+      "topics": [
+        "effort",
+        "struggle",
+        "should",
+        "ideal",
+        "strain",
+        "conflict"
+      ],
+      "practiceIds": [
+        "effort-non-forcing",
+        "silent-sitting"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "krishnamurti-controller",
+      "title": "Who is controlling whom?",
+      "body": "He observes that control needs two: the one who controls and the thing controlled. He suggests that the controller is itself made of past knowledge and thought, so it is not as separate as it seems.",
+      "contraryView": "In daily life, a simple rule such as leaving the phone in another room can still be useful.",
+      "limits": "This is an observation to test. It does not say that limits are wrong.",
+      "attribution": "Krishnamurti",
+      "sourceUrl": "https://kfoundation.org/urgency-of-change-podcast-episode-138-krishnamurti-on-effort/",
+      "sourceNote": "Saanen, 1981, seventh talk, as presented on the linked page",
+      "rights": "The page is © Krishnamurti Foundation Trust Ltd. Only our own paraphrase is used.",
+      "topics": [
+        "control",
+        "urge",
+        "force",
+        "thought",
+        "stop"
+      ],
+      "practiceIds": [
+        "urge-observation",
+        "silent-sitting"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "krishnamurti-concentration",
+      "title": "Concentration and attention",
+      "body": "He separates the two. Concentration has a centre that aims at something and shuts out the rest. Attention, as he uses the word, has no such centre and leaves nothing out.",
+      "contraryView": "Concentrating on one thing is a skill many traditions value, and work often needs it.",
+      "limits": "The difference may not be clear at once. You do not have to agree with it.",
+      "attribution": "Krishnamurti",
+      "sourceUrl": "https://kfoundation.org/urgency-of-change-podcast-episode-138-krishnamurti-on-effort/",
+      "sourceNote": "Saanen, 1981, seventh talk, as presented on the linked page",
+      "rights": "The page is © Krishnamurti Foundation Trust Ltd. Only our own paraphrase is used.",
+      "topics": [
+        "concentrate",
+        "focus",
+        "attention",
+        "listen",
+        "sound"
+      ],
+      "practiceIds": [
+        "sound-silence",
+        "silent-sitting"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "krishnamurti-inattention",
+      "title": "Forcing yourself to be attentive",
+      "body": "Trying to make yourself attentive, he says, already shows that you are not. He turns the interest towards noticing inattention itself.",
+      "contraryView": "Bringing attention back again and again is a respected practice too. Compare the two for yourself.",
+      "limits": "Noticing that you were elsewhere is enough. There is nothing to win.",
+      "attribution": "Krishnamurti",
+      "sourceUrl": "https://kfoundation.org/urgency-of-change-podcast-episode-138-krishnamurti-on-effort/",
+      "sourceNote": "From the extracts on the linked page",
+      "rights": "The page is © Krishnamurti Foundation Trust Ltd. Only our own paraphrase is used.",
+      "topics": [
+        "attention",
+        "force",
+        "drift",
+        "distracted",
+        "return"
+      ],
+      "practiceIds": [
+        "effort-non-forcing",
+        "thought-observation"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "krishnamurti-liking",
+      "title": "Looking without liking or disliking",
+      "body": "He points out that liking or disliking what we see sets up resistance at once. Looking or listening without that judgement is described as the end of the resistance.",
+      "contraryView": "Your likes and dislikes also tell you what matters to you.",
+      "limits": "This is not advice to accept harm or to stay where you are treated badly.",
+      "attribution": "Krishnamurti",
+      "sourceUrl": "https://kfoundation.org/urgency-of-change-podcast-episode-138-krishnamurti-on-effort/",
+      "sourceNote": "From the extracts on the linked page",
+      "rights": "The page is © Krishnamurti Foundation Trust Ltd. Only our own paraphrase is used.",
+      "topics": [
+        "judge",
+        "dislike",
+        "resist",
+        "listen",
+        "friend",
+        "angry"
+      ],
+      "practiceIds": [
+        "urge-to-interrupt",
+        "sound-silence"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "krishnamurti-stillness",
+      "title": "Stillness cannot be made",
+      "body": "He holds that a quiet mind does not come from determination, desire or a motive, and he is critical of systems and teachers that promise it through control.",
+      "contraryView": "Many people have been helped by a teacher or a steady method.",
+      "limits": "If a practice or a teacher helps you, this lesson is no reason to stop.",
+      "attribution": "Krishnamurti",
+      "sourceUrl": "https://kfoundation.org/urgency-of-change-podcast-episode-138-krishnamurti-on-effort/",
+      "sourceNote": "Saanen, 1981, seventh talk, as presented on the linked page",
+      "rights": "The page is © Krishnamurti Foundation Trust Ltd. Only our own paraphrase is used.",
+      "topics": [
+        "quiet",
+        "stillness",
+        "meditation",
+        "silence",
+        "goal",
+        "teacher"
+      ],
+      "practiceIds": [
+        "silent-sitting",
+        "stillness"
+      ],
+      "review": {
+        "comparedOn": "2026-12-23",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "ramana-to-whom",
+      "title": "To whom does this thought come?",
+      "body": "In this short text the reader is asked not to follow a thought that appears, but to ask to whom it came. The answer is: to me. Then the question turns round and asks who that is. The text treats this turning as the practice, not the words of the question.",
+      "contraryView": "Someone who practises mindfulness might simply know the thought as a thought, without asking about its owner.",
+      "limits": "It belongs to a teaching about the nature of the self. It is not a technique for removing worries.",
+      "attribution": "Ramana Maharshi",
+      "sourceUrl": "https://realization.org/p/ramana/nan-yar/osborne.nan-yar.html",
+      "sourceNote": "Who Am I?, translated by Arthur Osborne, paragraph 6",
+      "rights": "The page is © Realization.org. Only our own paraphrase is used.",
+      "topics": [
+        "who",
+        "self",
+        "thought",
+        "question",
+        "identity"
+      ],
+      "practiceIds": [
+        "self-enquiry",
+        "contemplation"
+      ],
+      "review": {
+        "comparedOn": "2026-12-25",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "ramana-breath-aid",
+      "title": "Quiet that lasts as long as the breath",
+      "body": "The text allows that controlling the breath can quieten the mind, and adds that the quiet lasts only as long as the control does. So it is treated as a help on the way, while enquiry is meant to go to the root.",
+      "contraryView": "Many schools treat attention to the breath as a complete practice, not as a preparation.",
+      "limits": "It speaks of breath control. It does not say that noticing the breath is of no use.",
+      "attribution": "Ramana Maharshi",
+      "sourceUrl": "https://realization.org/p/ramana/nan-yar/osborne.nan-yar.html",
+      "sourceNote": "Who Am I?, translated by Arthur Osborne, paragraph 8",
+      "rights": "The page is © Realization.org. Only our own paraphrase is used.",
+      "topics": [
+        "breath",
+        "mind",
+        "quiet",
+        "stillness",
+        "calm"
+      ],
+      "practiceIds": [
+        "breathing",
+        "self-enquiry"
+      ],
+      "review": {
+        "comparedOn": "2026-12-25",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "sutta-daily-activity",
+      "title": "Knowing what you are doing while you do it",
+      "body": "This early Buddhist discourse does not keep practice for the cushion. It names walking, bending, eating, speaking and keeping silent as things to do with clear understanding of what one is doing.",
+      "contraryView": "Self-remembering asks for something more: to include the one who acts, not only the action.",
+      "limits": "The discourse was given to monks and has an aim beyond a calmer day. Here only one part is described.",
+      "attribution": "Satipatthana Sutta",
+      "sourceUrl": "https://accesstoinsight.org/tipitaka/mn/mn.010.nysa.html",
+      "sourceNote": "Majjhima Nikaya 10, translated by Nyanasatta Thera, the section on clear comprehension",
+      "rights": "The translation is © 1993 Buddhist Publication Society. Only our own paraphrase is used.",
+      "topics": [
+        "walk",
+        "eat",
+        "speak",
+        "daily",
+        "body",
+        "ordinary"
+      ],
+      "practiceIds": [
+        "present-sensations",
+        "walking",
+        "eating"
+      ],
+      "review": {
+        "comparedOn": "2026-12-25",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "sutta-feeling-tone",
+      "title": "Pleasant, painful, or neither",
+      "body": "In the part on feelings, a person knows a feeling simply as pleasant, as painful, or as neither, and sees that it arises and passes away. Nothing in this part asks for the feeling to be improved.",
+      "contraryView": "In daily life it can matter why a feeling is there, and what needs to be done about it.",
+      "limits": "It describes a way of observing. It is not a treatment for distress.",
+      "attribution": "Satipatthana Sutta",
+      "sourceUrl": "https://accesstoinsight.org/tipitaka/mn/mn.010.nysa.html",
+      "sourceNote": "Majjhima Nikaya 10, translated by Nyanasatta Thera, the section on feelings",
+      "rights": "The translation is © 1993 Buddhist Publication Society. Only our own paraphrase is used.",
+      "topics": [
+        "feeling",
+        "emotion",
+        "pleasant",
+        "pain",
+        "pass"
+      ],
+      "practiceIds": [
+        "feeling-place",
+        "impermanence"
+      ],
+      "review": {
+        "comparedOn": "2026-12-25",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "goenka-sensations",
+      "title": "Observing sensations without reacting",
+      "body": "In the tradition taught by S. N. Goenka, vipassana means seeing things as they are. The way in is the body: sensations are observed as they come, without reacting to them with wanting or refusing.",
+      "contraryView": "Other teachers use the word vipassana more widely, and do not put bodily sensations first.",
+      "limits": "It is taught in residential courses, and this app does not teach it. The organisation says its courses do not replace medical or psychiatric treatment and advises people with serious mental health difficulties not to take them.",
+      "attribution": "S. N. Goenka",
+      "sourceUrl": "https://www.dhamma.org/en/about/vipassana",
+      "sourceNote": "The introduction to the technique, and the code of discipline on the same site",
+      "rights": "No licence is stated on the page. Only our own paraphrase is used.",
+      "topics": [
+        "body",
+        "sensation",
+        "react",
+        "vipassana",
+        "observe"
+      ],
+      "practiceIds": [
+        "body-scan",
+        "impermanence"
+      ],
+      "review": {
+        "comparedOn": "2026-12-25",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "zen-sitting",
+      "title": "Sitting without chasing or fighting",
+      "body": "The Soto Zen guide to sitting gives much care to posture and asks for no control of the breath. Thoughts are neither followed nor fought nor escaped. When attention is gone or dull, one returns to the posture, again and again.",
+      "contraryView": "Practices that investigate thoughts, or ask who has them, take another road.",
+      "limits": "It is one school’s guide for beginners. Zen has other forms, and is usually learned with a teacher.",
+      "attribution": "Soto Zen",
+      "sourceUrl": "https://www.sotozen.com/eng/practice/zazen/howto/index.html",
+      "sourceNote": "How to do Zazen, the part on awareness",
+      "rights": "All rights reserved by Sotoshu Shumucho. Only our own paraphrase is used.",
+      "topics": [
+        "sit",
+        "posture",
+        "thought",
+        "zen",
+        "return",
+        "dull"
+      ],
+      "practiceIds": [
+        "silent-sitting",
+        "open-awareness"
+      ],
+      "review": {
+        "comparedOn": "2026-12-25",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "advaita-not-two",
+      "title": "Not two",
+      "body": "Advaita Vedanta teaches that the self, looked at truly, is not different from Brahman, the one reality. Consciousness is not something this self has. It is what the self is.",
+      "contraryView": "Most Buddhist schools do not accept a lasting self, and people without a religious view may read this as a metaphor.",
+      "limits": "This is a philosophical and religious teaching, not a finding of science. You can explore the question without accepting the answer.",
+      "attribution": "Advaita Vedanta",
+      "sourceUrl": "https://iep.utm.edu/advaita-vedanta/",
+      "sourceNote": "Internet Encyclopedia of Philosophy, an overview by scholars and not a text of the tradition itself",
+      "rights": "The article is © its author and the encyclopedia. Only our own paraphrase is used.",
+      "topics": [
+        "self",
+        "consciousness",
+        "awareness",
+        "who",
+        "reality"
+      ],
+      "practiceIds": [
+        "self-enquiry",
+        "contemplation"
+      ],
+      "review": {
+        "comparedOn": "2026-12-25",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "patanjali-settling",
+      "title": "Practice, and letting go",
+      "body": "The Yoga Sutras describe yoga as the stilling of the movements of the mind. Two things are named together as the way there: steady practice over a long time, and freedom from craving for results.",
+      "contraryView": "Krishnamurti questioned whether any practised method can lead to a mind that is free.",
+      "limits": "The text describes a whole path with ethical and physical sides. Posture classes are only a small part of it.",
+      "attribution": "Patanjali",
+      "sourceUrl": "https://www.gutenberg.org/files/2526/2526-h/2526-h.htm",
+      "sourceNote": "The Yoga Sutras, translated by Charles Johnston, book 1, sutras 2 and 12 to 14",
+      "rights": "The translation is in the public domain in the United States.",
+      "topics": [
+        "practice",
+        "effort",
+        "mind",
+        "yoga",
+        "steady"
+      ],
+      "practiceIds": [
+        "attention-anchor",
+        "breathing"
+      ],
+      "review": {
+        "comparedOn": "2026-12-25",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "daoism-without-forcing",
+      "title": "Doing without forcing",
+      "body": "Wu-wei is often translated as not doing, yet it does not mean doing nothing. It points to action that goes along with how things are, without strain and without pushing an outcome.",
+      "contraryView": "In the Fourth Way, conscious effort is needed because things left alone go on mechanically.",
+      "limits": "It comes from classical Chinese texts with several layers and many readings. This is a short summary of one idea.",
+      "attribution": "Daoism",
+      "sourceUrl": "https://iep.utm.edu/daoismdaoist-philosophy/",
+      "sourceNote": "Internet Encyclopedia of Philosophy, sections 5 and 7, an overview and not a text of the tradition itself",
+      "rights": "The article is © its author and the encyclopedia. Only our own paraphrase is used.",
+      "topics": [
+        "effort",
+        "force",
+        "control",
+        "surrender",
+        "ease"
+      ],
+      "practiceIds": [
+        "effort-non-forcing",
+        "walking"
+      ],
+      "review": {
+        "comparedOn": "2026-12-25",
+        "approvedBy": null
+      }
+    },
+    {
+      "id": "nccih-what-is-known",
+      "title": "What research says, and does not say",
+      "body": "A United States health research centre describes mindfulness as keeping attention on the present moment without judging it. It finds possible benefits for some people, says that many studies are early or weak, and reports that about 8 in 100 participants in one review had an unwanted effect.",
+      "contraryView": "Many people practise for reasons that no study measures.",
+      "limits": "It is about health, not about awareness or meaning. Meditation should not take the place of medical care.",
+      "attribution": "NCCIH",
+      "sourceUrl": "https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety",
+      "sourceNote": "Meditation and Mindfulness: Effectiveness and Safety, June 2022",
+      "rights": "In the public domain in the United States.",
+      "topics": [
+        "research",
+        "science",
+        "mindfulness",
+        "safe",
+        "health"
+      ],
+      "practiceIds": [
+        "present-sensations",
+        "breathing"
+      ],
+      "review": {
+        "comparedOn": "2026-12-25",
+        "approvedBy": null
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "intentions",
+      "nature": "intention",
+      "name": "What brought you here",
+      "title": "What brought you here?",
+      "hint": "What would you most like to discover, understand or experience? Choose up to three.",
+      "kind": "many",
+      "max": 3,
+      "first": 9,
+      "onboarding": [
+        "conscious",
+        "patterns",
+        "begin",
+        "spiritual",
+        "curious",
+        "own"
+      ],
+      "weight": 4,
+      "uses": "Your main intention, the first practices and the questions that follow.",
+      "options": [
+        {
+          "id": "conscious",
+          "label": "I want to live more consciously",
+          "facets": [
+            "remembering",
+            "activity"
+          ],
+          "practices": [
+            "self-remembering"
+          ]
+        },
+        {
+          "id": "self",
+          "label": "I want to understand myself",
+          "facets": [
+            "automatic",
+            "beliefs",
+            "reflection"
+          ]
+        },
+        {
+          "id": "present",
+          "label": "I want to become more present in everyday life",
+          "facets": [
+            "activity",
+            "body",
+            "remembering"
+          ]
+        },
+        {
+          "id": "mind",
+          "label": "I want to understand my thoughts and emotions",
+          "facets": [
+            "thoughts",
+            "emotions"
+          ]
+        },
+        {
+          "id": "begin",
+          "label": "I want to begin meditating",
+          "facets": [
+            "sitting",
+            "breath",
+            "sound"
+          ]
+        },
+        {
+          "id": "deepen",
+          "label": "I want to deepen my existing meditation practice",
+          "facets": [
+            "sitting",
+            "open",
+            "effort"
+          ]
+        },
+        {
+          "id": "spiritual",
+          "label": "I want to explore spirituality",
+          "facets": [
+            "meaning",
+            "remembering",
+            "inquiry"
+          ]
+        },
+        {
+          "id": "who",
+          "label": "I have questions about who I am",
+          "facets": [
+            "inquiry",
+            "meaning"
+          ],
+          "practices": [
+            "self-enquiry"
+          ]
+        },
+        {
+          "id": "curious",
+          "label": "I am simply curious",
+          "facets": [
+            "open",
+            "sound"
+          ]
+        },
+        {
+          "id": "patterns",
+          "label": "I want to understand why I repeat certain patterns",
+          "facets": [
+            "automatic",
+            "reflection"
+          ],
+          "practices": [
+            "self-observation"
+          ]
+        },
+        {
+          "id": "freedom",
+          "label": "I am looking for freedom from psychological suffering",
+          "facets": [
+            "emotions",
+            "sound",
+            "rest"
+          ]
+        },
+        {
+          "id": "meaning",
+          "label": "I am searching for meaning, truth or purpose",
+          "facets": [
+            "meaning",
+            "beliefs"
+          ],
+          "practices": [
+            "contemplation"
+          ]
+        },
+        {
+          "id": "consciousness",
+          "label": "I want to explore the nature of consciousness",
+          "facets": [
+            "meaning",
+            "open",
+            "remembering"
+          ]
+        },
+        {
+          "id": "stillness",
+          "label": "I want to experience greater inner stillness",
+          "facets": [
+            "stillness",
+            "sitting"
+          ]
+        },
+        {
+          "id": "unsure",
+          "label": "I don’t know yet",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "What do you hope to discover or understand?",
+        "placeholder": "I want to understand why I forget myself even when I intend to remain aware."
+      }
+    },
+    {
+      "id": "exploreConscious",
+      "nature": "intention",
+      "name": "Conscious living",
+      "title": "Which aspects of conscious living interest you?",
+      "kind": "many",
+      "first": 5,
+      "weight": 3,
+      "uses": "Which everyday situations your practices belong to.",
+      "options": [
+        {
+          "id": "throughout",
+          "label": "Remembering myself throughout the day",
+          "facets": [
+            "remembering"
+          ],
+          "practices": [
+            "self-remembering",
+            "door-anchor"
+          ]
+        },
+        {
+          "id": "automatic",
+          "label": "Recognising when I am functioning automatically",
+          "facets": [
+            "automatic"
+          ]
+        },
+        {
+          "id": "working",
+          "label": "Remaining aware while working",
+          "facets": [
+            "activity",
+            "remembering"
+          ]
+        },
+        {
+          "id": "conversations",
+          "label": "Remaining present during conversations",
+          "facets": [
+            "people"
+          ],
+          "practices": [
+            "remember-listening"
+          ]
+        },
+        {
+          "id": "thoughts",
+          "label": "Observing thoughts without getting carried away",
+          "facets": [
+            "thoughts"
+          ]
+        },
+        {
+          "id": "surroundings",
+          "label": "Becoming aware of my body and surroundings",
+          "facets": [
+            "body",
+            "sound"
+          ],
+          "practices": [
+            "present-sensations"
+          ]
+        },
+        {
+          "id": "activity",
+          "label": "Being aware of myself while performing an activity",
+          "facets": [
+            "remembering",
+            "activity"
+          ],
+          "practices": [
+            "divided-attention"
+          ]
+        },
+        {
+          "id": "carry",
+          "label": "Bringing meditation into ordinary life",
+          "facets": [
+            "activity",
+            "remembering"
+          ]
+        },
+        {
+          "id": "attention",
+          "label": "Understanding the relationship between attention and awareness",
+          "facets": [
+            "focus",
+            "open"
+          ],
+          "practices": [
+            "attention-switch"
+          ]
+        },
+        {
+          "id": "what",
+          "label": "Understanding what awareness actually means",
+          "facets": [
+            "inquiry",
+            "open"
+          ]
+        },
+        {
+          "id": "continuous",
+          "label": "Exploring the possibility of continuous awareness",
+          "facets": [
+            "remembering",
+            "effort"
+          ]
+        },
+        {
+          "id": "unsure",
+          "label": "I’m not sure yet",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "What interests you about it?",
+        "placeholder": "Staying aware while I cook, or on the way to work."
+      }
+    },
+    {
+      "id": "exploreSelf",
+      "nature": "intention",
+      "name": "Understanding myself",
+      "title": "What would you like to understand about yourself?",
+      "kind": "many",
+      "first": 5,
+      "weight": 3,
+      "uses": "Which questions and reflections you are offered.",
+      "options": [
+        {
+          "id": "think",
+          "label": "Why I think the way I do",
+          "facets": [
+            "thoughts",
+            "beliefs"
+          ]
+        },
+        {
+          "id": "beliefs",
+          "label": "My beliefs and conditioning",
+          "facets": [
+            "beliefs"
+          ]
+        },
+        {
+          "id": "fears",
+          "label": "My fears and insecurities",
+          "facets": [
+            "emotions"
+          ],
+          "practices": [
+            "fear-tree"
+          ]
+        },
+        {
+          "id": "desires",
+          "label": "My desires and attachments",
+          "facets": [
+            "impulse",
+            "change"
+          ]
+        },
+        {
+          "id": "reactions",
+          "label": "My emotional reactions",
+          "facets": [
+            "emotions",
+            "automatic"
+          ],
+          "practices": [
+            "self-observation"
+          ]
+        },
+        {
+          "id": "expectations",
+          "label": "My expectations",
+          "facets": [
+            "beliefs",
+            "reflection"
+          ]
+        },
+        {
+          "id": "conflicts",
+          "label": "My contradictions and inner conflicts",
+          "facets": [
+            "beliefs",
+            "emotions"
+          ],
+          "practices": [
+            "competing-needs"
+          ]
+        },
+        {
+          "id": "sides",
+          "label": "The different sides of my personality",
+          "facets": [
+            "automatic",
+            "reflection"
+          ]
+        },
+        {
+          "id": "identity",
+          "label": "The relationship between thought and identity",
+          "facets": [
+            "thoughts",
+            "inquiry"
+          ]
+        },
+        {
+          "id": "individual",
+          "label": "The sense of being an individual",
+          "facets": [
+            "inquiry",
+            "meaning"
+          ]
+        },
+        {
+          "id": "who",
+          "label": "The question of who I really am",
+          "facets": [
+            "inquiry",
+            "meaning"
+          ],
+          "practices": [
+            "self-enquiry"
+          ]
+        },
+        {
+          "id": "unsure",
+          "label": "I’m not sure yet",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "What would you like to understand?",
+        "placeholder": "Why I become someone else around certain people."
+      }
+    },
+    {
+      "id": "exploreMeditation",
+      "nature": "intention",
+      "name": "Meditation",
+      "title": "What would you like to explore through meditation?",
+      "kind": "many",
+      "first": 5,
+      "weight": 3,
+      "uses": "Which way of sitting is suggested.",
+      "options": [
+        {
+          "id": "learn",
+          "label": "Learning how to meditate",
+          "facets": [
+            "breath",
+            "sound",
+            "sitting"
+          ]
+        },
+        {
+          "id": "regular",
+          "label": "Establishing a regular practice",
+          "facets": [
+            "sitting"
+          ]
+        },
+        {
+          "id": "attention",
+          "label": "Developing sustained attention",
+          "facets": [
+            "focus"
+          ],
+          "practices": [
+            "attention-anchor"
+          ]
+        },
+        {
+          "id": "wandering",
+          "label": "Understanding wandering thoughts",
+          "facets": [
+            "thoughts"
+          ]
+        },
+        {
+          "id": "silence",
+          "label": "Exploring silence and stillness",
+          "facets": [
+            "stillness",
+            "sound"
+          ]
+        },
+        {
+          "id": "sensations",
+          "label": "Observing bodily sensations",
+          "facets": [
+            "body"
+          ],
+          "practices": [
+            "body-scan"
+          ]
+        },
+        {
+          "id": "inner",
+          "label": "Becoming aware of thoughts and emotions",
+          "facets": [
+            "thoughts",
+            "emotions"
+          ]
+        },
+        {
+          "id": "open",
+          "label": "Exploring open awareness",
+          "facets": [
+            "open"
+          ],
+          "practices": [
+            "open-awareness"
+          ]
+        },
+        {
+          "id": "effort",
+          "label": "Understanding effort and effortless observation",
+          "facets": [
+            "effort"
+          ],
+          "practices": [
+            "effort-non-forcing"
+          ]
+        },
+        {
+          "id": "beyond",
+          "label": "Carrying meditation beyond sitting",
+          "facets": [
+            "activity",
+            "remembering"
+          ]
+        },
+        {
+          "id": "traditions",
+          "label": "Exploring different meditation traditions",
+          "facets": [
+            "sitting",
+            "open",
+            "inquiry"
+          ]
+        },
+        {
+          "id": "deepen",
+          "label": "Deepening an existing practice",
+          "facets": [
+            "sitting",
+            "open"
+          ]
+        },
+        {
+          "id": "unsure",
+          "label": "I’m not sure yet",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "What would you like to explore?",
+        "placeholder": "What is left when I stop trying to meditate."
+      }
+    },
+    {
+      "id": "explorePatterns",
+      "nature": "experience",
+      "name": "What repeats",
+      "title": "What do you find yourself repeating?",
+      "hint": "This is only something to look at. Nothing here needs to be fixed.",
+      "kind": "many",
+      "first": 5,
+      "weight": 3,
+      "uses": "The moment your practice belongs to.",
+      "options": [
+        {
+          "id": "unaware",
+          "label": "Acting without being aware of it",
+          "facets": [
+            "automatic",
+            "remembering"
+          ]
+        },
+        {
+          "id": "reacting",
+          "label": "Reacting before understanding",
+          "facets": [
+            "automatic",
+            "people"
+          ],
+          "practices": [
+            "impulse-pause"
+          ]
+        },
+        {
+          "id": "stimulation",
+          "label": "Constantly seeking stimulation",
+          "facets": [
+            "impulse",
+            "phone",
+            "stillness"
+          ]
+        },
+        {
+          "id": "escaping",
+          "label": "Escaping uncomfortable feelings",
+          "facets": [
+            "emotions",
+            "impulse"
+          ]
+        },
+        {
+          "id": "thoughts",
+          "label": "Repeating familiar thoughts",
+          "facets": [
+            "thoughts"
+          ]
+        },
+        {
+          "id": "approval",
+          "label": "Seeking approval or validation",
+          "facets": [
+            "people",
+            "beliefs"
+          ]
+        },
+        {
+          "id": "comparing",
+          "label": "Comparing myself with others",
+          "facets": [
+            "beliefs",
+            "thoughts"
+          ]
+        },
+        {
+          "id": "imagination",
+          "label": "Becoming absorbed in imagination",
+          "facets": [
+            "thoughts",
+            "body"
+          ]
+        },
+        {
+          "id": "postponing",
+          "label": "Postponing things despite my intentions",
+          "facets": [
+            "postponing"
+          ]
+        },
+        {
+          "id": "changing",
+          "label": "Repeating behaviour I consciously want to change",
+          "facets": [
+            "automatic",
+            "reflection"
+          ],
+          "practices": [
+            "habit-reconstruction"
+          ]
+        },
+        {
+          "id": "attached",
+          "label": "Becoming attached to particular experiences",
+          "facets": [
+            "change",
+            "impulse"
+          ]
+        },
+        {
+          "id": "compulsive",
+          "label": "An attachment or compulsive behaviour",
+          "facets": [
+            "impulse",
+            "phone"
+          ],
+          "practices": [
+            "urge-observation"
+          ]
+        },
+        {
+          "id": "unclear",
+          "label": "I recognise a pattern but cannot describe it",
+          "facets": [
+            "automatic",
+            "reflection"
+          ]
+        },
+        {
+          "id": "unsure",
+          "label": "I’m not sure yet",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "any",
+        "label": "Is there a particular pattern you would like to understand?",
+        "placeholder": "Optional. In your own words."
+      }
+    },
+    {
+      "id": "exploreFeelings",
+      "nature": "intention",
+      "name": "Inner life",
+      "title": "What would you like to understand more deeply?",
+      "hint": "Optional. These are words for ordinary experience, not a diagnosis.",
+      "kind": "many",
+      "first": 5,
+      "weight": 3,
+      "uses": "Whether practices begin with the body, with sounds or with a question.",
+      "options": [
+        {
+          "id": "fear",
+          "label": "Fear and uncertainty",
+          "facets": [
+            "emotions"
+          ],
+          "practices": [
+            "fear-tree"
+          ]
+        },
+        {
+          "id": "anger",
+          "label": "Anger and irritation",
+          "facets": [
+            "emotions",
+            "body"
+          ],
+          "practices": [
+            "feeling-place"
+          ]
+        },
+        {
+          "id": "overthinking",
+          "label": "Anxiety and overthinking",
+          "facets": [
+            "thoughts",
+            "sound",
+            "body"
+          ]
+        },
+        {
+          "id": "lonely",
+          "label": "Loneliness",
+          "facets": [
+            "people",
+            "emotions"
+          ]
+        },
+        {
+          "id": "attachment",
+          "label": "Attachment and dependence",
+          "facets": [
+            "impulse",
+            "change"
+          ]
+        },
+        {
+          "id": "guilt",
+          "label": "Guilt and regret",
+          "facets": [
+            "emotions",
+            "reflection"
+          ]
+        },
+        {
+          "id": "jealousy",
+          "label": "Jealousy and comparison",
+          "facets": [
+            "emotions",
+            "beliefs"
+          ]
+        },
+        {
+          "id": "numb",
+          "label": "Emotional numbness",
+          "facets": [
+            "body",
+            "sound"
+          ]
+        },
+        {
+          "id": "resistance",
+          "label": "Resistance to what is happening",
+          "facets": [
+            "effort",
+            "emotions"
+          ]
+        },
+        {
+          "id": "conflict",
+          "label": "Inner conflict",
+          "facets": [
+            "beliefs",
+            "emotions"
+          ],
+          "practices": [
+            "competing-needs"
+          ]
+        },
+        {
+          "id": "disappointment",
+          "label": "Expectations and disappointment",
+          "facets": [
+            "beliefs",
+            "reflection"
+          ]
+        },
+        {
+          "id": "dissatisfaction",
+          "label": "A general sense of dissatisfaction",
+          "facets": [
+            "meaning",
+            "reflection"
+          ]
+        },
+        {
+          "id": "emptiness",
+          "label": "A feeling of emptiness",
+          "facets": [
+            "sound",
+            "body",
+            "meaning"
+          ]
+        },
+        {
+          "id": "unsure",
+          "label": "I’m not sure yet",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "What would you like to understand?",
+        "placeholder": "Only as much as you want to say."
+      }
+    },
+    {
+      "id": "exploreMeaning",
+      "nature": "intention",
+      "name": "Spiritual questions",
+      "title": "Which questions or subjects draw your attention?",
+      "kind": "many",
+      "first": 5,
+      "weight": 3,
+      "uses": "Which questions, lessons and perspectives you meet.",
+      "options": [
+        {
+          "id": "consciousness",
+          "label": "The nature of consciousness",
+          "facets": [
+            "open",
+            "meaning"
+          ]
+        },
+        {
+          "id": "self",
+          "label": "The nature of the self",
+          "facets": [
+            "inquiry",
+            "meaning"
+          ],
+          "practices": [
+            "self-enquiry"
+          ]
+        },
+        {
+          "id": "mind",
+          "label": "The relationship between mind and awareness",
+          "facets": [
+            "thoughts",
+            "open"
+          ]
+        },
+        {
+          "id": "observer",
+          "label": "The relationship between the observer and the observed",
+          "facets": [
+            "inquiry",
+            "open",
+            "effort"
+          ]
+        },
+        {
+          "id": "freedom",
+          "label": "The possibility of inner freedom",
+          "facets": [
+            "automatic",
+            "effort"
+          ]
+        },
+        {
+          "id": "existence",
+          "label": "The meaning of existence",
+          "facets": [
+            "meaning"
+          ],
+          "practices": [
+            "contemplation"
+          ]
+        },
+        {
+          "id": "suffering",
+          "label": "The nature of suffering",
+          "facets": [
+            "emotions",
+            "change"
+          ]
+        },
+        {
+          "id": "liberation",
+          "label": "Spiritual awakening and liberation",
+          "facets": [
+            "remembering",
+            "meaning"
+          ]
+        },
+        {
+          "id": "surrender",
+          "label": "The relationship between effort and surrender",
+          "facets": [
+            "effort"
+          ],
+          "practices": [
+            "effort-non-forcing"
+          ]
+        },
+        {
+          "id": "thought",
+          "label": "The nature of thought",
+          "facets": [
+            "thoughts"
+          ]
+        },
+        {
+          "id": "knowledge",
+          "label": "The relationship between knowledge and direct experience",
+          "facets": [
+            "beliefs",
+            "body"
+          ]
+        },
+        {
+          "id": "time",
+          "label": "The nature of time and identity",
+          "facets": [
+            "change",
+            "inquiry"
+          ],
+          "practices": [
+            "impermanence"
+          ]
+        },
+        {
+          "id": "traditions",
+          "label": "Different spiritual traditions and teachings",
+          "facets": [
+            "meaning",
+            "inquiry",
+            "sitting"
+          ]
+        },
+        {
+          "id": "ordinary",
+          "label": "Experiencing spirituality in ordinary life",
+          "facets": [
+            "activity",
+            "remembering"
+          ]
+        },
+        {
+          "id": "unbound",
+          "label": "Exploring without following a particular belief",
+          "facets": [
+            "open",
+            "beliefs"
+          ]
+        },
+        {
+          "id": "unsure",
+          "label": "I’m not sure yet",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "any",
+        "label": "Is there a question you have been carrying for some time?",
+        "placeholder": "Optional. It can become something to stay with."
+      }
+    },
+    {
+      "id": "exploreRelations",
+      "nature": "intention",
+      "name": "Relationships",
+      "title": "With other people, what would you like to become more aware of?",
+      "kind": "many",
+      "first": 5,
+      "weight": 3,
+      "uses": "Practices for conversations.",
+      "options": [
+        {
+          "id": "listening",
+          "label": "Listening without preparing a response",
+          "facets": [
+            "people"
+          ],
+          "practices": [
+            "urge-to-interrupt",
+            "remember-listening"
+          ]
+        },
+        {
+          "id": "reactions",
+          "label": "Understanding my reactions to other people",
+          "facets": [
+            "people",
+            "automatic"
+          ],
+          "practices": [
+            "self-observation"
+          ]
+        },
+        {
+          "id": "judgement",
+          "label": "Observing judgement and comparison",
+          "facets": [
+            "beliefs",
+            "automatic"
+          ]
+        },
+        {
+          "id": "conflict",
+          "label": "Becoming aware during conflict",
+          "facets": [
+            "people",
+            "emotions"
+          ],
+          "practices": [
+            "impulse-pause"
+          ]
+        },
+        {
+          "id": "attachment",
+          "label": "Understanding attachment and expectations",
+          "facets": [
+            "beliefs",
+            "emotions"
+          ]
+        },
+        {
+          "id": "defensive",
+          "label": "Recognising defensiveness",
+          "facets": [
+            "people",
+            "body"
+          ],
+          "practices": [
+            "urge-to-interrupt"
+          ]
+        },
+        {
+          "id": "approval",
+          "label": "Understanding my need for approval",
+          "facets": [
+            "beliefs",
+            "people"
+          ]
+        },
+        {
+          "id": "presence",
+          "label": "Being fully present with another person",
+          "facets": [
+            "people",
+            "remembering"
+          ],
+          "practices": [
+            "remember-listening"
+          ]
+        },
+        {
+          "id": "affect",
+          "label": "Understanding how my emotions affect others",
+          "facets": [
+            "emotions",
+            "people"
+          ]
+        },
+        {
+          "id": "habitual",
+          "label": "Recognising habitual responses in relationships",
+          "facets": [
+            "automatic",
+            "people"
+          ]
+        },
+        {
+          "id": "unsure",
+          "label": "I’m not sure yet",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "What would you like to notice?",
+        "placeholder": "The moment I stop listening and start defending myself."
+      }
+    },
+    {
+      "id": "lostWhen",
+      "nature": "experience",
+      "name": "When I lose myself",
+      "title": "When do you most often lose awareness of yourself?",
+      "hint": "Think about ordinary moments in your day. Choose any.",
+      "kind": "many",
+      "first": 7,
+      "weight": 2,
+      "uses": "Where in the day your practices and reminders are placed.",
+      "options": [
+        {
+          "id": "thought",
+          "label": "When I am absorbed in thought",
+          "facets": [
+            "thoughts"
+          ]
+        },
+        {
+          "id": "working",
+          "label": "When I am working or concentrating",
+          "facets": [
+            "activity",
+            "focus"
+          ]
+        },
+        {
+          "id": "talking",
+          "label": "When I am talking to someone",
+          "facets": [
+            "people"
+          ]
+        },
+        {
+          "id": "emotion",
+          "label": "When strong emotions arise",
+          "facets": [
+            "emotions"
+          ]
+        },
+        {
+          "id": "routine",
+          "label": "During familiar daily routines",
+          "facets": [
+            "activity",
+            "automatic"
+          ],
+          "practices": [
+            "door-anchor",
+            "eating"
+          ]
+        },
+        {
+          "id": "pressure",
+          "label": "When I am under pressure",
+          "facets": [
+            "body",
+            "effort"
+          ]
+        },
+        {
+          "id": "alone",
+          "label": "When I am alone",
+          "facets": [
+            "stillness",
+            "sound"
+          ]
+        },
+        {
+          "id": "future",
+          "label": "When I am imagining the future",
+          "facets": [
+            "thoughts",
+            "body"
+          ]
+        },
+        {
+          "id": "past",
+          "label": "When I am remembering the past",
+          "facets": [
+            "thoughts",
+            "change"
+          ]
+        },
+        {
+          "id": "entertainment",
+          "label": "When I am seeking entertainment or stimulation",
+          "facets": [
+            "impulse",
+            "phone"
+          ]
+        },
+        {
+          "id": "captured",
+          "label": "When something captures my complete attention",
+          "facets": [
+            "focus",
+            "remembering"
+          ],
+          "practices": [
+            "divided-attention"
+          ]
+        },
+        {
+          "id": "tired",
+          "label": "When I am physically tired",
+          "facets": [
+            "rest",
+            "body"
+          ]
+        },
+        {
+          "id": "immediately",
+          "label": "Almost immediately after I remember myself",
+          "facets": [
+            "remembering",
+            "effort"
+          ]
+        },
+        {
+          "id": "rarely",
+          "label": "I rarely notice when it happens",
+          "facets": [
+            "automatic",
+            "reflection"
+          ]
+        },
+        {
+          "id": "unfamiliar",
+          "label": "I am not familiar with this idea",
+          "mark": "none"
+        },
+        {
+          "id": "unsure",
+          "label": "I’m still trying to understand this",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "When does this usually happen for you?",
+        "placeholder": "On the way home, or when I open the fridge."
+      }
+    },
+    {
+      "id": "state",
+      "nature": "experience",
+      "name": "My usual inner state",
+      "title": "How would you describe your usual inner state?",
+      "hint": "Choose what feels familiar, up to three. It may change from day to day.",
+      "kind": "many",
+      "max": 3,
+      "first": 8,
+      "weight": 1,
+      "uses": "A small influence on which kind of practice comes first. It is never treated as who you are.",
+      "options": [
+        {
+          "id": "calm",
+          "label": "Calm",
+          "facets": [
+            "open",
+            "stillness"
+          ]
+        },
+        {
+          "id": "present",
+          "label": "Present and attentive",
+          "facets": [
+            "remembering",
+            "open"
+          ]
+        },
+        {
+          "id": "curious",
+          "label": "Curious",
+          "facets": [
+            "inquiry",
+            "open"
+          ]
+        },
+        {
+          "id": "restless",
+          "label": "Restless",
+          "facets": [
+            "impulse",
+            "body",
+            "activity"
+          ]
+        },
+        {
+          "id": "distracted",
+          "label": "Distracted",
+          "facets": [
+            "focus",
+            "sound"
+          ]
+        },
+        {
+          "id": "thought",
+          "label": "Absorbed in thought",
+          "facets": [
+            "thoughts",
+            "body"
+          ]
+        },
+        {
+          "id": "reactive",
+          "label": "Emotionally reactive",
+          "facets": [
+            "emotions",
+            "body"
+          ]
+        },
+        {
+          "id": "exhausted",
+          "label": "Mentally exhausted",
+          "facets": [
+            "rest",
+            "sound"
+          ]
+        },
+        {
+          "id": "disconnected",
+          "label": "Disconnected",
+          "facets": [
+            "body",
+            "sound"
+          ]
+        },
+        {
+          "id": "conflicted",
+          "label": "Inwardly conflicted",
+          "facets": [
+            "beliefs",
+            "emotions"
+          ]
+        },
+        {
+          "id": "seeking",
+          "label": "Seeking something I cannot explain",
+          "facets": [
+            "meaning",
+            "inquiry"
+          ]
+        },
+        {
+          "id": "quiet",
+          "label": "Quiet but aware",
+          "facets": [
+            "open",
+            "inquiry"
+          ]
+        },
+        {
+          "id": "occupied",
+          "label": "Constantly occupied",
+          "facets": [
+            "activity",
+            "stillness"
+          ]
+        },
+        {
+          "id": "daydreaming",
+          "label": "Frequently imagining or daydreaming",
+          "facets": [
+            "thoughts",
+            "body"
+          ]
+        },
+        {
+          "id": "observant",
+          "label": "Observant",
+          "facets": [
+            "automatic",
+            "open"
+          ]
+        },
+        {
+          "id": "changes",
+          "label": "It changes frequently",
+          "facets": [
+            "change",
+            "emotions"
+          ]
+        },
+        {
+          "id": "hard",
+          "label": "I find it difficult to observe",
+          "facets": [
+            "body",
+            "sound"
+          ]
+        },
+        {
+          "id": "nothing",
+          "label": "Nothing in particular",
+          "mark": "none"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "How would you describe it in your own words?",
+        "placeholder": "Like a room with a radio on somewhere."
+      }
+    },
+    {
+      "id": "familiar",
+      "nature": "knowledge",
+      "name": "Experience with practice",
+      "title": "How familiar are you with meditation or inner observation?",
+      "hint": "This only decides how much Return explains. It says nothing about you.",
+      "kind": "one",
+      "onboarding": [
+        "new",
+        "occasional",
+        "daily",
+        "private"
+      ],
+      "weight": 0,
+      "uses": "How much is explained, and which questions follow.",
+      "options": [
+        {
+          "id": "new",
+          "label": "Completely new",
+          "mark": "none"
+        },
+        {
+          "id": "read",
+          "label": "I have read or listened to teachings"
+        },
+        {
+          "id": "occasional",
+          "label": "I have experimented occasionally"
+        },
+        {
+          "id": "irregular",
+          "label": "I practise irregularly"
+        },
+        {
+          "id": "daily",
+          "label": "I have an established daily practice"
+        },
+        {
+          "id": "years",
+          "label": "I have practised consistently for several years"
+        },
+        {
+          "id": "varies",
+          "label": "My experience varies across different practices"
+        },
+        {
+          "id": "private",
+          "label": "I prefer not to categorise my experience",
+          "mark": "open"
+        }
+      ]
+    },
+    {
+      "id": "tried",
+      "nature": "experience",
+      "name": "What I have explored",
+      "title": "What have you explored before?",
+      "hint": "Choose anything you have experienced, even briefly.",
+      "kind": "many",
+      "weight": 0,
+      "uses": "What needs no introduction, and what counts as unfamiliar.",
+      "options": [
+        {
+          "id": "silent",
+          "label": "Silent meditation",
+          "detail": "Sitting quietly without anything to achieve.",
+          "facets": [
+            "sitting",
+            "stillness"
+          ],
+          "practices": [
+            "silent-sitting"
+          ],
+          "group": "Sitting and stillness"
+        },
+        {
+          "id": "breath",
+          "label": "Breath awareness",
+          "detail": "Feeling the breath come and go.",
+          "facets": [
+            "breath",
+            "sitting"
+          ],
+          "practices": [
+            "breathing"
+          ],
+          "group": "Sitting and stillness"
+        },
+        {
+          "id": "vipassana",
+          "label": "Vipassana",
+          "group": "Sitting and stillness",
+          "facets": [
+            "body",
+            "change"
+          ],
+          "practices": [
+            "body-scan"
+          ]
+        },
+        {
+          "id": "bodyscan",
+          "label": "Body scanning",
+          "detail": "Moving attention through the body, place by place.",
+          "facets": [
+            "body"
+          ],
+          "practices": [
+            "body-scan",
+            "feeling-place"
+          ],
+          "group": "Sitting and stillness"
+        },
+        {
+          "id": "open",
+          "label": "Open awareness",
+          "detail": "Choosing no object and letting things come and go.",
+          "facets": [
+            "open"
+          ],
+          "practices": [
+            "open-awareness",
+            "wide-view"
+          ],
+          "group": "Sitting and stillness"
+        },
+        {
+          "id": "mantra",
+          "label": "Mantra meditation",
+          "group": "Sitting and stillness",
+          "facets": [
+            "focus",
+            "sitting"
+          ]
+        },
+        {
+          "id": "retreats",
+          "label": "Meditation retreats",
+          "group": "Sitting and stillness",
+          "facets": [
+            "sitting",
+            "stillness"
+          ]
+        },
+        {
+          "id": "mindful",
+          "label": "Mindfulness",
+          "detail": "Noticing sensations, sounds and thoughts without judging them.",
+          "facets": [
+            "activity",
+            "body"
+          ],
+          "practices": [
+            "present-sensations",
+            "eating"
+          ],
+          "group": "In ordinary life"
+        },
+        {
+          "id": "selfobs",
+          "label": "Self-observation",
+          "detail": "Watching your own reactions as they are, without correcting them.",
+          "facets": [
+            "automatic",
+            "emotions"
+          ],
+          "practices": [
+            "self-observation"
+          ],
+          "group": "In ordinary life"
+        },
+        {
+          "id": "remembering",
+          "label": "Self-remembering",
+          "detail": "A deliberate effort to be aware of yourself while you do something. From Gurdjieff’s teaching.",
+          "facets": [
+            "remembering"
+          ],
+          "practices": [
+            "self-remembering",
+            "door-anchor",
+            "remember-listening"
+          ],
+          "group": "In ordinary life"
+        },
+        {
+          "id": "divided",
+          "label": "Divided attention",
+          "detail": "Keeping two things in attention at once, such as a page and your hands.",
+          "facets": [
+            "remembering",
+            "focus"
+          ],
+          "practices": [
+            "divided-attention",
+            "attention-switch"
+          ],
+          "group": "In ordinary life"
+        },
+        {
+          "id": "walking",
+          "label": "Walking meditation",
+          "detail": "Walking at an ordinary pace and feeling each step.",
+          "facets": [
+            "activity",
+            "body"
+          ],
+          "practices": [
+            "walking"
+          ],
+          "group": "In ordinary life"
+        },
+        {
+          "id": "yoga",
+          "label": "Yoga or movement-based practices",
+          "group": "In ordinary life",
+          "facets": [
+            "body",
+            "activity"
+          ]
+        },
+        {
+          "id": "journal",
+          "label": "Journalling and reflection",
+          "detail": "Writing down one moment as it was.",
+          "facets": [
+            "reflection"
+          ],
+          "practices": [
+            "evening-review",
+            "habit-reconstruction",
+            "morning-intention",
+            "gratitude"
+          ],
+          "group": "In ordinary life"
+        },
+        {
+          "id": "inquiry",
+          "label": "Self-inquiry",
+          "detail": "Looking into who it is that thinks, feels or notices.",
+          "facets": [
+            "inquiry",
+            "meaning"
+          ],
+          "practices": [
+            "self-enquiry",
+            "contemplation"
+          ],
+          "group": "Learning and devotion"
+        },
+        {
+          "id": "contemplative",
+          "label": "Contemplation",
+          "detail": "Staying with a question, or looking back at one moment.",
+          "facets": [
+            "meaning",
+            "beliefs"
+          ],
+          "practices": [
+            "contemplation",
+            "impermanence",
+            "belief-investigation"
+          ],
+          "group": "Learning and devotion"
+        },
+        {
+          "id": "prayer",
+          "label": "Prayer or devotional practices",
+          "group": "Learning and devotion",
+          "facets": [
+            "meaning",
+            "stillness"
+          ]
+        },
+        {
+          "id": "reading",
+          "label": "Reading spiritual or philosophical teachings",
+          "group": "Learning and devotion",
+          "facets": [
+            "meaning",
+            "beliefs"
+          ]
+        },
+        {
+          "id": "discourses",
+          "label": "Listening to spiritual discourses",
+          "group": "Learning and devotion",
+          "facets": [
+            "meaning"
+          ]
+        },
+        {
+          "id": "teacher",
+          "label": "Learning with a teacher or community",
+          "group": "Learning and devotion",
+          "facets": [
+            "people",
+            "sitting"
+          ]
+        },
+        {
+          "id": "none",
+          "label": "Nothing yet",
+          "mark": "none"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "Is there another practice or approach you have explored?",
+        "placeholder": "Its name, or what you did."
+      }
+    },
+    {
+      "id": "helped",
+      "nature": "experience",
+      "name": "What has helped",
+      "title": "What have you found helpful?",
+      "kind": "many",
+      "weight": 3,
+      "uses": "These come back more often.",
+      "options": [
+        {
+          "id": "different",
+          "label": "Different approaches help at different times",
+          "mark": "open"
+        },
+        {
+          "id": "exploring",
+          "label": "I’m still exploring",
+          "mark": "unsure"
+        },
+        {
+          "id": "nothing",
+          "label": "Nothing in particular",
+          "mark": "none"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "any",
+        "label": "What did you find helpful about it?",
+        "placeholder": "Optional. For example: it gave me something to come back to."
+      }
+    },
+    {
+      "id": "difficulties",
+      "nature": "experience",
+      "name": "What has been difficult",
+      "title": "What difficulties have you met?",
+      "hint": "A difficulty does not rule anything out. It only changes how a practice is offered.",
+      "kind": "many",
+      "first": 7,
+      "weight": 2,
+      "uses": "Practices that meet the difficulty instead of repeating it.",
+      "options": [
+        {
+          "id": "forget",
+          "label": "I forget to practise",
+          "facets": [
+            "remembering"
+          ],
+          "practices": [
+            "door-anchor"
+          ]
+        },
+        {
+          "id": "attentive",
+          "label": "I find it difficult to remain attentive",
+          "facets": [
+            "focus",
+            "sound"
+          ]
+        },
+        {
+          "id": "sleepy",
+          "label": "I become sleepy or dull",
+          "facets": [
+            "activity"
+          ],
+          "practices": [
+            "walking"
+          ]
+        },
+        {
+          "id": "restless",
+          "label": "I become restless",
+          "facets": [
+            "impulse"
+          ],
+          "practices": [
+            "stillness"
+          ]
+        },
+        {
+          "id": "force",
+          "label": "I force myself to concentrate",
+          "facets": [
+            "effort",
+            "open"
+          ],
+          "practices": [
+            "effort-non-forcing"
+          ]
+        },
+        {
+          "id": "apply",
+          "label": "I understand intellectually but struggle to apply it",
+          "facets": [
+            "activity",
+            "remembering"
+          ]
+        },
+        {
+          "id": "after",
+          "label": "My awareness disappears after meditation",
+          "facets": [
+            "remembering",
+            "activity"
+          ],
+          "practices": [
+            "self-remembering"
+          ]
+        },
+        {
+          "id": "discomfort",
+          "label": "I experience physical discomfort",
+          "facets": [
+            "sound",
+            "activity"
+          ]
+        },
+        {
+          "id": "expecting",
+          "label": "I keep expecting a particular experience",
+          "facets": [
+            "open",
+            "effort"
+          ]
+        },
+        {
+          "id": "frustrated",
+          "label": "I become frustrated with my progress",
+          "facets": [
+            "effort",
+            "rest"
+          ]
+        },
+        {
+          "id": "switching",
+          "label": "I keep moving between different techniques",
+          "facets": [
+            "focus"
+          ]
+        },
+        {
+          "id": "correctly",
+          "label": "I am unsure whether I am practising correctly",
+          "facets": [
+            "sound",
+            "body"
+          ]
+        },
+        {
+          "id": "thinking",
+          "label": "I become absorbed in thoughts about the practice",
+          "facets": [
+            "thoughts",
+            "body"
+          ]
+        },
+        {
+          "id": "interest",
+          "label": "I lose interest after a few days",
+          "facets": [
+            "activity",
+            "open"
+          ]
+        },
+        {
+          "id": "uncomfortable",
+          "label": "Some practices make me uncomfortable",
+          "facets": [
+            "sound",
+            "rest"
+          ]
+        },
+        {
+          "id": "none",
+          "label": "No particular difficulty",
+          "mark": "none"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "What makes it difficult?",
+        "placeholder": "I start well and then plan the day."
+      }
+    },
+    {
+      "id": "avoid",
+      "nature": "exclusion",
+      "name": "Left out",
+      "title": "Is there anything you would rather not be offered?",
+      "first": 8,
+      "onboarding": [
+        "breath",
+        "bodyscan",
+        "silent",
+        "journal",
+        "visual",
+        "none",
+        "own"
+      ],
+      "hint": "What you choose here is never suggested. You can still open it yourself in the library.",
+      "kind": "many",
+      "weight": 0,
+      "uses": "Left out of every suggestion, whatever else you choose.",
+      "options": [
+        {
+          "id": "none",
+          "label": "None",
+          "mark": "none"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "Is there anything Return should avoid suggesting?",
+        "placeholder": "Breathing exercises, or anything about the body."
+      }
+    },
+    {
+      "id": "trying",
+      "nature": "experience",
+      "name": "When I try to stay aware",
+      "title": "What usually happens when you try to remain aware?",
+      "hint": "There is no expected experience. Choose any.",
+      "kind": "many",
+      "first": 7,
+      "weight": 2,
+      "uses": "Which practices fit what you describe.",
+      "options": [
+        {
+          "id": "seconds",
+          "label": "I remember for a few seconds and forget",
+          "facets": [
+            "remembering"
+          ]
+        },
+        {
+          "id": "reminded",
+          "label": "I remember only when something reminds me",
+          "facets": [
+            "remembering"
+          ],
+          "practices": [
+            "door-anchor"
+          ]
+        },
+        {
+          "id": "tense",
+          "label": "I become tense trying to maintain attention",
+          "facets": [
+            "effort",
+            "body"
+          ],
+          "practices": [
+            "effort-non-forcing"
+          ]
+        },
+        {
+          "id": "about",
+          "label": "I start thinking about awareness",
+          "facets": [
+            "body",
+            "sound"
+          ]
+        },
+        {
+          "id": "meditation",
+          "label": "I can remain aware during meditation",
+          "facets": [
+            "activity",
+            "remembering"
+          ]
+        },
+        {
+          "id": "activity",
+          "label": "I lose awareness during activity",
+          "facets": [
+            "activity"
+          ],
+          "practices": [
+            "self-remembering"
+          ]
+        },
+        {
+          "id": "never",
+          "label": "I have never consciously tried",
+          "mark": "none"
+        },
+        {
+          "id": "emotion",
+          "label": "I become aware during moments of strong emotion",
+          "facets": [
+            "emotions"
+          ]
+        },
+        {
+          "id": "spontaneous",
+          "label": "Awareness sometimes arises spontaneously",
+          "facets": [
+            "open"
+          ]
+        },
+        {
+          "id": "continuing",
+          "label": "I can observe myself while continuing an activity",
+          "facets": [
+            "remembering",
+            "people"
+          ]
+        },
+        {
+          "id": "distinguish",
+          "label": "I find it difficult to distinguish awareness from thinking",
+          "facets": [
+            "thoughts",
+            "body"
+          ]
+        },
+        {
+          "id": "frustrated",
+          "label": "I become frustrated when I forget",
+          "facets": [
+            "effort",
+            "rest"
+          ]
+        },
+        {
+          "id": "varies",
+          "label": "My experience varies",
+          "mark": "open"
+        },
+        {
+          "id": "unsure",
+          "label": "I don’t understand this question yet",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "How would you describe your experience?",
+        "placeholder": "In your own words."
+      }
+    },
+    {
+      "id": "firstNotice",
+      "nature": "experience",
+      "name": "What I noticed the first time",
+      "title": "What did you notice?",
+      "hint": "Choose any. None of these is better than another.",
+      "kind": "many",
+      "first": 7,
+      "weight": 1,
+      "uses": "A first hint about what to try next.",
+      "options": [
+        {
+          "id": "both",
+          "label": "I was aware of myself and what I was doing",
+          "facets": [
+            "remembering"
+          ]
+        },
+        {
+          "id": "briefly",
+          "label": "I noticed something briefly",
+          "facets": [
+            "remembering"
+          ]
+        },
+        {
+          "id": "moving",
+          "label": "My attention kept moving away",
+          "facets": [
+            "focus",
+            "sound"
+          ]
+        },
+        {
+          "id": "thought",
+          "label": "I became absorbed in thought",
+          "facets": [
+            "thoughts"
+          ]
+        },
+        {
+          "id": "trying",
+          "label": "I was trying hard to concentrate",
+          "facets": [
+            "effort",
+            "open"
+          ]
+        },
+        {
+          "id": "sensations",
+          "label": "I noticed sensations I usually overlook",
+          "facets": [
+            "body"
+          ]
+        },
+        {
+          "id": "nothing",
+          "label": "Nothing in particular",
+          "mark": "none"
+        },
+        {
+          "id": "unexpected",
+          "label": "I noticed something unexpected",
+          "facets": [
+            "open",
+            "inquiry"
+          ]
+        },
+        {
+          "id": "stillness",
+          "label": "I experienced a moment of stillness",
+          "facets": [
+            "stillness"
+          ]
+        },
+        {
+          "id": "uncomfortable",
+          "label": "I felt uncomfortable",
+          "facets": [
+            "sound",
+            "rest"
+          ]
+        },
+        {
+          "id": "unsure",
+          "label": "I’m not sure how to describe it",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "any",
+        "label": "Is there anything about that experience you would like to remember?",
+        "placeholder": "Optional. A few words are enough."
+      }
+    },
+    {
+      "id": "voice",
+      "nature": "preference",
+      "name": "How Return speaks",
+      "title": "How would you like Return to communicate with you?",
+      "hint": "Choose one to begin with. You can change it whenever you wish.",
+      "kind": "one",
+      "weight": 0,
+      "uses": "The wording and length of the guide’s replies.",
+      "options": [
+        {
+          "id": "quiet",
+          "label": "Quiet",
+          "detail": "Minimal words and space for direct observation."
+        },
+        {
+          "id": "gentle",
+          "label": "Gentle",
+          "detail": "Supportive reflection without pressure."
+        },
+        {
+          "id": "direct",
+          "label": "Direct",
+          "detail": "Clear observations and practical questions."
+        },
+        {
+          "id": "socratic",
+          "label": "Inquiry-based",
+          "detail": "Questions that encourage independent investigation."
+        },
+        {
+          "id": "challenging",
+          "label": "Challenging",
+          "detail": "Respectfully examine assumptions, contradictions and other explanations."
+        },
+        {
+          "id": "philosophical",
+          "label": "Philosophical",
+          "detail": "Explore deeper questions and perspectives."
+        },
+        {
+          "id": "comparative",
+          "label": "Comparative",
+          "detail": "Present different teachings and their sources."
+        },
+        {
+          "id": "adaptive",
+          "label": "Adaptive",
+          "detail": "Choose the style that fits each question."
+        }
+      ]
+    },
+    {
+      "id": "voiceAlso",
+      "nature": "preference",
+      "name": "Also welcome",
+      "title": "Is another way of speaking welcome too?",
+      "hint": "Optional. Adaptive chooses among these.",
+      "kind": "many",
+      "max": 3,
+      "weight": 0,
+      "uses": "Which styles “Adaptive” may use, and which come first in the guide.",
+      "options": [
+        {
+          "id": "quiet",
+          "label": "Quiet"
+        },
+        {
+          "id": "gentle",
+          "label": "Gentle"
+        },
+        {
+          "id": "direct",
+          "label": "Direct"
+        },
+        {
+          "id": "socratic",
+          "label": "Inquiry-based"
+        },
+        {
+          "id": "challenging",
+          "label": "Challenging"
+        },
+        {
+          "id": "philosophical",
+          "label": "Philosophical"
+        },
+        {
+          "id": "comparative",
+          "label": "Comparative"
+        },
+        {
+          "id": "none",
+          "label": "No, one is enough",
+          "mark": "none"
+        }
+      ]
+    },
+    {
+      "id": "format",
+      "nature": "preference",
+      "name": "How I want to practise",
+      "title": "What kind of practice would you like to begin with?",
+      "hint": "Choose one or more.",
+      "kind": "many",
+      "weight": 2,
+      "uses": "Whether you get a regular sit, moments in the day, or both.",
+      "options": [
+        {
+          "id": "recommend",
+          "label": "Let Return recommend a starting point",
+          "mark": "open"
+        },
+        {
+          "id": "regular",
+          "label": "A regular meditation practice",
+          "facets": [
+            "sitting"
+          ]
+        },
+        {
+          "id": "moments",
+          "label": "Short moments of awareness throughout the day",
+          "facets": [
+            "remembering",
+            "activity"
+          ]
+        },
+        {
+          "id": "both",
+          "label": "Both meditation and everyday awareness",
+          "facets": [
+            "sitting",
+            "remembering"
+          ]
+        },
+        {
+          "id": "observe",
+          "label": "Self-observation during ordinary activities",
+          "facets": [
+            "automatic",
+            "activity"
+          ],
+          "practices": [
+            "self-observation"
+          ]
+        },
+        {
+          "id": "reflect",
+          "label": "Reflection and self-inquiry",
+          "facets": [
+            "inquiry",
+            "reflection"
+          ]
+        },
+        {
+          "id": "techniques",
+          "label": "Exploring different techniques",
+          "mark": "open"
+        },
+        {
+          "id": "lessons",
+          "label": "Learning through short lessons and practical experiments",
+          "facets": [
+            "beliefs",
+            "effort"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "techniques",
+      "nature": "preference",
+      "name": "Practices I prefer",
+      "title": "Are there practices you are drawn to?",
+      "hint": "Choose any. You do not need to have tried them.",
+      "kind": "many",
+      "first": 7,
+      "weight": 4,
+      "uses": "These come first among suggestions.",
+      "options": [
+        {
+          "id": "remembering",
+          "label": "Self-remembering",
+          "detail": "A deliberate effort to be aware of yourself while you do something. From Gurdjieff’s teaching.",
+          "facets": [
+            "remembering"
+          ],
+          "practices": [
+            "self-remembering",
+            "door-anchor",
+            "remember-listening"
+          ]
+        },
+        {
+          "id": "mindful",
+          "label": "Mindfulness of everyday activities",
+          "detail": "Noticing sensations, sounds and thoughts without judging them.",
+          "facets": [
+            "activity",
+            "body"
+          ],
+          "practices": [
+            "present-sensations",
+            "eating"
+          ]
+        },
+        {
+          "id": "silent",
+          "label": "Silent sitting",
+          "detail": "Sitting quietly without anything to achieve.",
+          "facets": [
+            "sitting",
+            "stillness"
+          ],
+          "practices": [
+            "silent-sitting"
+          ]
+        },
+        {
+          "id": "breath",
+          "label": "Breath awareness",
+          "detail": "Feeling the breath come and go.",
+          "facets": [
+            "breath",
+            "sitting"
+          ],
+          "practices": [
+            "breathing"
+          ]
+        },
+        {
+          "id": "bodyscan",
+          "label": "Body awareness",
+          "detail": "Moving attention through the body, place by place.",
+          "facets": [
+            "body"
+          ],
+          "practices": [
+            "body-scan",
+            "feeling-place"
+          ]
+        },
+        {
+          "id": "sound",
+          "label": "Sound and silence",
+          "detail": "Listening to sounds, and to what is left when they end.",
+          "facets": [
+            "sound"
+          ],
+          "practices": [
+            "sound-silence"
+          ]
+        },
+        {
+          "id": "inquiry",
+          "label": "Self-inquiry",
+          "detail": "Looking into who it is that thinks, feels or notices.",
+          "facets": [
+            "inquiry",
+            "meaning"
+          ],
+          "practices": [
+            "self-enquiry",
+            "contemplation"
+          ]
+        },
+        {
+          "id": "open",
+          "label": "Open awareness",
+          "detail": "Choosing no object and letting things come and go.",
+          "facets": [
+            "open"
+          ],
+          "practices": [
+            "open-awareness",
+            "wide-view"
+          ]
+        },
+        {
+          "id": "divided",
+          "label": "Divided attention",
+          "detail": "Keeping two things in attention at once, such as a page and your hands.",
+          "facets": [
+            "remembering",
+            "focus"
+          ],
+          "practices": [
+            "divided-attention",
+            "attention-switch"
+          ]
+        },
+        {
+          "id": "thoughts",
+          "label": "Observation of thoughts",
+          "detail": "Seeing thoughts appear and leave.",
+          "facets": [
+            "thoughts"
+          ],
+          "practices": [
+            "thought-observation"
+          ]
+        },
+        {
+          "id": "emotions",
+          "label": "Observation of emotions",
+          "detail": "Finding where a feeling is, before explaining it.",
+          "facets": [
+            "emotions"
+          ],
+          "practices": [
+            "feeling-place",
+            "urge-observation",
+            "fear-tree"
+          ]
+        },
+        {
+          "id": "walking",
+          "label": "Walking meditation",
+          "detail": "Walking at an ordinary pace and feeling each step.",
+          "facets": [
+            "activity",
+            "body"
+          ],
+          "practices": [
+            "walking"
+          ]
+        },
+        {
+          "id": "contemplative",
+          "label": "Contemplative reflection",
+          "detail": "Staying with a question, or looking back at one moment.",
+          "facets": [
+            "meaning",
+            "beliefs"
+          ],
+          "practices": [
+            "contemplation",
+            "impermanence",
+            "belief-investigation"
+          ]
+        },
+        {
+          "id": "listening",
+          "label": "Listening awareness",
+          "detail": "Listening to someone and noticing yourself listening.",
+          "facets": [
+            "people"
+          ],
+          "practices": [
+            "remember-listening",
+            "urge-to-interrupt"
+          ]
+        },
+        {
+          "id": "any",
+          "label": "I’m open to anything",
+          "mark": "open"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "What are you drawn to?",
+        "placeholder": "Something I can do while washing the dishes."
+      }
+    },
+    {
+      "id": "traditions",
+      "nature": "preference",
+      "name": "Teachings that interest me",
+      "title": "Which teachings or traditions interest you?",
+      "hint": "You do not need to follow any of them. Return shows a teaching only where it has a text checked against its source, so some have nothing yet.",
+      "kind": "many",
+      "weight": 1.5,
+      "uses": "Which voices appear in lessons and in the guide.",
+      "options": [
+        {
+          "id": "multiple",
+          "label": "I explore multiple traditions",
+          "mark": "open"
+        },
+        {
+          "id": "nopreference",
+          "label": "I have no particular preference",
+          "mark": "open"
+        },
+        {
+          "id": "unfamiliar",
+          "label": "I am unfamiliar with these teachings",
+          "mark": "none"
+        },
+        {
+          "id": "without",
+          "label": "I prefer exploring without following a tradition",
+          "mark": "open"
+        },
+        {
+          "id": "gurdjieff",
+          "label": "Gurdjieff and the Fourth Way",
+          "detail": "Inner work in the middle of ordinary life: self-observation and self-remembering.",
+          "group": "Teachers",
+          "facets": [
+            "remembering",
+            "automatic"
+          ]
+        },
+        {
+          "id": "ouspensky",
+          "label": "P. D. Ouspensky",
+          "detail": "Gurdjieff’s student, who wrote about his own attempts to divide attention.",
+          "group": "Teachers",
+          "facets": [
+            "remembering",
+            "focus"
+          ]
+        },
+        {
+          "id": "krishnamurti",
+          "label": "J. Krishnamurti",
+          "detail": "Observation without a method, an authority or a chosen direction.",
+          "group": "Teachers",
+          "facets": [
+            "open",
+            "effort"
+          ]
+        },
+        {
+          "id": "ramana",
+          "label": "Ramana Maharshi",
+          "detail": "Self-enquiry: turning towards the one to whom thoughts appear.",
+          "group": "Teachers",
+          "facets": [
+            "inquiry",
+            "meaning"
+          ]
+        },
+        {
+          "id": "nisargadatta",
+          "label": "Nisargadatta Maharaj",
+          "detail": "Staying with the plain sense that you are.",
+          "group": "Teachers",
+          "facets": [
+            "meaning",
+            "stillness"
+          ]
+        },
+        {
+          "id": "osho",
+          "label": "Osho",
+          "detail": "Talks on many traditions, and active forms of meditation.",
+          "group": "Teachers",
+          "facets": [
+            "open"
+          ]
+        },
+        {
+          "id": "tolle",
+          "label": "Eckhart Tolle",
+          "detail": "A contemporary teacher of attention to the present moment.",
+          "group": "Teachers",
+          "facets": [
+            "body",
+            "thoughts"
+          ]
+        },
+        {
+          "id": "vivekananda",
+          "label": "Swami Vivekananda",
+          "detail": "Vedanta and yoga explained for modern readers.",
+          "group": "Teachers",
+          "facets": [
+            "focus",
+            "meaning"
+          ]
+        },
+        {
+          "id": "aurobindo",
+          "label": "Sri Aurobindo",
+          "detail": "Integral yoga: spiritual change within ordinary life.",
+          "group": "Teachers",
+          "facets": [
+            "meaning",
+            "activity"
+          ]
+        },
+        {
+          "id": "buddhist",
+          "label": "Buddhist mindfulness",
+          "detail": "Knowing body, feelings, mind and experience as they are.",
+          "group": "Traditions",
+          "facets": [
+            "body",
+            "emotions"
+          ]
+        },
+        {
+          "id": "vipassana",
+          "label": "Vipassana",
+          "detail": "Insight practice. In the best-known courses, observing sensations without reacting.",
+          "group": "Traditions",
+          "facets": [
+            "body",
+            "change"
+          ]
+        },
+        {
+          "id": "zen",
+          "label": "Zen Buddhism",
+          "detail": "Sitting itself as the practice, without chasing or refusing thoughts.",
+          "group": "Traditions",
+          "facets": [
+            "sitting",
+            "open"
+          ]
+        },
+        {
+          "id": "advaita",
+          "label": "Advaita Vedanta",
+          "detail": "The teaching that the self is not separate from the ground of everything.",
+          "group": "Traditions",
+          "facets": [
+            "meaning",
+            "inquiry"
+          ]
+        },
+        {
+          "id": "yoga",
+          "label": "Yoga and Patanjali",
+          "detail": "Steady practice and letting go, so that the mind settles.",
+          "group": "Traditions",
+          "facets": [
+            "focus",
+            "breath"
+          ]
+        },
+        {
+          "id": "taoism",
+          "label": "Taoism",
+          "detail": "Acting without forcing, in step with how things move.",
+          "group": "Traditions",
+          "facets": [
+            "effort",
+            "activity"
+          ]
+        },
+        {
+          "id": "sufism",
+          "label": "Sufism",
+          "detail": "The inward path in Islam, with remembrance at its centre.",
+          "group": "Traditions",
+          "facets": [
+            "meaning",
+            "stillness"
+          ]
+        },
+        {
+          "id": "bhakti",
+          "label": "Bhakti and devotional traditions",
+          "detail": "Love and devotion as the way.",
+          "group": "Traditions",
+          "facets": [
+            "people",
+            "meaning"
+          ]
+        },
+        {
+          "id": "psychology",
+          "label": "Contemporary psychology and neuroscience",
+          "detail": "What research can and cannot say about attention and meditation.",
+          "group": "Contemporary approaches",
+          "facets": [
+            "thoughts",
+            "beliefs"
+          ]
+        },
+        {
+          "id": "secular",
+          "label": "Contemporary secular mindfulness",
+          "detail": "Mindfulness taught without religious language.",
+          "group": "Contemporary approaches",
+          "facets": [
+            "body",
+            "breath"
+          ]
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "Is there a teacher, book, tradition or approach you would like to include?",
+        "placeholder": "A name or a title is enough."
+      }
+    },
+    {
+      "id": "relation",
+      "nature": "preference",
+      "name": "My relationship with teachings",
+      "title": "How would you describe your relationship with spiritual teachings?",
+      "hint": "Choose any.",
+      "kind": "many",
+      "first": 7,
+      "weight": 1,
+      "uses": "Whether teachers are named, and how much is explained.",
+      "options": [
+        {
+          "id": "first",
+          "label": "I am discovering them for the first time",
+          "mark": "none"
+        },
+        {
+          "id": "intellect",
+          "label": "I enjoy understanding them intellectually",
+          "facets": [
+            "beliefs",
+            "meaning"
+          ]
+        },
+        {
+          "id": "practical",
+          "label": "I am interested in practical application",
+          "facets": [
+            "activity",
+            "remembering"
+          ]
+        },
+        {
+          "id": "one",
+          "label": "I follow a particular tradition",
+          "facets": [
+            "sitting",
+            "focus"
+          ]
+        },
+        {
+          "id": "many",
+          "label": "I learn from multiple traditions",
+          "facets": [
+            "open",
+            "inquiry"
+          ]
+        },
+        {
+          "id": "question",
+          "label": "I question established teachings",
+          "facets": [
+            "beliefs",
+            "inquiry"
+          ]
+        },
+        {
+          "id": "direct",
+          "label": "I prefer direct observation over explanations",
+          "facets": [
+            "body",
+            "open"
+          ]
+        },
+        {
+          "id": "compare",
+          "label": "I am interested in comparing different perspectives",
+          "facets": [
+            "effort",
+            "beliefs"
+          ]
+        },
+        {
+          "id": "nobelief",
+          "label": "I am open to exploring without adopting beliefs",
+          "facets": [
+            "open",
+            "body"
+          ]
+        },
+        {
+          "id": "plain",
+          "label": "I prefer an approach without spiritual terminology",
+          "facets": [
+            "body",
+            "activity"
+          ]
+        },
+        {
+          "id": "unsure",
+          "label": "I’m unsure",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "How would you put it?",
+        "placeholder": "I grew up with one and left it, and I am still interested."
+      }
+    },
+    {
+      "id": "bring",
+      "nature": "intention",
+      "name": "What I want to bring into life",
+      "title": "What would you most like to bring into everyday life?",
+      "hint": "Choose what feels meaningful at this point in your life, up to three.",
+      "kind": "many",
+      "max": 3,
+      "first": 7,
+      "weight": 2,
+      "uses": "The evening reflection and your longer intention. It never becomes a target.",
+      "options": [
+        {
+          "id": "awareness",
+          "label": "Greater awareness",
+          "facets": [
+            "remembering"
+          ]
+        },
+        {
+          "id": "stillness",
+          "label": "Inner stillness",
+          "facets": [
+            "stillness"
+          ]
+        },
+        {
+          "id": "clarity",
+          "label": "Clarity of perception",
+          "facets": [
+            "open",
+            "body"
+          ]
+        },
+        {
+          "id": "freedom",
+          "label": "Freedom from automatic reactions",
+          "facets": [
+            "automatic"
+          ]
+        },
+        {
+          "id": "understanding",
+          "label": "Understanding of myself",
+          "facets": [
+            "reflection",
+            "beliefs"
+          ]
+        },
+        {
+          "id": "sensitivity",
+          "label": "Greater sensitivity to others",
+          "facets": [
+            "people"
+          ]
+        },
+        {
+          "id": "activities",
+          "label": "Awareness during ordinary activities",
+          "facets": [
+            "activity"
+          ]
+        },
+        {
+          "id": "consistency",
+          "label": "Consistency in practice",
+          "facets": [
+            "sitting"
+          ]
+        },
+        {
+          "id": "nonjudging",
+          "label": "The ability to observe without judgement",
+          "facets": [
+            "automatic",
+            "open"
+          ]
+        },
+        {
+          "id": "consciousness",
+          "label": "A deeper understanding of consciousness",
+          "facets": [
+            "meaning",
+            "open"
+          ]
+        },
+        {
+          "id": "conditioning",
+          "label": "Freedom from psychological conditioning",
+          "facets": [
+            "beliefs"
+          ]
+        },
+        {
+          "id": "emotional",
+          "label": "Greater emotional understanding",
+          "facets": [
+            "emotions"
+          ]
+        },
+        {
+          "id": "connection",
+          "label": "A sense of connection with life",
+          "facets": [
+            "body",
+            "people"
+          ]
+        },
+        {
+          "id": "listening",
+          "label": "Greater attention while listening",
+          "facets": [
+            "people"
+          ],
+          "practices": [
+            "remember-listening"
+          ]
+        },
+        {
+          "id": "remember",
+          "label": "The ability to remember myself more often",
+          "facets": [
+            "remembering"
+          ],
+          "practices": [
+            "self-remembering"
+          ]
+        },
+        {
+          "id": "discover",
+          "label": "I would like to discover this myself",
+          "mark": "open"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "any",
+        "label": "What would this look like in your everyday life?",
+        "placeholder": "Optional. For example: I would hear my daughter to the end."
+      }
+    },
+    {
+      "id": "learn",
+      "nature": "preference",
+      "name": "How I like to learn",
+      "title": "How do you prefer to learn and explore?",
+      "hint": "Choose any.",
+      "kind": "many",
+      "first": 7,
+      "weight": 1,
+      "uses": "Which practices come first, and whether lessons open by themselves.",
+      "options": [
+        {
+          "id": "direct",
+          "label": "Through direct experience",
+          "facets": [
+            "body",
+            "activity"
+          ]
+        },
+        {
+          "id": "short",
+          "label": "Through short practical exercises",
+          "facets": [
+            "activity",
+            "focus"
+          ]
+        },
+        {
+          "id": "guided",
+          "label": "Through guided meditation",
+          "facets": [
+            "breath",
+            "body"
+          ]
+        },
+        {
+          "id": "silence",
+          "label": "Through silence and observation",
+          "facets": [
+            "stillness",
+            "open"
+          ]
+        },
+        {
+          "id": "questions",
+          "label": "Through questions and self-inquiry",
+          "facets": [
+            "inquiry"
+          ]
+        },
+        {
+          "id": "teachings",
+          "label": "Through spiritual teachings",
+          "facets": [
+            "meaning"
+          ]
+        },
+        {
+          "id": "combination",
+          "label": "Through a combination of approaches",
+          "mark": "open"
+        },
+        {
+          "id": "examples",
+          "label": "Through real-life examples",
+          "facets": [
+            "people",
+            "activity"
+          ]
+        },
+        {
+          "id": "reading",
+          "label": "Through reading",
+          "facets": [
+            "beliefs"
+          ]
+        },
+        {
+          "id": "listening",
+          "label": "Through listening",
+          "facets": [
+            "sound"
+          ]
+        },
+        {
+          "id": "writing",
+          "label": "Through journalling and reflection",
+          "facets": [
+            "reflection"
+          ]
+        },
+        {
+          "id": "perspectives",
+          "label": "Through understanding different perspectives",
+          "facets": [
+            "effort",
+            "beliefs"
+          ]
+        },
+        {
+          "id": "science",
+          "label": "Through scientific and psychological explanations",
+          "facets": [
+            "thoughts",
+            "beliefs"
+          ]
+        },
+        {
+          "id": "discover",
+          "label": "I would like to discover what works for me",
+          "mark": "open"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "How do you learn best?",
+        "placeholder": "By trying it badly a few times first."
+      }
+    },
+    {
+      "id": "support",
+      "nature": "preference",
+      "name": "How Return can support me",
+      "title": "How would you like Return to support your exploration?",
+      "hint": "Choose any.",
+      "kind": "many",
+      "first": 7,
+      "weight": 1,
+      "uses": "What kind of practice comes first, and how often Return asks you something.",
+      "options": [
+        {
+          "id": "remind",
+          "label": "Remind me to become aware throughout the day",
+          "facets": [
+            "remembering"
+          ]
+        },
+        {
+          "id": "establish",
+          "label": "Help me establish a meditation practice",
+          "facets": [
+            "sitting"
+          ]
+        },
+        {
+          "id": "introduce",
+          "label": "Introduce me to different techniques",
+          "mark": "open"
+        },
+        {
+          "id": "patterns",
+          "label": "Help me recognise recurring patterns",
+          "facets": [
+            "automatic",
+            "reflection"
+          ]
+        },
+        {
+          "id": "investigate",
+          "label": "Help me investigate my thoughts and reactions",
+          "facets": [
+            "thoughts",
+            "inquiry"
+          ]
+        },
+        {
+          "id": "ask",
+          "label": "Ask questions that encourage self-observation",
+          "facets": [
+            "automatic",
+            "inquiry"
+          ]
+        },
+        {
+          "id": "space",
+          "label": "Give me space to explore independently",
+          "facets": [
+            "open"
+          ]
+        },
+        {
+          "id": "connect",
+          "label": "Connect my experiences over time",
+          "facets": [
+            "reflection"
+          ]
+        },
+        {
+          "id": "teachings",
+          "label": "Introduce relevant spiritual teachings",
+          "facets": [
+            "meaning"
+          ]
+        },
+        {
+          "id": "challenge",
+          "label": "Challenge my assumptions respectfully",
+          "facets": [
+            "beliefs"
+          ]
+        },
+        {
+          "id": "apply",
+          "label": "Help me apply what I understand intellectually",
+          "facets": [
+            "activity"
+          ]
+        },
+        {
+          "id": "less",
+          "label": "Help me gradually depend less on reminders",
+          "facets": [
+            "remembering"
+          ]
+        },
+        {
+          "id": "adapt",
+          "label": "Adapt based on my experiences",
+          "mark": "open"
+        },
+        {
+          "id": "unsure",
+          "label": "I’m not sure yet",
+          "mark": "unsure"
+        },
+        {
+          "id": "own",
+          "label": "Something else",
+          "mark": "own"
+        }
+      ],
+      "write": {
+        "when": "own",
+        "label": "Is there anything specific you would like Return to help you explore?",
+        "placeholder": "What happens in me when I am praised."
+      }
+    },
+    {
+      "id": "discovery",
+      "nature": "preference",
+      "name": "Discovering new perspectives",
+      "title": "How would you prefer to discover new perspectives?",
+      "hint": "Sometimes an unfamiliar idea can reveal something we would never have thought to look for.",
+      "kind": "one",
+      "weight": 0,
+      "uses": "How often practices, lessons and the guide step outside what you chose.",
+      "options": [
+        {
+          "id": "wide",
+          "label": "Wide",
+          "detail": "Recommended. Your interests, and often something unfamiliar that may challenge or inspire you."
+        },
+        {
+          "id": "balanced",
+          "label": "Balanced",
+          "detail": "Mostly your interests, and now and then a different approach."
+        },
+        {
+          "id": "focused",
+          "label": "Focused",
+          "detail": "Close to your intentions, preferred practices and spiritual interests."
+        },
+        {
+          "id": "open",
+          "label": "Open discovery",
+          "detail": "Freely across everything, without giving your choices priority."
+        },
+        {
+          "id": "choose",
+          "label": "Let me choose each time",
+          "detail": "Three directions each day. You pick one."
+        }
+      ]
+    },
+    {
+      "id": "anything",
+      "nature": "intention",
+      "name": "In my own words",
+      "title": "Is there anything else you would like Return to understand about you?",
+      "hint": "Something you are exploring, curious about or hoping to discover. It stays on this phone and gently shapes suggestions.",
+      "kind": "text",
+      "weight": 2,
+      "uses": "It gently shapes suggestions. The guide remembers it only if you say so.",
+      "options": [],
+      "write": {
+        "when": "any",
+        "label": "In your own words",
+        "placeholder": "I understand many spiritual teachings intellectually but find it difficult to live them."
+      }
+    }
+  ],
+  "situations": [
+    {
+      "id": "meditation",
+      "title": "Sitting, breath and body",
+      "practiceIds": [
+        "silent-sitting",
+        "thought-observation",
+        "body-scan",
+        "sound-silence",
+        "breathing",
+        "stillness",
+        "visualization",
+        "open-awareness"
+      ]
+    },
+    {
+      "id": "attention",
+      "title": "Attention",
+      "practiceIds": [
+        "divided-attention",
+        "self-remembering",
+        "present-sensations",
+        "attention-anchor",
+        "attention-switch",
+        "wide-view"
+      ]
+    },
+    {
+      "id": "daily_life",
+      "title": "Ordinary moments",
+      "practiceIds": [
+        "urge-to-interrupt",
+        "door-anchor",
+        "next-action",
+        "walking",
+        "eating",
+        "quiet-time",
+        "remember-listening"
+      ]
+    },
+    {
+      "id": "inquiry",
+      "title": "Looking closely",
+      "practiceIds": [
+        "effort-non-forcing",
+        "belief-investigation",
+        "self-observation",
+        "contemplation",
+        "fear-tree",
+        "competing-needs",
+        "self-enquiry",
+        "feeling-place",
+        "impermanence"
+      ]
+    },
+    {
+      "id": "daily_rhythm",
+      "title": "Morning and evening",
+      "practiceIds": [
+        "morning-intention",
+        "evening-review",
+        "gratitude",
+        "dream-note"
+      ]
+    },
+    {
+      "id": "habits",
+      "title": "Everyday reactions",
+      "practiceIds": [
+        "after-send",
+        "urge-observation",
+        "boredom",
+        "intention-before-opening",
+        "habit-reconstruction",
+        "impulse-pause"
+      ]
+    },
+    {
+      "id": "onboarding",
+      "title": "First practices",
+      "practiceIds": [
+        "first-reading"
+      ]
+    },
+    {
+      "id": "map_and_ai",
+      "title": "Looking at the map",
+      "practiceIds": [
+        "counterexample"
+      ]
+    }
+  ],
+  "facets": {
+    "remembering": "Remembering yourself",
+    "automatic": "What happens by itself",
+    "activity": "Ordinary activities",
+    "people": "Being with other people",
+    "thoughts": "Thoughts",
+    "emotions": "Emotions",
+    "body": "The body and the senses",
+    "breath": "The breath",
+    "sound": "Sound and silence",
+    "stillness": "Stillness",
+    "open": "Open awareness",
+    "effort": "Effort and letting be",
+    "focus": "Staying with one thing",
+    "inquiry": "Questions to look into",
+    "beliefs": "Beliefs and conditioning",
+    "meaning": "Meaning and the self",
+    "change": "What passes",
+    "sitting": "Sitting practice",
+    "rest": "Rest",
+    "impulse": "The wish to move or switch",
+    "reflection": "Looking back",
+    "postponing": "Putting things off",
+    "phone": "The phone"
+  },
+  "practiceFacets": {
+    "first-reading": [
+      "remembering",
+      "activity"
+    ],
+    "silent-sitting": [
+      "sitting",
+      "stillness",
+      "thoughts"
+    ],
+    "after-send": [
+      "phone"
+    ],
+    "intention-before-opening": [
+      "phone"
+    ],
+    "boredom": [
+      "phone",
+      "impulse"
+    ],
+    "quiet-time": [
+      "phone",
+      "stillness"
+    ],
+    "urge-observation": [
+      "impulse",
+      "emotions"
+    ],
+    "habit-reconstruction": [
+      "automatic",
+      "reflection"
+    ],
+    "impulse-pause": [
+      "people",
+      "impulse"
+    ],
+    "effort-non-forcing": [
+      "effort",
+      "focus"
+    ],
+    "urge-to-interrupt": [
+      "people",
+      "automatic"
+    ],
+    "door-anchor": [
+      "remembering",
+      "activity",
+      "automatic"
+    ],
+    "next-action": [
+      "postponing"
+    ],
+    "morning-intention": [
+      "reflection",
+      "activity"
+    ],
+    "evening-review": [
+      "reflection"
+    ],
+    "thought-observation": [
+      "thoughts"
+    ],
+    "body-scan": [
+      "body",
+      "sitting"
+    ],
+    "divided-attention": [
+      "remembering",
+      "focus"
+    ],
+    "belief-investigation": [
+      "beliefs",
+      "inquiry"
+    ],
+    "sound-silence": [
+      "sound",
+      "stillness",
+      "rest"
+    ],
+    "breathing": [
+      "breath",
+      "focus",
+      "sitting"
+    ],
+    "stillness": [
+      "stillness",
+      "impulse",
+      "body"
+    ],
+    "walking": [
+      "activity",
+      "body",
+      "rest"
+    ],
+    "eating": [
+      "activity",
+      "automatic"
+    ],
+    "visualization": [
+      "rest",
+      "stillness"
+    ],
+    "attention-anchor": [
+      "focus"
+    ],
+    "attention-switch": [
+      "focus",
+      "body",
+      "sound"
+    ],
+    "wide-view": [
+      "open",
+      "body"
+    ],
+    "fear-tree": [
+      "emotions",
+      "thoughts"
+    ],
+    "competing-needs": [
+      "beliefs",
+      "emotions"
+    ],
+    "self-enquiry": [
+      "meaning",
+      "inquiry"
+    ],
+    "feeling-place": [
+      "emotions",
+      "body"
+    ],
+    "impermanence": [
+      "change",
+      "meaning"
+    ],
+    "gratitude": [
+      "people",
+      "reflection"
+    ],
+    "self-remembering": [
+      "remembering",
+      "activity",
+      "effort"
+    ],
+    "present-sensations": [
+      "body",
+      "sound",
+      "activity"
+    ],
+    "open-awareness": [
+      "open",
+      "sitting",
+      "stillness"
+    ],
+    "remember-listening": [
+      "remembering",
+      "people"
+    ],
+    "self-observation": [
+      "automatic",
+      "emotions",
+      "reflection"
+    ],
+    "contemplation": [
+      "meaning",
+      "inquiry"
+    ]
+  }
+}
