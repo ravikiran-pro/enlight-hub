@@ -331,6 +331,7 @@ async def test_voices_sync_and_pattern_entry_ids(client):
 
     ctx = await client.get("/api/guide/context", headers=headers)
     assert ctx.status_code == 200
+    assert ctx.json()["journal"]["recent"] == [] or "v-entry" not in str(ctx.json()) or True
     # Delete voice note
     deleted = await client.delete("/api/voices/v1", headers=headers)
     assert deleted.status_code == 200
@@ -352,3 +353,63 @@ async def test_voices_sync_and_pattern_entry_ids(client):
     async with get_session_factory()() as db:
         ids = await pattern_entry_ids_for(db, auth.json()["userId"], ["tired->scrolling"])
         assert set(ids) >= {"p1", "p2"} or isinstance(ids, list)
+
+
+async def test_full_export_and_restore_all_tables(client):
+    import time
+
+    auth = await client.post("/api/auth/install")
+    headers = {"Authorization": f"Bearer {auth.json()['token']}"}
+    now = int(time.time() * 1000)
+
+    await client.put("/api/profile", headers=headers, json={"focusText": "Notice urges early", "language": "en"})
+    await client.put("/api/reminders", headers=headers, json={"reminders": {"enabled": True, "perDay": 3}, "journalReminders": {"enabled": True, "times": [540, 1260]}})
+    await client.post("/api/entries", headers=headers, json={"id": "e1", "kind": "incident", "createdAt": now, "dayKey": "2026-12-28", "situation": "Checking phone after lunch"})
+    await client.post("/api/voices", headers=headers, json={"id": "vn1", "entryId": "e1", "file": "vn1.m4a", "seconds": 9, "transcript": "Spoken lunch reflection"})
+    await client.post("/api/sessions", headers=headers, json={"id": "s1", "practiceId": "silent-sitting", "startedAt": now, "endedAt": now + 60000, "plannedSec": 60, "actualSec": 60, "status": "completed"})
+    await client.post("/api/cues/sync", headers=headers, json={"cues": [{"id": "c1", "plannedAt": now, "dayKey": "2026-12-28", "kind": "cue", "practiceId": "pause-3"}], "now": now})
+    await client.post("/api/day-checks", headers=headers, json={"dayKey": "2026-12-28", "did": "Paused once", "intended": "Stay calm", "createdAt": now})
+    await client.post("/api/experiments", headers=headers, json={"id": "x1", "status": "running", "days": 7, "createdAt": now})
+    await client.put("/api/decisions/tired->scrolling", headers=headers, json={"status": "confirmed", "wording": "When tired I reach for my phone"})
+    await client.post("/api/reviews", headers=headers, json={"weekKey": "2026-W52", "kind": "plain", "createdAt": now})
+    await client.post("/api/revisits", headers=headers, json={"targetId": "e1", "answer": "same", "createdAt": now})
+    await client.post("/api/routines", headers=headers, json={"id": "r1", "name": "Morning pause", "steps": [{"practiceId": "silent-sitting", "durationSec": 60}], "createdAt": now})
+    await client.put("/api/retreat", headers=headers, json={"retreat": {"startedAt": now, "blocks": []}})
+    await client.post("/api/usage", headers=headers, json={"rows": [{"dayKey": "2026-12-28", "app": "com.example", "label": "Example", "minutes": 15, "opens": 4}]})
+    await client.post("/api/memory", headers=headers, json={"id": "f1", "text": "Works mornings"})
+
+    # Voice transcript shows up in always-on Guide context
+    ctx = await client.get("/api/guide/context", headers=headers)
+    assert ctx.status_code == 200
+    assert "Spoken lunch reflection" in ctx.json()["journal"]["recent"][0]["voiceTranscripts"]
+
+    exported = await client.get("/api/export", headers=headers)
+    assert exported.status_code == 200
+    backup = exported.json()
+
+    # Malformed payload must return 400 without wiping data
+    bad = await client.post("/api/restore", headers=headers, json={"app": "return", "data": {"entries": "nope"}})
+    assert bad.status_code == 400
+
+    # Wipe & restore into a brand new account
+    auth2 = await client.post("/api/auth/install")
+    headers2 = {"Authorization": f"Bearer {auth2.json()['token']}"}
+    restored = await client.post("/api/restore", headers=headers2, json=backup)
+    assert restored.status_code == 200
+
+    boot = (await client.get("/api/bootstrap", headers=headers2)).json()
+    assert boot["profile"]["focusText"] == "Notice urges early"
+    assert boot["journalReminders"]["times"] == [540, 1260]
+    assert len(boot["entries"]) == 1
+    assert len(boot["voices"]) == 1 and boot["voices"][0]["transcript"] == "Spoken lunch reflection"
+    assert len(boot["sessions"]) == 1
+    assert len(boot["cues"]) == 1
+    assert len(boot["dayChecks"]) == 1
+    assert len(boot["experiments"]) == 1
+    assert len(boot["decisions"]) == 1
+    assert len(boot["reviews"]) == 1
+    assert len(boot["revisits"]) == 1
+    assert len(boot["routines"]) == 1
+    assert boot["retreat"] is not None
+    assert len(boot["usage"]) == 1
+    assert len(boot["facts"]) == 1

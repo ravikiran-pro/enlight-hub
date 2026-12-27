@@ -27,6 +27,8 @@ services:
         fromDatabase:
           name: return-db
           property: connectionString
+      - key: RETURN_DB_SCHEMA
+        value: return_app
       - key: XAI_API_KEY
         sync: false
       - key: HF_TOKEN

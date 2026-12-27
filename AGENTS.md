@@ -39,3 +39,14 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Backend Database Schema Isolation (`Rquest-db-2`)
+
+Return's Python FastAPI backend (`backend/`) shares the Render PostgreSQL instance `Rquest-db-2` (`dpg-dcghadjl550s73f3jjrg-a`, `free` tier) with another project during early testing.
+
+- **ALWAYS use the isolated schema `return_app`** (configured via `RETURN_DB_SCHEMA=return_app`).
+- **NEVER create, alter, drop, or migrate any table inside `public` or `catalog`.** Those schemas belong to the existing project.
+- Alembic lives in `backend/alembic/` and pins `version_table_schema = return_app` so even `alembic_version` stays inside `return_app`.
+- Every millisecond timestamp column must use `BigInteger` (never 32-bit `Integer`).
+- `pgvector` (`vector(384)`) is used for lesson and journal entry embeddings via the Hugging Face Inference API (`HF_TOKEN`, model `intfloat/multilingual-e5-small`).
+

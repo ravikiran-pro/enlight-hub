@@ -4,6 +4,7 @@ from typing import Any
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     Float,
     ForeignKey,
@@ -52,8 +53,8 @@ class User(Base):
     identifier: Mapped[str | None] = mapped_column(String(160), unique=True, index=True, nullable=True)
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
     # Kept nullable for future OTP verification.
-    verified_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    created_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    verified_at: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class ProfileRow(Base):
@@ -61,7 +62,7 @@ class ProfileRow(Base):
 
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
-    updated_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    updated_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class RemindersRow(Base):
@@ -70,7 +71,7 @@ class RemindersRow(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     journal_reminders: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
-    updated_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    updated_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class LessonRow(Base):
@@ -92,7 +93,7 @@ class LessonRow(Base):
     compared_on: Mapped[str | None] = mapped_column(String(32), nullable=True)
     # NULL keeps named-teacher drafts hidden from users and the AI Guide.
     approved_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
-    approved_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    approved_at: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     embedding: Mapped[list[float] | None] = mapped_column(EmbeddingVector(), nullable=True)
 
 
@@ -102,7 +103,7 @@ class EntryRow(Base):
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     kind: Mapped[str] = mapped_column(String(32), nullable=False)
-    created_at: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
     day_key: Mapped[str] = mapped_column(String(16), index=True, nullable=False)
     situation: Mapped[str] = mapped_column(Text, default="", nullable=False)
     feeling: Mapped[str] = mapped_column(Text, default="", nullable=False)
@@ -125,7 +126,7 @@ class EntryRow(Base):
     muted_tags: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     body_marks: Mapped[dict[str, str]] = mapped_column(JSON, default=dict, nullable=False)
     part_order: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
-    edited_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    edited_at: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     embedding: Mapped[list[float] | None] = mapped_column(EmbeddingVector(), nullable=True)
 
 
@@ -138,7 +139,7 @@ class VoiceNoteRow(Base):
     file: Mapped[str] = mapped_column(String(255), nullable=False)
     seconds: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     transcript: Mapped[str] = mapped_column(Text, default="", nullable=False)
-    created_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class SessionRow(Base):
@@ -147,8 +148,8 @@ class SessionRow(Base):
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     practice_id: Mapped[str] = mapped_column(String(128), nullable=False)
-    started_at: Mapped[int] = mapped_column(Integer, nullable=False)
-    ended_at: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
+    started_at: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    ended_at: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
     planned_sec: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     actual_sec: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False)
@@ -172,12 +173,12 @@ class CueEventRow(Base):
 
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
-    planned_at: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
+    planned_at: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
     day_key: Mapped[str] = mapped_column(String(16), nullable=False)
     kind: Mapped[str] = mapped_column(String(32), nullable=False)
     practice_id: Mapped[str] = mapped_column(String(128), nullable=False)
     answer: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    answered_at: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    answered_at: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
 
 
 class DayCheckRow(Base):
@@ -188,7 +189,7 @@ class DayCheckRow(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     day_key: Mapped[str] = mapped_column(String(16), nullable=False)
     data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
-    created_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class ExperimentRow(Base):
@@ -197,7 +198,7 @@ class ExperimentRow(Base):
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
-    created_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class DecisionRow(Base):
@@ -211,7 +212,7 @@ class DecisionRow(Base):
     wording: Mapped[str] = mapped_column(Text, default="", nullable=False)
     exception_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     first_moment: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    updated_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    updated_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class ReviewViewRow(Base):
@@ -222,7 +223,7 @@ class ReviewViewRow(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     week_key: Mapped[str] = mapped_column(String(32), nullable=False)
     data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
-    created_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class RevisitRow(Base):
@@ -233,7 +234,7 @@ class RevisitRow(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     target_id: Mapped[str] = mapped_column(String(128), nullable=False)
     data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
-    created_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class RoutineRow(Base):
@@ -243,7 +244,7 @@ class RoutineRow(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     steps: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
-    created_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class UsageRow(Base):
@@ -264,7 +265,7 @@ class RetreatRow(Base):
 
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     data: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
-    updated_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    updated_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class MessageRow(Base):
@@ -274,7 +275,7 @@ class MessageRow(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     role: Mapped[str] = mapped_column(String(16), nullable=False)  # 'user' | 'companion'
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    created_at: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, index=True, nullable=False)
     source_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     entry_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     suggested_action: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
@@ -287,7 +288,7 @@ class MemoryFactRow(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     text: Mapped[str] = mapped_column(String(300), nullable=False)
     source: Mapped[str] = mapped_column(String(16), default="user", nullable=False)  # 'user' | 'ai'
-    created_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class SpendLedgerRow(Base):
@@ -315,7 +316,7 @@ class CircleRow(Base):
     name: Mapped[str] = mapped_column(String(80), nullable=False)
     code: Mapped[str] = mapped_column(String(32), unique=True, index=True, nullable=False)
     owner_user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    created_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class CircleMemberRow(Base):
@@ -329,7 +330,7 @@ class CircleMemberRow(Base):
     alias: Mapped[str] = mapped_column(String(40), nullable=False)
     phrase: Mapped[str] = mapped_column(String(80), default="", nullable=False)
     blocked_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
-    joined_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    joined_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class CircleShareRow(Base):
@@ -341,7 +342,7 @@ class CircleShareRow(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
     day_key: Mapped[str] = mapped_column(String(16), nullable=False)
     count: Mapped[int] = mapped_column(Integer, nullable=False)
-    created_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
 class CircleReportRow(Base):
@@ -353,4 +354,4 @@ class CircleReportRow(Base):
     target_member_id: Mapped[str] = mapped_column(String(64), nullable=False)
     alias: Mapped[str] = mapped_column(String(40), default="", nullable=False)
     day: Mapped[str] = mapped_column(String(10), nullable=False)
-    created_at: Mapped[int] = mapped_column(Integer, default=now_ms, nullable=False)
+    created_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)

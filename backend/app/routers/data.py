@@ -566,25 +566,234 @@ async def restore_data(body: dict[str, Any], user: User = Depends(get_current_us
     if body.get("app") != "return" or not isinstance(body.get("data"), dict):
         raise HTTPException(status_code=400, detail={"error": "invalid_backup"})
     payload = body["data"]
-    for key in ("entries", "sessions", "decisions", "facts", "routines"):
+    list_keys = (
+        "entries",
+        "sessions",
+        "decisions",
+        "dayChecks",
+        "cues",
+        "experiments",
+        "reviews",
+        "revisits",
+        "routines",
+        "usage",
+        "facts",
+        "voices",
+        "messages",
+    )
+    for key in list_keys:
         if key in payload and not isinstance(payload[key], list):
             raise HTTPException(status_code=400, detail={"error": f"bad_{key}"})
+    for key in ("profile", "reminders", "journalReminders"):
+        if key in payload and payload[key] is not None and not isinstance(payload[key], dict):
+            raise HTTPException(status_code=400, detail={"error": f"bad_{key}"})
+    if "retreat" in payload and payload["retreat"] is not None and not isinstance(payload["retreat"], dict):
+        raise HTTPException(status_code=400, detail={"error": "bad_retreat"})
 
-    # Clear user rows atomically within the transaction before inserting.
-    for model in (EntryRow, SessionRow, DecisionRow, MemoryFactRow, RoutineRow, MessageRow):
+    # Clear all user-owned rows atomically inside this transaction before inserting.
+    for model in (
+        VoiceNoteRow,
+        EntryRow,
+        SessionRow,
+        CueEventRow,
+        DayCheckRow,
+        ExperimentRow,
+        DecisionRow,
+        ReviewViewRow,
+        RevisitRow,
+        RoutineRow,
+        UsageRow,
+        RetreatRow,
+        MemoryFactRow,
+        MessageRow,
+    ):
         await db.execute(delete(model).where(model.user_id == user.id))
 
     if isinstance(payload.get("profile"), dict):
         prof = (await db.execute(select(ProfileRow).where(ProfileRow.user_id == user.id))).scalar_one_or_none()
+        merged_prof = {**DEFAULT_PROFILE, **payload["profile"]}
         if prof:
-            prof.data = {**DEFAULT_PROFILE, **payload["profile"]}
+            prof.data = merged_prof
+            prof.updated_at = now_ms()
+        else:
+            db.add(ProfileRow(user_id=user.id, data=merged_prof, updated_at=now_ms()))
+
+    if isinstance(payload.get("reminders"), dict) or isinstance(payload.get("journalReminders"), dict):
+        rem = (await db.execute(select(RemindersRow).where(RemindersRow.user_id == user.id))).scalar_one_or_none()
+        merged_rem = {**DEFAULT_REMINDERS, **(payload.get("reminders") or {})}
+        merged_jr = {**DEFAULT_JOURNAL_REMINDERS, **(payload.get("journalReminders") or {})}
+        if rem:
+            rem.data = merged_rem
+            rem.journal_reminders = merged_jr
+            rem.updated_at = now_ms()
+        else:
+            db.add(RemindersRow(user_id=user.id, data=merged_rem, journal_reminders=merged_jr, updated_at=now_ms()))
+
+    async def _safe_id(model: Any, raw_id: str, prefix: str) -> str:
+        taken = (await db.execute(select(model.id).where(model.id == raw_id))).scalar_one_or_none()
+        return f"{prefix}-{uuid.uuid4().hex[:12]}" if taken is not None else raw_id
+
+    entry_id_map: dict[str, str] = {}
     for e in payload.get("entries", []):
         if isinstance(e, dict) and e.get("id"):
-            r = EntryRow(id=str(e["id"]), user_id=user.id, kind="incident", created_at=now_ms(), day_key="")
-            _apply_entry(r, e)
+            orig_eid = str(e["id"])
+            eid = await _safe_id(EntryRow, orig_eid, "e")
+            r = EntryRow(id=eid, user_id=user.id, kind="incident", created_at=now_ms(), day_key="")
+            _apply_entry(r, {**e, "id": eid})
             db.add(r)
+            entry_id_map[orig_eid] = eid
+
+    for v in payload.get("voices", []):
+        orig_eid = str(v.get("entryId") or "") if isinstance(v, dict) else ""
+        if isinstance(v, dict) and v.get("id") and orig_eid in entry_id_map:
+            vid = await _safe_id(VoiceNoteRow, str(v["id"]), "v")
+            db.add(
+                VoiceNoteRow(
+                    id=vid,
+                    user_id=user.id,
+                    entry_id=entry_id_map[orig_eid],
+                    file=str(v.get("file") or ""),
+                    seconds=int(v.get("seconds") or 0),
+                    transcript=str(v.get("transcript") or ""),
+                    created_at=int(v.get("createdAt") or now_ms()),
+                )
+            )
+
+    for s in payload.get("sessions", []):
+        if isinstance(s, dict) and s.get("id"):
+            sid = await _safe_id(SessionRow, str(s["id"]), "s")
+            db.add(
+                SessionRow(
+                    id=sid,
+                    user_id=user.id,
+                    practice_id=str(s.get("practiceId") or ""),
+                    started_at=int(s.get("startedAt") or now_ms()),
+                    ended_at=int(s.get("endedAt") or now_ms()),
+                    planned_sec=int(s.get("plannedSec") or 0),
+                    actual_sec=int(s.get("actualSec") or 0),
+                    status=str(s.get("status") or "completed"),
+                    note=str(s.get("note") or ""),
+                    star=bool(s.get("star", False)),
+                    urge_before=s.get("urgeBefore"),
+                    urge_after=s.get("urgeAfter"),
+                    stop_reason=s.get("stopReason"),
+                    taps=int(s.get("taps") or 0),
+                    labels=list(s.get("labels") or []),
+                    carried=s.get("carried"),
+                    approach=s.get("approach"),
+                    strain=s.get("strain"),
+                    feeling_before=str(s.get("feelingBefore") or ""),
+                    feeling_after=str(s.get("feelingAfter") or ""),
+                    in_map=bool(s.get("inMap", True)),
+                )
+            )
+
+    for c in payload.get("cues", []):
+        if isinstance(c, dict) and c.get("id"):
+            cid = await _safe_id(CueEventRow, str(c["id"]), "c")
+            db.add(
+                CueEventRow(
+                    id=cid,
+                    user_id=user.id,
+                    planned_at=int(c.get("plannedAt") or now_ms()),
+                    day_key=str(c.get("dayKey") or ""),
+                    kind=str(c.get("kind") or "cue"),
+                    practice_id=str(c.get("practiceId") or ""),
+                    answer=c.get("answer"),
+                    answered_at=int(c["answeredAt"]) if c.get("answeredAt") is not None else None,
+                )
+            )
+
+    for d in payload.get("dayChecks", []):
+        if isinstance(d, dict) and d.get("dayKey"):
+            db.add(DayCheckRow(user_id=user.id, day_key=str(d["dayKey"]), data=d, created_at=int(d.get("createdAt") or now_ms())))
+
+    for x in payload.get("experiments", []):
+        if isinstance(x, dict) and x.get("id"):
+            xid = await _safe_id(ExperimentRow, str(x["id"]), "x")
+            db.add(ExperimentRow(id=xid, user_id=user.id, data={**x, "id": xid}, created_at=int(x.get("createdAt") or now_ms())))
+
+    for dec in payload.get("decisions", []):
+        if isinstance(dec, dict) and dec.get("key"):
+            db.add(
+                DecisionRow(
+                    user_id=user.id,
+                    key=str(dec["key"]),
+                    status=str(dec.get("status") or "suggested"),
+                    wording=str(dec.get("wording") or ""),
+                    exception_ids=[entry_id_map.get(str(eid), str(eid)) for eid in (dec.get("exceptionIds") or [])],
+                    first_moment=dec.get("firstMoment"),
+                    updated_at=int(dec.get("updatedAt") or now_ms()),
+                )
+            )
+
+    for rev in payload.get("reviews", []):
+        if isinstance(rev, dict) and rev.get("weekKey"):
+            db.add(ReviewViewRow(user_id=user.id, week_key=str(rev["weekKey"]), data=rev, created_at=int(rev.get("createdAt") or now_ms())))
+
+    for rv in payload.get("revisits", []):
+        if isinstance(rv, dict) and rv.get("targetId"):
+            tid = entry_id_map.get(str(rv["targetId"]), str(rv["targetId"]))
+            db.add(RevisitRow(user_id=user.id, target_id=tid, data={**rv, "targetId": tid}, created_at=int(rv.get("createdAt") or now_ms())))
+
+    for rt in payload.get("routines", []):
+        if isinstance(rt, dict) and rt.get("id"):
+            rtid = await _safe_id(RoutineRow, str(rt["id"]), "rt")
+            db.add(
+                RoutineRow(
+                    id=rtid,
+                    user_id=user.id,
+                    name=str(rt.get("name") or ""),
+                    steps=list(rt.get("steps") or []),
+                    created_at=int(rt.get("createdAt") or now_ms()),
+                )
+            )
+
+    for u in payload.get("usage", []):
+        if isinstance(u, dict) and u.get("dayKey") and u.get("app"):
+            db.add(
+                UsageRow(
+                    user_id=user.id,
+                    day_key=str(u["dayKey"]),
+                    app=str(u["app"]),
+                    label=str(u.get("label") or u["app"]),
+                    minutes=int(u.get("minutes") or 0),
+                    opens=int(u.get("opens") or 0),
+                )
+            )
+
+    if isinstance(payload.get("retreat"), dict):
+        db.add(RetreatRow(user_id=user.id, data=payload["retreat"], updated_at=now_ms()))
+
     for f in payload.get("facts", []):
         if isinstance(f, dict) and f.get("text"):
-            db.add(MemoryFactRow(id=str(f.get("id") or f"f-{uuid.uuid4().hex[:10]}"), user_id=user.id, text=str(f["text"])[:300], source=str(f.get("source") or "user"), created_at=int(f.get("createdAt") or now_ms())))
+            raw_fid = str(f.get("id") or f"f-{uuid.uuid4().hex[:10]}")
+            fid = await _safe_id(MemoryFactRow, raw_fid, "f")
+            db.add(
+                MemoryFactRow(
+                    id=fid,
+                    user_id=user.id,
+                    text=str(f["text"])[:300],
+                    source=str(f.get("source") or "user"),
+                    created_at=int(f.get("createdAt") or now_ms()),
+                )
+            )
+
+    for m in payload.get("messages", []):
+        if isinstance(m, dict) and m.get("id") and m.get("content"):
+            mid = await _safe_id(MessageRow, str(m["id"]), "m")
+            db.add(
+                MessageRow(
+                    id=mid,
+                    user_id=user.id,
+                    role="user" if m.get("role") == "user" else "companion",
+                    content=str(m["content"]),
+                    created_at=int(m.get("createdAt") or now_ms()),
+                    source_ids=list(m.get("sourceIds") or []),
+                    entry_ids=[entry_id_map.get(str(eid), str(eid)) for eid in (m.get("entryIds") or [])],
+                    suggested_action=m.get("suggestedAction"),
+                )
+            )
+
     await db.commit()
     return {"ok": True}

@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     database_url: str = "sqlite+aiosqlite:///./return_dev.db"
+    return_db_schema: str = "return_app"
     xai_api_key: str = ""
     return_ai_model: str = "grok-4.20-0309-non-reasoning"
     return_stt_model: str = "grok-voice-transcribe-2.0"
@@ -40,6 +41,15 @@ class Settings(BaseSettings):
     @property
     def is_postgres(self) -> bool:
         return self.normalized_database_url.startswith("postgresql")
+
+    @property
+    def safe_schema(self) -> str:
+        import re
+
+        schema = self.return_db_schema.strip()
+        if not re.fullmatch(r"[a-z_][a-z0-9_]*", schema) or schema in ("public", "catalog", "pg_catalog", "information_schema"):
+            raise ValueError(f"Refusing unsafe or reserved database schema: {schema!r}")
+        return schema
 
     @property
     def ai_enabled(self) -> bool:

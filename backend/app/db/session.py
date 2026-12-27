@@ -16,7 +16,10 @@ def get_engine() -> AsyncEngine:
         settings = get_settings()
         kwargs: dict[str, object] = {"future": True}
         if settings.is_postgres:
+            schema = settings.safe_schema
             kwargs["pool_pre_ping"] = True
+            # Isolate EVERY Return query/table strictly inside `return_app` (never touching `public` or `catalog`).
+            kwargs["connect_args"] = {"server_settings": {"search_path": f"{schema},public"}}
         _engine = create_async_engine(settings.normalized_database_url, **kwargs)
     return _engine
 
@@ -30,9 +33,17 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
 
 async def init_db(engine: AsyncEngine | None = None) -> None:
     eng = engine or get_engine()
+    settings = get_settings()
     async with eng.begin() as conn:
         if eng.dialect.name == "postgresql":
-            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+            schema = settings.safe_schema
+            await conn.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema}"'))
+            await conn.execute(text(f'SET LOCAL search_path TO "{schema}", public'))
+            # Install pgvector inside Return's schema when possible so `public` stays untouched.
+            try:
+                await conn.execute(text(f'CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA "{schema}"'))
+            except Exception:
+                await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.create_all)
 
 
