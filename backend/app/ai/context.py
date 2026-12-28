@@ -44,6 +44,7 @@ async def build_user_context(
     rem_row = (await db.execute(select(RemindersRow).where(RemindersRow.user_id == user_id))).scalar_one_or_none()
     reminders = rem_row.data if rem_row else {}
     journal_rem = rem_row.journal_reminders if rem_row else {}
+    meditation_rem = rem_row.meditation_reminders if rem_row else {}
 
     entries_rows = (
         await db.execute(
@@ -140,8 +141,19 @@ async def build_user_context(
     ).scalars().all()
     finished = [s for s in sessions_rows if s.status in ("completed", "stopped_early")]
     stop_reasons = dict(Counter(s.stop_reason for s in finished if s.stop_reason))
-    practice_counts = dict(Counter(s.practice_id for s in finished).most_common(4))
+    practice_counts = dict(Counter((s.technique or s.practice_id) for s in finished).most_common(4))
     total_minutes = round(sum(s.actual_sec for s in finished) / 60)
+    recent_sits = [
+        {
+            "practiceId": s.practice_id,
+            "technique": s.technique,
+            "minutes": max(1, round(s.actual_sec / 60)),
+            "before": s.feeling_before or None,
+            "after": s.feeling_after or None,
+            "note": _safe_clip(s.note, 140) if s.note.strip() else None,
+        }
+        for s in finished[:6]
+    ]
 
     # 7-day awareness cue response rates
     cues_rows = (
@@ -206,6 +218,7 @@ async def build_user_context(
             "totalMinutes14d": total_minutes,
             "topPractices": practice_counts,
             "stopReasons": stop_reasons,
+            "recent": recent_sits,
         },
         "reminders": {
             "enabled": bool(reminders.get("enabled", True)) and not bool(reminders.get("pauseAll", False)),
@@ -221,6 +234,7 @@ async def build_user_context(
                 "ignored": cue_answers.get("ignored", 0),
             },
             "journalReminders": journal_rem,
+            "meditationReminders": meditation_rem,
         },
         "patterns": [
             {

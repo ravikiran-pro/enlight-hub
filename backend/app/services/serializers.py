@@ -78,6 +78,11 @@ DEFAULT_JOURNAL_REMINDERS: dict[str, Any] = {
     "times": [540, 1260],
 }
 
+DEFAULT_MEDITATION_REMINDERS: dict[str, Any] = {
+    "enabled": False,
+    "times": [420],
+}
+
 
 def entry_to_dict(r: EntryRow) -> dict[str, Any]:
     return {
@@ -131,6 +136,7 @@ def session_to_dict(r: SessionRow) -> dict[str, Any]:
         "strain": r.strain,
         "feelingBefore": r.feeling_before,
         "feelingAfter": r.feeling_after,
+        "technique": r.technique,
         "inMap": r.in_map,
     }
 

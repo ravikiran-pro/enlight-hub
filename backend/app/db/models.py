@@ -71,6 +71,7 @@ class RemindersRow(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     journal_reminders: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    meditation_reminders: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     updated_at: Mapped[int] = mapped_column(BigInteger, default=now_ms, nullable=False)
 
 
@@ -165,6 +166,7 @@ class SessionRow(Base):
     strain: Mapped[int | None] = mapped_column(Integer, nullable=True)
     feeling_before: Mapped[str] = mapped_column(Text, default="", nullable=False)
     feeling_after: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    technique: Mapped[str | None] = mapped_column(String(80), nullable=True)
     in_map: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
 

@@ -8,7 +8,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import ProfileRow, RemindersRow, User, now_ms
 from app.db.session import get_db
 from app.services.auth import get_current_user, hash_password, hash_token, new_token, verify_password
-from app.services.serializers import DEFAULT_JOURNAL_REMINDERS, DEFAULT_PROFILE, DEFAULT_REMINDERS
+from app.services.serializers import (
+    DEFAULT_JOURNAL_REMINDERS,
+    DEFAULT_MEDITATION_REMINDERS,
+    DEFAULT_PROFILE,
+    DEFAULT_REMINDERS,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -39,6 +44,7 @@ async def install(db: AsyncSession = Depends(get_db)) -> dict[str, str]:
             user_id=user.id,
             data=dict(DEFAULT_REMINDERS),
             journal_reminders=dict(DEFAULT_JOURNAL_REMINDERS),
+            meditation_reminders=dict(DEFAULT_MEDITATION_REMINDERS),
             updated_at=now_ms(),
         )
     )

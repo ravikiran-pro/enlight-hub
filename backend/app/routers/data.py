@@ -34,6 +34,7 @@ from app.services.embeddings import embed_text
 from app.services.patterns import derive_patterns
 from app.services.serializers import (
     DEFAULT_JOURNAL_REMINDERS,
+    DEFAULT_MEDITATION_REMINDERS,
     DEFAULT_PROFILE,
     DEFAULT_REMINDERS,
     cue_to_dict,
@@ -109,6 +110,7 @@ async def bootstrap(user: User = Depends(get_current_user), db: AsyncSession = D
         "profile": {**DEFAULT_PROFILE, **(prof.data if prof else {})},
         "reminders": {**DEFAULT_REMINDERS, **(rem.data if rem else {})},
         "journalReminders": {**DEFAULT_JOURNAL_REMINDERS, **(rem.journal_reminders if rem else {})},
+        "meditationReminders": {**DEFAULT_MEDITATION_REMINDERS, **(rem.meditation_reminders if rem else {})},
         "entries": [entry_to_dict(r) for r in entries],
         "sessions": [session_to_dict(r) for r in sessions],
         "decisions": [decision_to_dict(r) for r in decisions],
@@ -145,15 +147,27 @@ async def save_profile(body: dict[str, Any], user: User = Depends(get_current_us
 async def save_reminders(body: dict[str, Any], user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
     row = (await db.execute(select(RemindersRow).where(RemindersRow.user_id == user.id))).scalar_one_or_none()
     if row is None:
-        row = RemindersRow(user_id=user.id, data=dict(DEFAULT_REMINDERS), journal_reminders=dict(DEFAULT_JOURNAL_REMINDERS), updated_at=now_ms())
+        row = RemindersRow(
+            user_id=user.id,
+            data=dict(DEFAULT_REMINDERS),
+            journal_reminders=dict(DEFAULT_JOURNAL_REMINDERS),
+            meditation_reminders=dict(DEFAULT_MEDITATION_REMINDERS),
+            updated_at=now_ms(),
+        )
         db.add(row)
     if "reminders" in body:
         row.data = {**DEFAULT_REMINDERS, **body["reminders"]}
     if "journalReminders" in body:
         row.journal_reminders = {**DEFAULT_JOURNAL_REMINDERS, **body["journalReminders"]}
+    if "meditationReminders" in body:
+        row.meditation_reminders = {**DEFAULT_MEDITATION_REMINDERS, **body["meditationReminders"]}
     row.updated_at = now_ms()
     await db.commit()
-    return {"reminders": row.data, "journalReminders": row.journal_reminders}
+    return {
+        "reminders": row.data,
+        "journalReminders": row.journal_reminders,
+        "meditationReminders": row.meditation_reminders,
+    }
 
 
 # --- Entries ---
@@ -279,6 +293,8 @@ async def save_session(body: dict[str, Any], user: User = Depends(get_current_us
     row.strain = body.get("strain")
     row.feeling_before = str(body.get("feelingBefore") or "")
     row.feeling_after = str(body.get("feelingAfter") or "")
+    tech = str(body.get("technique") or "").strip()[:80]
+    row.technique = tech or None
     row.in_map = bool(body.get("inMap", True))
     await db.commit()
     return session_to_dict(row)
@@ -601,7 +617,7 @@ async def restore_data(body: dict[str, Any], user: User = Depends(get_current_us
     for key in list_keys:
         if key in payload and not isinstance(payload[key], list):
             raise HTTPException(status_code=400, detail={"error": f"bad_{key}"})
-    for key in ("profile", "reminders", "journalReminders"):
+    for key in ("profile", "reminders", "journalReminders", "meditationReminders"):
         if key in payload and payload[key] is not None and not isinstance(payload[key], dict):
             raise HTTPException(status_code=400, detail={"error": f"bad_{key}"})
     if "retreat" in payload and payload["retreat"] is not None and not isinstance(payload["retreat"], dict):
@@ -635,16 +651,18 @@ async def restore_data(body: dict[str, Any], user: User = Depends(get_current_us
         else:
             db.add(ProfileRow(user_id=user.id, data=merged_prof, updated_at=now_ms()))
 
-    if isinstance(payload.get("reminders"), dict) or isinstance(payload.get("journalReminders"), dict):
+    if isinstance(payload.get("reminders"), dict) or isinstance(payload.get("journalReminders"), dict) or isinstance(payload.get("meditationReminders"), dict):
         rem = (await db.execute(select(RemindersRow).where(RemindersRow.user_id == user.id))).scalar_one_or_none()
         merged_rem = {**DEFAULT_REMINDERS, **(payload.get("reminders") or {})}
         merged_jr = {**DEFAULT_JOURNAL_REMINDERS, **(payload.get("journalReminders") or {})}
+        merged_mr = {**DEFAULT_MEDITATION_REMINDERS, **(payload.get("meditationReminders") or {})}
         if rem:
             rem.data = merged_rem
             rem.journal_reminders = merged_jr
+            rem.meditation_reminders = merged_mr
             rem.updated_at = now_ms()
         else:
-            db.add(RemindersRow(user_id=user.id, data=merged_rem, journal_reminders=merged_jr, updated_at=now_ms()))
+            db.add(RemindersRow(user_id=user.id, data=merged_rem, journal_reminders=merged_jr, meditation_reminders=merged_mr, updated_at=now_ms()))
 
     async def _safe_id(model: Any, raw_id: str, prefix: str) -> str:
         taken = (await db.execute(select(model.id).where(model.id == raw_id))).scalar_one_or_none()
@@ -702,6 +720,7 @@ async def restore_data(body: dict[str, Any], user: User = Depends(get_current_us
                     strain=s.get("strain"),
                     feeling_before=str(s.get("feelingBefore") or ""),
                     feeling_after=str(s.get("feelingAfter") or ""),
+                    technique=str(s.get("technique") or "").strip()[:80] or None,
                     in_map=bool(s.get("inMap", True)),
                 )
             )

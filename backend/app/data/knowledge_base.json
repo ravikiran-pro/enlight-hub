@@ -1,79 +1,37 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-27T21:50:42.153Z",
+  "exportedAt": "2026-12-28T11:41:30.433Z",
   "practices": [
     {
-      "id": "first-reading",
-      "title": "Read with the phone in your hand",
-      "family": "onboarding",
-      "kind": "timer",
-      "durationSec": 60,
-      "invitation": "Keep reading this line while you feel the weight of the phone. Nothing else is needed.",
-      "steps": [
-        "Feel the phone’s weight in your hand.",
-        "Keep reading the words on screen without rushing.",
-        "When you notice you have drifted, come back to the next word."
-      ],
-      "followUp": "What did you notice just before you came back?",
-      "area": "Onboarding",
-      "phase": "First app",
-      "lessonId": "return-first-attention",
-      "situationTags": [
-        "phone",
-        "reading",
-        "attention"
-      ]
-    },
-    {
       "id": "silent-sitting",
-      "title": "Silent sitting",
+      "title": "Meditation timer",
       "family": "meditation",
       "kind": "timer",
       "durationSec": 300,
-      "invitation": "Sit quietly for a few minutes. You can finish at any time.",
+      "invitation": "Sit with your own practice. Set the length, start and end bells, and check in before and after.",
       "steps": [
-        "Sit comfortably with your back supported.",
-        "Let the breath happen without shaping it.",
-        "When thoughts arrive, notice them and let them pass."
+        "Choose a duration, or leave it open-ended.",
+        "Start the timer and practise in your own way.",
+        "After the end bell, note how you feel and anything worth keeping."
       ],
-      "followUp": "What occurred just before you stopped?",
+      "followUp": "Anything you noticed during this sit?",
       "area": "Meditation",
       "phase": "First app",
       "lessonId": "return-observe-without-control",
-      "insteadId": "sound-silence",
       "situationTags": [
+        "sit",
+        "meditate",
         "restless",
         "tense",
-        "stillness"
-      ]
-    },
-    {
-      "id": "after-send",
-      "title": "After sending",
-      "family": "habits",
-      "kind": "timer",
-      "durationSec": 60,
-      "invitation": "You have just sent a message. Pause before you open the feed, then choose.",
-      "steps": [
-        "Put the phone face down for one breath.",
-        "Ask yourself what you wanted to do next.",
-        "Choose: leave the phone, or stay and do it on purpose."
-      ],
-      "followUp": "Did you leave the phone, or stay on purpose? What made the choice?",
-      "area": "Habits",
-      "phase": "Pilot",
-      "lessonId": "return-pause-after-send",
-      "situationTags": [
-        "reply",
-        "message",
-        "instagram",
-        "reels",
-        "scroll"
+        "stillness",
+        "breath",
+        "body",
+        "sound"
       ]
     },
     {
       "id": "urge-observation",
-      "title": "Observe an urge",
+      "title": "Pause an urge",
       "family": "habits",
       "kind": "urge",
       "durationSec": 90,
@@ -81,1139 +39,41 @@
       "steps": [
         "Rate how strong the urge is from 0 (none) to 10 (very strong).",
         "Stay with the feeling for ninety seconds. You may stop early.",
-        "Rate it again. Either answer is useful."
+        "Rate it again, then choose what to do next."
       ],
-      "followUp": "Did the intensity rise, fall or stay the same? What were you wanting?",
+      "followUp": "Did the urge rise, fall, or stay the same?",
       "area": "Habits",
-      "phase": "Pilot",
+      "phase": "First app",
       "lessonId": "return-urges-change",
+      "insteadId": "silent-sitting",
       "situationTags": [
         "urge",
         "scroll",
-        "restless"
-      ]
-    },
-    {
-      "id": "boredom",
-      "title": "A minute without entertainment",
-      "family": "habits",
-      "kind": "timer",
-      "durationSec": 60,
-      "invitation": "For one minute, do nothing that entertains you. Leaving early is fine.",
-      "steps": [
-        "Put the phone away or close the app.",
-        "Notice boredom, restlessness or the wish to switch.",
-        "Let that wish be there. You may return to the phone afterwards."
-      ],
-      "followUp": "What did you want next, the moment the wish appeared?",
-      "area": "Habits",
-      "phase": "Pilot",
-      "lessonId": "return-urges-change",
-      "situationTags": [
-        "bored",
-        "scroll",
-        "phone"
-      ]
-    },
-    {
-      "id": "intention-before-opening",
-      "title": "Intention before opening",
-      "family": "habits",
-      "kind": "intention",
-      "durationSec": 0,
-      "invitation": "Before you open the app, name a reason and how long you plan to use it.",
-      "steps": [
-        "Say the reason in a few words.",
-        "Choose a planned duration.",
-        "Continue on purpose, or leave through the shortcut."
-      ],
-      "followUp": "Did the activity match the purpose? How long did it really take?",
-      "area": "Habits",
-      "phase": "Pilot",
-      "lessonId": "return-intention",
-      "situationTags": [
-        "instagram",
-        "reels",
-        "open",
-        "scroll"
-      ]
-    },
-    {
-      "id": "habit-reconstruction",
-      "title": "Rebuild the turning point",
-      "family": "habits",
-      "kind": "write",
-      "durationSec": 0,
-      "invitation": "Choose one moment and lay it out in order: before, action, after.",
-      "steps": [
-        "Write the situation right before the habit began.",
-        "Write what you did, and the small reward it gave.",
-        "Write what happened later. Then mark the point where a different choice was possible."
-      ],
-      "followUp": "Where could the next turning point be practised?",
-      "area": "Habits",
-      "phase": "Pilot",
-      "lessonId": "return-turning-points",
-      "fields": [
-        {
-          "part": "situation",
-          "label": "Just before",
-          "placeholder": "Where you were, what had just ended…"
-        },
-        {
-          "part": "action",
-          "label": "What you did, and what it gave you",
-          "placeholder": "Opened the feed. A moment of relief."
-        },
-        {
-          "part": "consequence",
-          "label": "What happened later",
-          "placeholder": "And where a different choice was possible"
-        }
-      ],
-      "situationTags": [
-        "turning point",
-        "scroll",
-        "reels"
-      ]
-    },
-    {
-      "id": "impulse-pause",
-      "title": "Pause before the reply",
-      "family": "habits",
-      "kind": "timer",
-      "durationSec": 30,
-      "invitation": "Before a reactive message or task switch, take one slow breath.",
-      "steps": [
-        "Notice the impulse arriving.",
-        "Breathe out slowly once.",
-        "Decide: send or wait, switch or stay."
-      ],
-      "followUp": "Was there a real opportunity to choose? What did you choose?",
-      "area": "Habits",
-      "phase": "Next test",
-      "lessonId": "return-turning-points",
-      "situationTags": [
+        "phone",
         "reply",
         "message",
-        "impulse",
-        "friend"
-      ]
-    },
-    {
-      "id": "effort-non-forcing",
-      "title": "Return with and without effort",
-      "family": "inquiry",
-      "kind": "timer",
-      "durationSec": 120,
-      "invitation": "Try two short ways of returning to attention, on two occasions. Compare them.",
-      "steps": [
-        "First minute: return to the task deliberately, noticing the effort it takes.",
-        "Second minute: stop forcing. Observe what is present without steering it.",
-        "Notice where the tension sits in the body."
-      ],
-      "followUp": "Which helped in this context? Did effort create strain?",
-      "area": "Inquiry",
-      "phase": "Pilot",
-      "lessonId": "return-two-ways",
-      "stages": [
-        {
-          "at": 0,
-          "text": "Bring attention back on purpose, each time it leaves."
-        },
-        {
-          "at": 0.5,
-          "text": "Now stop steering. Let attention go where it goes, and watch."
-        }
-      ],
-      "situationTags": [
+        "bored",
+        "restless",
         "work",
-        "stuck",
-        "tense",
-        "effort"
-      ]
-    },
-    {
-      "id": "urge-to-interrupt",
-      "title": "Let the sentence finish",
-      "family": "daily_life",
-      "kind": "timer",
-      "durationSec": 60,
-      "invitation": "In your next conversation, feel the urge to interrupt and let the speaker finish.",
-      "steps": [
-        "Notice the impulse to speak before the sentence ends.",
-        "Wait until the speaker has finished.",
-        "Afterwards, note your own experience only."
-      ],
-      "followUp": "When did the reply start forming? Did you hear the last part of the sentence?",
-      "area": "Daily life",
-      "phase": "Pilot",
-      "lessonId": "return-listening",
-      "situationTags": [
-        "friend",
-        "interrupt",
-        "conversation",
-        "listening"
-      ]
-    },
-    {
-      "id": "door-anchor",
-      "title": "Return at a doorway",
-      "family": "daily_life",
-      "kind": "check",
-      "durationSec": 0,
-      "invitation": "Choose an everyday cue, such as a door, a glass of water or a mirror. Use it to come back.",
-      "steps": [
-        "Pick the cue you will use today.",
-        "When you pass it, stop for one breath.",
-        "Notice what you are doing and return to it, or choose something else."
-      ],
-      "followUp": "Which cue worked without a screen? Did you return on your own?",
-      "area": "Daily life",
-      "phase": "Pilot",
-      "situationTags": [
-        "cue",
-        "routine",
-        "reminder"
-      ]
-    },
-    {
-      "id": "next-action",
-      "title": "Write one next action",
-      "family": "daily_life",
-      "kind": "write",
-      "durationSec": 60,
-      "invitation": "When you feel stuck, write one small next step before switching tasks.",
-      "steps": [
-        "Write the task you are stuck on in a few words.",
-        "Write the smallest next action.",
-        "Do that one action, then decide."
-      ],
-      "followUp": "Did writing the step help you return to the work?",
-      "area": "Daily life",
-      "phase": "Pilot",
-      "lessonId": "return-next-step",
-      "fields": [
-        {
-          "part": "situation",
-          "label": "What you are stuck on",
-          "placeholder": "The report, a bug, a call…"
-        },
-        {
-          "part": "intention",
-          "label": "The smallest next action",
-          "placeholder": "Open the file and write one line"
-        }
-      ],
-      "situationTags": [
-        "work",
-        "stuck",
-        "task",
         "avoid"
       ]
     },
     {
-      "id": "morning-intention",
-      "title": "Morning intention",
-      "family": "daily_rhythm",
-      "kind": "write",
-      "durationSec": 30,
-      "invitation": "Pick one situation where you would like to notice yourself today.",
-      "steps": [
-        "Name the situation.",
-        "Choose one response you would like to try.",
-        "Keep it small enough to remember."
-      ],
-      "followUp": "Can you name a concrete cue for it?",
-      "area": "Daily rhythm",
-      "phase": "Pilot",
-      "fields": [
-        {
-          "part": "situation",
-          "label": "The situation to watch for",
-          "placeholder": "After I send a message…"
-        },
-        {
-          "part": "intention",
-          "label": "One response to try",
-          "placeholder": "Put the phone down for one breath"
-        }
-      ],
-      "situationTags": [
-        "morning",
-        "intention"
-      ]
-    },
-    {
-      "id": "evening-review",
-      "title": "Evening review",
-      "family": "daily_rhythm",
-      "kind": "write",
-      "durationSec": 120,
-      "invitation": "Choose one moment from today. You do not need to cover the whole day.",
-      "steps": [
-        "Pick one moment that stands out.",
-        "Describe what happened immediately before it.",
-        "Say what you would like to try next time."
-      ],
-      "followUp": "What changed the next decision, if anything?",
-      "area": "Daily rhythm",
-      "phase": "Pilot",
-      "lessonId": "return-turning-points",
-      "fields": [
-        {
-          "part": "situation",
-          "label": "What was happening just before",
-          "placeholder": "One moment is enough"
-        },
-        {
-          "part": "action",
-          "label": "What you did",
-          "placeholder": "In plain words"
-        },
-        {
-          "part": "intention",
-          "label": "What you want to try next time",
-          "placeholder": "Optional"
-        }
-      ],
-      "situationTags": [
-        "evening",
-        "review"
-      ]
-    },
-    {
-      "id": "thought-observation",
-      "title": "Observe thoughts for thirty seconds",
-      "family": "meditation",
-      "kind": "timer",
-      "durationSec": 30,
-      "invitation": "Watch thoughts for half a minute. There is no target number of thoughts.",
-      "steps": [
-        "Let thoughts come and go without choosing them.",
-        "Label a thought lightly as planning, memory, fear or imagination if that helps.",
-        "Finish whenever you like."
-      ],
-      "tap": {
-        "label": "A thought",
-        "kinds": [
-          "Planning",
-          "Memory",
-          "Worry",
-          "Imagination",
-          "Judging"
-        ]
-      },
-      "followUp": "What kind of thoughts appeared? Was observing them easier than stopping them?",
-      "area": "Meditation",
-      "phase": "Next test",
-      "lessonId": "return-observe-without-control",
-      "situationTags": [
-        "thoughts",
-        "mind",
-        "restless"
-      ]
-    },
-    {
-      "id": "body-scan",
-      "title": "Body scan",
-      "family": "meditation",
-      "kind": "timer",
-      "durationSec": 180,
-      "invitation": "Move your attention slowly through the body. Skip any area you prefer not to explore.",
-      "steps": [
-        "Start with the feet, then move upward at your own pace.",
-        "Note neutral sensations and any tension.",
-        "Return to the breath whenever you wish."
-      ],
-      "followUp": "Where did you notice tension? What changed when you noticed it?",
-      "area": "Meditation",
-      "phase": "Next test",
-      "body": true,
-      "insteadId": "sound-silence",
-      "care": "If the body is not a comfortable place today, listen to sounds instead. You can leave at any moment.",
-      "stages": [
-        {
-          "at": 0,
-          "text": "Feet and legs"
-        },
-        {
-          "at": 0.25,
-          "text": "Hips and belly"
-        },
-        {
-          "at": 0.5,
-          "text": "Chest, shoulders and hands"
-        },
-        {
-          "at": 0.75,
-          "text": "Neck, jaw and face"
-        }
-      ],
-      "situationTags": [
-        "tense",
-        "body",
-        "anger"
-      ]
-    },
-    {
-      "id": "divided-attention",
-      "title": "Read and feel the hands",
-      "family": "attention",
-      "kind": "timer",
-      "durationSec": 90,
-      "invitation": "Read a paragraph while keeping the hands in awareness.",
-      "steps": [
-        "Read normally and keep reading.",
-        "Let a part of attention rest on the hands.",
-        "Notice when attention shifts between the two."
-      ],
-      "followUp": "Could both stay in awareness? Which one slipped first?",
-      "area": "Attention",
-      "phase": "Next test",
-      "situationTags": [
-        "reading",
-        "attention"
-      ]
-    },
-    {
-      "id": "belief-investigation",
-      "title": "Investigate a belief",
-      "family": "inquiry",
-      "kind": "write",
-      "durationSec": 0,
-      "invitation": "Pick one belief that keeps showing up. Write where it came from and what supports it.",
-      "steps": [
-        "Write the belief in one sentence.",
-        "Write where you first heard it or learned it.",
-        "Write one exception where it did not hold."
-      ],
-      "followUp": "Which part is known, and which part is still uncertain?",
-      "area": "Inquiry",
-      "phase": "Next test",
-      "lessonId": "return-inquiry",
-      "fields": [
-        {
-          "part": "thought",
-          "label": "The belief, in one sentence",
-          "placeholder": "People will think I am lazy"
-        },
-        {
-          "part": "situation",
-          "label": "Where it came from",
-          "placeholder": "Who first said it, or when you first felt it"
-        },
-        {
-          "part": "consequence",
-          "label": "One time it was not true",
-          "placeholder": "“I don’t know” is an answer"
-        }
-      ],
-      "situationTags": [
-        "belief",
-        "fear",
-        "identity"
-      ]
-    },
-    {
-      "id": "counterexample",
-      "title": "Look for the exception",
-      "family": "map_and_ai",
-      "kind": "write",
-      "durationSec": 0,
-      "invitation": "Your map suggests a pattern. Find one occasion when the same cue led to a different result.",
-      "steps": [
-        "Recall a time the pattern seemed present.",
-        "Recall a time it was absent or different.",
-        "Decide whether the explanation still fits."
-      ],
-      "followUp": "Which explanation no longer holds? What is the new one?",
-      "area": "Map and AI",
-      "phase": "Pilot",
-      "lessonId": "return-inquiry",
-      "fields": [
-        {
-          "part": "situation",
-          "label": "A time the pattern was there",
-          "placeholder": "What came before"
-        },
-        {
-          "part": "action",
-          "label": "A time it was not",
-          "placeholder": "What was different"
-        },
-        {
-          "part": "thought",
-          "label": "Does the explanation still fit?",
-          "placeholder": "Yes, partly, no, don’t know"
-        }
-      ],
-      "situationTags": [
-        "pattern",
-        "exception"
-      ]
-    },
-    {
-      "id": "sound-silence",
-      "title": "Sound and silence",
-      "family": "meditation",
-      "kind": "timer",
-      "durationSec": 120,
-      "invitation": "Listen for the beginning and end of a sound, then for quieter ambient noise.",
-      "steps": [
-        "Listen for the start of a sound.",
-        "Follow it until it ends.",
-        "Rest in whatever quiet remains."
-      ],
-      "followUp": "How did attention change when the sound stopped?",
-      "area": "Meditation",
-      "phase": "Next test",
-      "stages": [
-        {
-          "at": 0,
-          "text": "Find one sound and hear where it begins."
-        },
-        {
-          "at": 0.4,
-          "text": "Follow a sound until it is gone."
-        },
-        {
-          "at": 0.7,
-          "text": "Rest in what is left."
-        }
-      ],
-      "situationTags": [
-        "sound",
-        "restless",
-        "listening"
-      ]
-    },
-    {
-      "id": "breathing",
-      "title": "Follow the breath",
-      "family": "meditation",
-      "kind": "timer",
-      "durationSec": 120,
-      "invitation": "A circle opens and closes slowly. Follow it, or let your own breath lead and ignore it.",
-      "steps": [
-        "Breathe in as the circle opens and out as it closes.",
-        "There is nothing to hold and no count to reach.",
-        "If your breath wants another pace, follow your breath."
-      ],
-      "followUp": "Was it easier to follow the circle or your own breath?",
-      "area": "Meditation",
-      "phase": "Next test",
-      "visual": "breath",
-      "insteadId": "sound-silence",
-      "care": "If watching the breath makes you uneasy, stop and listen to sounds instead.",
-      "situationTags": [
-        "restless",
-        "tense",
-        "breath"
-      ]
-    },
-    {
-      "id": "stillness",
-      "title": "The urge to move",
-      "family": "meditation",
-      "kind": "timer",
-      "durationSec": 60,
-      "invitation": "Sit as you are. When you want to move, look at the wanting first. Then move freely.",
-      "steps": [
-        "Sit in any position that is comfortable.",
-        "Notice the first wish to shift, scratch or reach.",
-        "Look at it for one breath, then move whenever you like."
-      ],
-      "followUp": "What came before the movement?",
-      "area": "Meditation",
-      "phase": "Next test",
-      "insteadId": "walking",
-      "care": "This is not about enduring pain. If something hurts, move.",
-      "tap": {
-        "label": "I wanted to move",
-        "kinds": []
-      },
-      "situationTags": [
-        "restless",
-        "stillness",
-        "urge"
-      ]
-    },
-    {
-      "id": "walking",
-      "title": "Walk without the phone",
-      "family": "daily_life",
-      "kind": "timer",
-      "durationSec": 300,
-      "invitation": "Put the phone in a pocket and walk. It vibrates when the time is over.",
-      "steps": [
-        "Keep your eyes up and stay aware of people and traffic.",
-        "Feel each foot meet the ground.",
-        "When you notice you have been elsewhere, feel the next step."
-      ],
-      "followUp": "What brought you back, and to what?",
-      "area": "Daily life",
-      "phase": "Next test",
-      "phoneAway": true,
-      "care": "Your surroundings come first. Stop practising whenever you need to cross a road.",
-      "situationTags": [
-        "walk",
-        "restless",
-        "outside"
-      ]
-    },
-    {
-      "id": "eating",
-      "title": "One conscious bite",
-      "family": "daily_life",
-      "kind": "timer",
-      "durationSec": 120,
-      "invitation": "Eat the way you normally do. For one bite, notice everything about it.",
-      "steps": [
-        "Put the phone face down, out of reach.",
-        "Notice the taste and texture of one bite.",
-        "Notice when your hand reaches for the phone or the next bite by itself."
-      ],
-      "followUp": "Which part happened by itself?",
-      "area": "Daily life",
-      "phase": "Next test",
-      "phoneAway": true,
-      "care": "This is about attention, not about what or how much you eat.",
-      "situationTags": [
-        "eat",
-        "phone",
-        "automatic"
-      ]
-    },
-    {
-      "id": "visualization",
-      "title": "See a quiet place",
-      "family": "meditation",
-      "kind": "timer",
-      "durationSec": 180,
-      "invitation": "Bring to mind a quiet place you know. Stay with what you can see, hear and feel there.",
-      "steps": [
-        "Choose a place that already feels steady.",
-        "Notice light, sound and the feeling of being there.",
-        "When the picture fades, return to it without forcing it."
-      ],
-      "followUp": "What stayed with you from that place? What pulled you away?",
-      "area": "Meditation",
-      "phase": "First app",
-      "situationTags": [
-        "stillness",
-        "restless",
-        "visualization"
-      ]
-    },
-    {
-      "id": "quiet-time",
-      "title": "Time without the phone",
-      "family": "daily_life",
-      "kind": "timer",
-      "durationSec": 1800,
-      "invitation": "Leave the phone in another room for a while. It vibrates when the time is over.",
-      "steps": [
-        "Tell anyone who may need you.",
-        "Put the phone where you cannot see it.",
-        "When your hand looks for it, notice that, and go on."
-      ],
-      "followUp": "When did you think of the phone, and what was happening just then?",
-      "area": "Daily life",
-      "phase": "Next test",
-      "phoneAway": true,
-      "situationTags": [
-        "phone",
-        "evening",
-        "scroll"
-      ]
-    },
-    {
-      "id": "self-remembering",
-      "title": "Remember yourself while doing this",
-      "family": "attention",
-      "kind": "timer",
-      "durationSec": 60,
-      "invitation": "Keep looking at what is in front of you, and at the same time include the one who is looking.",
-      "steps": [
-        "Carry on with something simple: reading this, holding a cup, sitting.",
-        "Leave part of your attention there. Let another part rest on yourself, here, doing it.",
-        "It is likely to last only a moment. When you notice it has gone, begin again."
-      ],
-      "followUp": "What happened to the activity when you included yourself? And what happened to you?",
-      "area": "Attention",
-      "phase": "First app",
-      "insteadId": "sound-silence",
-      "care": "Practise with something safe and simple. Never while driving or using machines.",
-      "stages": [
-        {
-          "at": 0,
-          "text": "Keep your eyes on what is in front of you."
-        },
-        {
-          "at": 0.3,
-          "text": "Now include yourself, the one who is looking."
-        },
-        {
-          "at": 0.65,
-          "text": "Both at once, without holding tightly."
-        }
-      ],
-      "situationTags": [
-        "remember",
-        "attention",
-        "aware",
-        "automatic"
-      ]
-    },
-    {
-      "id": "present-sensations",
-      "title": "What is here right now",
-      "family": "attention",
-      "kind": "timer",
-      "durationSec": 60,
-      "invitation": "Notice what you can feel, hear and see at this moment. None of it needs a verdict.",
-      "steps": [
-        "Feel where your body touches something.",
-        "Notice one sound, then the temperature of the air.",
-        "When a thought comments on it, notice that too, and return to one sensation."
-      ],
-      "followUp": "What was already here that you had not noticed?",
-      "area": "Attention",
-      "phase": "First app",
-      "insteadId": "sound-silence",
-      "stages": [
-        {
-          "at": 0,
-          "text": "Where does your body touch something?"
-        },
-        {
-          "at": 0.35,
-          "text": "What can you hear?"
-        },
-        {
-          "at": 0.7,
-          "text": "What else is here, before you name it?"
-        }
-      ],
-      "situationTags": [
-        "body",
-        "attention",
-        "present"
-      ]
-    },
-    {
-      "id": "open-awareness",
-      "title": "Nothing in particular",
-      "family": "meditation",
-      "kind": "timer",
-      "durationSec": 180,
-      "invitation": "Sit without choosing anything to attend to. Sounds, thoughts and feelings may come and go.",
-      "steps": [
-        "Let the eyes rest, open or closed.",
-        "Whatever appears, let it appear. Do not follow it and do not push it away.",
-        "If you find you were carried off, that is simply the next thing to notice."
-      ],
-      "followUp": "Was there anything you kept choosing without meaning to?",
-      "area": "Meditation",
-      "phase": "First app",
-      "insteadId": "sound-silence",
-      "care": "If having nothing to hold on to feels unsettling, listen to sounds instead.",
-      "situationTags": [
-        "stillness",
-        "silence",
-        "aware"
-      ]
-    },
-    {
-      "id": "remember-listening",
-      "title": "Remember yourself while listening",
-      "family": "daily_life",
-      "kind": "check",
-      "durationSec": 0,
-      "invitation": "In one conversation today, listen to the other person and stay aware of yourself listening.",
-      "steps": [
-        "Choose the conversation now, if you can.",
-        "While they speak, feel your feet or your hands and keep listening.",
-        "Notice when your answer begins to form. The conversation can go exactly as usual."
-      ],
-      "followUp": "Was there a moment when you were aware of both of you?",
-      "area": "Daily life",
-      "phase": "First app",
-      "situationTags": [
-        "friend",
-        "conversation",
-        "listening",
-        "remember"
-      ]
-    },
-    {
-      "id": "self-observation",
-      "title": "Watch without correcting",
-      "family": "inquiry",
-      "kind": "write",
-      "durationSec": 0,
-      "invitation": "Take one reaction from today and describe it as if you were watching it, with nothing to improve.",
-      "steps": [
-        "Pick something small: a tone of voice, a hurry, a judgement.",
-        "Write what the body, the feelings and the thoughts each did.",
-        "Leave out why, and leave out what you should have done."
-      ],
-      "followUp": "Did wanting to change it get in the way of seeing it?",
-      "area": "Inquiry",
-      "phase": "First app",
-      "fields": [
-        {
-          "part": "situation",
-          "label": "What was happening",
-          "placeholder": "I was talking to someone about something important…"
-        },
-        {
-          "part": "feeling",
-          "label": "In the body and the feelings",
-          "placeholder": "My shoulders went up. Impatience."
-        },
-        {
-          "part": "thought",
-          "label": "In the thoughts",
-          "placeholder": "I was already preparing my reply…"
-        }
-      ],
-      "situationTags": [
-        "reaction",
-        "automatic",
-        "judge",
-        "anger"
-      ]
-    },
-    {
-      "id": "contemplation",
-      "title": "Stay with one question",
-      "family": "inquiry",
-      "kind": "timer",
-      "durationSec": 120,
-      "invitation": "Choose a question that matters to you. Stay near it without trying to settle it.",
-      "steps": [
-        "Put the question in a few plain words.",
-        "Notice the answers you already have, and set each one aside for now.",
-        "See what is left when you do not know."
-      ],
-      "followUp": "Did the question change while you stayed with it?",
-      "area": "Inquiry",
-      "phase": "First app",
-      "insteadId": "sound-silence",
-      "stages": [
-        {
-          "at": 0,
-          "text": "Say the question once, quietly."
-        },
-        {
-          "at": 0.35,
-          "text": "Which answers arrive first? Let them go by."
-        },
-        {
-          "at": 0.7,
-          "text": "What is it like not to know?"
-        }
-      ],
-      "situationTags": [
-        "meaning",
-        "question",
-        "self"
-      ]
-    },
-    {
-      "id": "attention-anchor",
-      "title": "One point",
-      "family": "attention",
-      "kind": "timer",
-      "durationSec": 60,
-      "invitation": "Rest your eyes on a small point. When you find you were somewhere else, tap and come back.",
-      "steps": [
-        "Let the eyes rest on the point. Blink as usual.",
-        "You will drift. That is the exercise, not a mistake.",
-        "Tap when you notice, then come back."
-      ],
-      "followUp": "What was it like, the moment you noticed you had gone?",
-      "area": "Attention",
-      "phase": "Next test",
-      "visual": "point",
-      "insteadId": "sound-silence",
-      "tap": {
-        "label": "I was somewhere else",
-        "kinds": []
-      },
-      "situationTags": [
-        "attention",
-        "work"
-      ]
-    },
-    {
-      "id": "attention-switch",
-      "title": "Moving attention on purpose",
-      "family": "attention",
-      "kind": "timer",
-      "durationSec": 90,
-      "invitation": "Move attention from one place to the next when the words change. Feel the moment it moves.",
-      "steps": [
-        "Stay with the first place until the words change.",
-        "Then move, and notice what the moving is like."
-      ],
-      "followUp": "Which place held you, and which one let you go?",
-      "area": "Attention",
-      "phase": "Next test",
-      "stages": [
-        {
-          "at": 0,
-          "text": "Sounds in the room"
-        },
-        {
-          "at": 0.17,
-          "text": "The soles of your feet"
-        },
-        {
-          "at": 0.34,
-          "text": "One colour you can see"
-        },
-        {
-          "at": 0.5,
-          "text": "Your hands"
-        },
-        {
-          "at": 0.67,
-          "text": "The furthest sound"
-        },
-        {
-          "at": 0.84,
-          "text": "All of it together"
-        }
-      ],
-      "situationTags": [
-        "attention",
-        "restless"
-      ]
-    },
-    {
-      "id": "wide-view",
-      "title": "Seeing the edges",
-      "family": "attention",
-      "kind": "timer",
-      "durationSec": 60,
-      "invitation": "Look at the middle and let the edges of the screen, then of the room, be seen as well.",
-      "steps": [
-        "Keep the eyes soft on the middle.",
-        "Notice the slow lights near the edge without looking at them.",
-        "Then let the view grow wider than the phone."
-      ],
-      "followUp": "Did anything in the body change when the view became wide?",
-      "area": "Attention",
-      "phase": "Next test",
-      "visual": "edges",
-      "insteadId": "sound-silence",
-      "care": "If moving lights bother your eyes, turn on “reduce motion” on your phone. The lights will stay still.",
-      "situationTags": [
-        "attention",
-        "tense",
-        "screen"
-      ]
-    },
-    {
-      "id": "fear-tree",
-      "title": "What am I afraid of?",
-      "family": "inquiry",
-      "kind": "branch",
-      "durationSec": 0,
-      "invitation": "Take one worry and look at it from a few sides. Stop whenever you like.",
-      "steps": [
-        "Answer in a few words, or not at all.",
-        "You can go back at any point."
-      ],
-      "followUp": "Is it the same size as when you began?",
-      "area": "Inquiry",
-      "phase": "Next test",
-      "insteadId": "sound-silence",
-      "care": "Choose a small worry the first time. For something very big, please do this with a person you trust.",
-      "branch": {
-        "start": "what",
-        "nodes": {
-          "what": {
-            "ask": "What is the worry, in one sentence?",
-            "write": "thought",
-            "placeholder": "They will say no",
-            "to": "kind"
-          },
-          "kind": {
-            "ask": "What would be hard about it?",
-            "part": "feeling",
-            "options": [
-              {
-                "label": "Losing something or someone",
-                "to": "now"
-              },
-              {
-                "label": "What people will think of me",
-                "to": "who"
-              },
-              {
-                "label": "Not being able to cope",
-                "to": "before"
-              },
-              {
-                "label": "I don’t know",
-                "to": "body"
-              }
-            ]
-          },
-          "who": {
-            "ask": "Whose opinion do you mean, exactly?",
-            "write": "situation",
-            "placeholder": "One person, or “everyone”",
-            "to": "now"
-          },
-          "before": {
-            "ask": "When did something like this last happen? What did you do then?",
-            "write": "situation",
-            "placeholder": "What got you through it",
-            "to": "now"
-          },
-          "now": {
-            "ask": "Is it happening right now, in this room?",
-            "options": [
-              {
-                "label": "Yes",
-                "to": "first"
-              },
-              {
-                "label": "No, I am imagining it",
-                "to": "body"
-              },
-              {
-                "label": "I don’t know",
-                "to": "body"
-              }
-            ]
-          },
-          "first": {
-            "ask": "What is the first small thing you can do about it?",
-            "write": "intention",
-            "placeholder": "Call, write, ask, leave",
-            "to": "body"
-          },
-          "body": {
-            "ask": "Leave the story for a moment. Where is it in the body?",
-            "hold": 20,
-            "to": null
-          }
-        }
-      },
-      "situationTags": [
-        "fear",
-        "worry",
-        "tense"
-      ]
-    },
-    {
-      "id": "competing-needs",
-      "title": "Two wishes at once",
-      "family": "inquiry",
-      "kind": "branch",
-      "durationSec": 0,
-      "invitation": "When you want two things that do not fit together, let each one speak.",
-      "steps": [
-        "Neither wish has to win.",
-        "Look for what each one protects."
-      ],
-      "followUp": "What would respect both, even a little?",
-      "area": "Inquiry",
-      "phase": "Next test",
-      "branch": {
-        "start": "one",
-        "nodes": {
-          "one": {
-            "ask": "One part of me wants to…",
-            "write": "intention",
-            "placeholder": "finish the work tonight",
-            "to": "two"
-          },
-          "two": {
-            "ask": "Another part wants to…",
-            "write": "action",
-            "placeholder": "lie down and scroll",
-            "to": "protect"
-          },
-          "protect": {
-            "ask": "What is the second one looking after?",
-            "part": "feeling",
-            "options": [
-              {
-                "label": "Rest",
-                "to": "heard"
-              },
-              {
-                "label": "Company",
-                "to": "heard"
-              },
-              {
-                "label": "Freedom",
-                "to": "heard"
-              },
-              {
-                "label": "Not failing",
-                "to": "heard"
-              },
-              {
-                "label": "I don’t know",
-                "to": "heard"
-              }
-            ]
-          },
-          "heard": {
-            "ask": "Which one have you listened to less this week?",
-            "options": [
-              {
-                "label": "The first",
-                "to": "step"
-              },
-              {
-                "label": "The second",
-                "to": "step"
-              },
-              {
-                "label": "Both the same",
-                "to": "step"
-              }
-            ]
-          },
-          "step": {
-            "ask": "What would be a small, honest step towards that one?",
-            "write": "consequence",
-            "placeholder": "Ten minutes on the bed without the phone",
-            "to": null
-          }
-        }
-      },
-      "situationTags": [
-        "stuck",
-        "work",
-        "choice"
-      ]
-    },
-    {
       "id": "self-enquiry",
-      "title": "Who noticed that?",
+      "title": "Self-inquiry",
       "family": "inquiry",
       "kind": "timer",
       "durationSec": 120,
       "invitation": "Whatever appears, ask quietly who it appears to. Do not answer in words.",
       "steps": [
-        "Wait for a thought, a sound or a feeling.",
-        "Ask: who noticed that?",
-        "Look, instead of thinking of an answer. Then let the question go."
+        "Wait for a thought, a sound, or a feeling.",
+        "Ask quietly: who noticed that?",
+        "Look instead of thinking of an answer. Then let the question go."
       ],
       "followUp": "What was there when no answer came?",
       "area": "Inquiry",
-      "phase": "Next test",
-      "insteadId": "sound-silence",
+      "phase": "First app",
+      "insteadId": "silent-sitting",
       "care": "If this makes things feel unreal or far away, stop. Look around you and name five things you can see.",
       "stages": [
         {
@@ -1232,126 +92,11 @@
       "situationTags": [
         "meaning",
         "thoughts",
-        "self"
-      ]
-    },
-    {
-      "id": "feeling-place",
-      "title": "Where is the feeling?",
-      "family": "inquiry",
-      "kind": "write",
-      "durationSec": 0,
-      "invitation": "Name a feeling, then find where it is. Mark it on the outline if you like.",
-      "steps": [
-        "Use your own word for it, even a strange one.",
-        "See whether it has an edge, a weight or a temperature.",
-        "Nothing has to be changed."
-      ],
-      "followUp": "Mark the places you noticed, if you want to.",
-      "area": "Inquiry",
-      "phase": "Next test",
-      "body": true,
-      "insteadId": "sound-silence",
-      "care": "If the body is not a comfortable place today, listen to sounds instead.",
-      "fields": [
-        {
-          "part": "feeling",
-          "label": "The feeling",
-          "placeholder": "Heavy, buzzing, like before an exam…"
-        },
-        {
-          "part": "situation",
-          "label": "What was going on",
-          "placeholder": "Optional"
-        }
-      ],
-      "situationTags": [
+        "self",
+        "belief",
+        "worry",
         "feeling",
-        "body",
-        "tense",
-        "anger"
-      ]
-    },
-    {
-      "id": "impermanence",
-      "title": "What has already changed?",
-      "family": "inquiry",
-      "kind": "timer",
-      "durationSec": 90,
-      "invitation": "Look for one thing that ends while you are watching it.",
-      "steps": [
-        "A sound, a breath, an itch, a mood.",
-        "Watch it until it is gone, or until it is different.",
-        "Notice what you did when it went."
-      ],
-      "followUp": "What ended, and did you see it end?",
-      "area": "Inquiry",
-      "phase": "Next test",
-      "care": "If you are grieving, you may want to leave this one for another time.",
-      "situationTags": [
-        "meaning",
-        "change",
-        "feeling"
-      ]
-    },
-    {
-      "id": "gratitude",
-      "title": "One thing that was given",
-      "family": "daily_rhythm",
-      "kind": "write",
-      "durationSec": 60,
-      "invitation": "Find one thing today that you did not make happen. It can be very small.",
-      "steps": [
-        "Someone’s effort, a place, a bit of luck.",
-        "If nothing comes, that is fine. Leave it."
-      ],
-      "followUp": "Who or what made it possible?",
-      "area": "Daily rhythm",
-      "phase": "Next test",
-      "fields": [
-        {
-          "part": "situation",
-          "label": "What was given",
-          "placeholder": "Someone held the lift"
-        }
-      ],
-      "situationTags": [
-        "evening",
-        "people"
-      ]
-    },
-    {
-      "id": "dream-note",
-      "title": "A dream, before it goes",
-      "family": "daily_rhythm",
-      "kind": "write",
-      "durationSec": 60,
-      "invitation": "Write what you still have of it. The app will not interpret it or use it in your map.",
-      "steps": [
-        "Write it in pieces, in any order.",
-        "Add the feeling it left."
-      ],
-      "followUp": "Is any of the feeling still here now?",
-      "area": "Daily rhythm",
-      "phase": "Next test",
-      "entryTags": [
-        "dream"
-      ],
-      "fields": [
-        {
-          "part": "situation",
-          "label": "What you still have",
-          "placeholder": "A house with too many doors"
-        },
-        {
-          "part": "feeling",
-          "label": "The feeling it left",
-          "placeholder": "Optional"
-        }
-      ],
-      "situationTags": [
-        "morning",
-        "dream"
+        "judge"
       ]
     }
   ],
@@ -1370,8 +115,7 @@
         "phone"
       ],
       "practiceIds": [
-        "first-reading",
-        "divided-attention"
+        "silent-sitting"
       ]
     },
     {
@@ -1389,8 +133,7 @@
         "mind"
       ],
       "practiceIds": [
-        "silent-sitting",
-        "thought-observation"
+        "silent-sitting"
       ]
     },
     {
@@ -1409,7 +152,7 @@
         "work"
       ],
       "practiceIds": [
-        "effort-non-forcing",
+        "self-enquiry",
         "silent-sitting"
       ]
     },
@@ -1427,8 +170,7 @@
         "impulse"
       ],
       "practiceIds": [
-        "urge-observation",
-        "boredom"
+        "urge-observation"
       ]
     },
     {
@@ -1446,8 +188,7 @@
         "finish"
       ],
       "practiceIds": [
-        "after-send",
-        "impulse-pause"
+        "urge-observation"
       ]
     },
     {
@@ -1464,7 +205,7 @@
         "plan"
       ],
       "practiceIds": [
-        "intention-before-opening"
+        "urge-observation"
       ]
     },
     {
@@ -1481,9 +222,8 @@
         "situation"
       ],
       "practiceIds": [
-        "habit-reconstruction",
-        "evening-review",
-        "impulse-pause"
+        "urge-observation",
+        "silent-sitting"
       ]
     },
     {
@@ -1499,7 +239,7 @@
         "speak"
       ],
       "practiceIds": [
-        "urge-to-interrupt"
+        "urge-observation"
       ]
     },
     {
@@ -1516,7 +256,7 @@
         "step"
       ],
       "practiceIds": [
-        "next-action"
+        "urge-observation"
       ]
     },
     {
@@ -1533,8 +273,7 @@
         "explanation"
       ],
       "practiceIds": [
-        "belief-investigation",
-        "counterexample"
+        "self-enquiry"
       ]
     },
     {
@@ -1552,9 +291,7 @@
         "conscious"
       ],
       "practiceIds": [
-        "self-remembering",
-        "door-anchor",
-        "divided-attention"
+        "silent-sitting"
       ]
     },
     {
@@ -1572,8 +309,7 @@
         "pattern"
       ],
       "practiceIds": [
-        "self-observation",
-        "feeling-place"
+        "self-enquiry"
       ]
     },
     {
@@ -1591,9 +327,7 @@
         "stillness"
       ],
       "practiceIds": [
-        "open-awareness",
-        "wide-view",
-        "present-sensations"
+        "silent-sitting"
       ]
     },
     {
@@ -1611,7 +345,6 @@
         "purpose"
       ],
       "practiceIds": [
-        "contemplation",
         "self-enquiry"
       ]
     }
@@ -1636,8 +369,7 @@
         "work"
       ],
       "practiceIds": [
-        "divided-attention",
-        "door-anchor"
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-23",
@@ -1662,8 +394,7 @@
         "automatic"
       ],
       "practiceIds": [
-        "first-reading",
-        "door-anchor"
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-23",
@@ -1688,8 +419,8 @@
         "effort"
       ],
       "practiceIds": [
-        "effort-non-forcing",
-        "thought-observation"
+        "self-enquiry",
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-23",
@@ -1714,8 +445,7 @@
         "self"
       ],
       "practiceIds": [
-        "divided-attention",
-        "first-reading"
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-23",
@@ -1741,8 +471,7 @@
         "moment"
       ],
       "practiceIds": [
-        "walking",
-        "door-anchor"
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-23",
@@ -1767,8 +496,8 @@
         "focus"
       ],
       "practiceIds": [
-        "divided-attention",
-        "effort-non-forcing"
+        "silent-sitting",
+        "self-enquiry"
       ],
       "review": {
         "comparedOn": "2026-12-23",
@@ -1794,7 +523,7 @@
         "conflict"
       ],
       "practiceIds": [
-        "effort-non-forcing",
+        "self-enquiry",
         "silent-sitting"
       ],
       "review": {
@@ -1846,7 +575,6 @@
         "sound"
       ],
       "practiceIds": [
-        "sound-silence",
         "silent-sitting"
       ],
       "review": {
@@ -1872,8 +600,8 @@
         "return"
       ],
       "practiceIds": [
-        "effort-non-forcing",
-        "thought-observation"
+        "self-enquiry",
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-23",
@@ -1899,8 +627,8 @@
         "angry"
       ],
       "practiceIds": [
-        "urge-to-interrupt",
-        "sound-silence"
+        "urge-observation",
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-23",
@@ -1926,8 +654,7 @@
         "teacher"
       ],
       "practiceIds": [
-        "silent-sitting",
-        "stillness"
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-23",
@@ -1952,8 +679,7 @@
         "identity"
       ],
       "practiceIds": [
-        "self-enquiry",
-        "contemplation"
+        "self-enquiry"
       ],
       "review": {
         "comparedOn": "2026-12-25",
@@ -1978,7 +704,7 @@
         "calm"
       ],
       "practiceIds": [
-        "breathing",
+        "silent-sitting",
         "self-enquiry"
       ],
       "review": {
@@ -2005,9 +731,7 @@
         "ordinary"
       ],
       "practiceIds": [
-        "present-sensations",
-        "walking",
-        "eating"
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-25",
@@ -2032,8 +756,7 @@
         "pass"
       ],
       "practiceIds": [
-        "feeling-place",
-        "impermanence"
+        "self-enquiry"
       ],
       "review": {
         "comparedOn": "2026-12-25",
@@ -2058,8 +781,8 @@
         "observe"
       ],
       "practiceIds": [
-        "body-scan",
-        "impermanence"
+        "silent-sitting",
+        "self-enquiry"
       ],
       "review": {
         "comparedOn": "2026-12-25",
@@ -2085,8 +808,7 @@
         "dull"
       ],
       "practiceIds": [
-        "silent-sitting",
-        "open-awareness"
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-25",
@@ -2111,8 +833,7 @@
         "reality"
       ],
       "practiceIds": [
-        "self-enquiry",
-        "contemplation"
+        "self-enquiry"
       ],
       "review": {
         "comparedOn": "2026-12-25",
@@ -2137,8 +858,7 @@
         "steady"
       ],
       "practiceIds": [
-        "attention-anchor",
-        "breathing"
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-25",
@@ -2163,8 +883,8 @@
         "ease"
       ],
       "practiceIds": [
-        "effort-non-forcing",
-        "walking"
+        "self-enquiry",
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-25",
@@ -2189,8 +909,7 @@
         "health"
       ],
       "practiceIds": [
-        "present-sensations",
-        "breathing"
+        "silent-sitting"
       ],
       "review": {
         "comparedOn": "2026-12-25",
@@ -2227,7 +946,7 @@
             "activity"
           ],
           "practices": [
-            "self-remembering"
+            "silent-sitting"
           ]
         },
         {
@@ -2310,7 +1029,7 @@
             "reflection"
           ],
           "practices": [
-            "self-observation"
+            "self-enquiry"
           ]
         },
         {
@@ -2330,7 +1049,7 @@
             "beliefs"
           ],
           "practices": [
-            "contemplation"
+            "self-enquiry"
           ]
         },
         {
@@ -2384,8 +1103,7 @@
             "remembering"
           ],
           "practices": [
-            "self-remembering",
-            "door-anchor"
+            "silent-sitting"
           ]
         },
         {
@@ -2410,7 +1128,7 @@
             "people"
           ],
           "practices": [
-            "remember-listening"
+            "silent-sitting"
           ]
         },
         {
@@ -2428,7 +1146,7 @@
             "sound"
           ],
           "practices": [
-            "present-sensations"
+            "silent-sitting"
           ]
         },
         {
@@ -2439,7 +1157,7 @@
             "activity"
           ],
           "practices": [
-            "divided-attention"
+            "silent-sitting"
           ]
         },
         {
@@ -2458,7 +1176,7 @@
             "open"
           ],
           "practices": [
-            "attention-switch"
+            "silent-sitting"
           ]
         },
         {
@@ -2526,7 +1244,7 @@
             "emotions"
           ],
           "practices": [
-            "fear-tree"
+            "self-enquiry"
           ]
         },
         {
@@ -2545,7 +1263,7 @@
             "automatic"
           ],
           "practices": [
-            "self-observation"
+            "self-enquiry"
           ]
         },
         {
@@ -2564,7 +1282,7 @@
             "emotions"
           ],
           "practices": [
-            "competing-needs"
+            "self-enquiry"
           ]
         },
         {
@@ -2652,7 +1370,7 @@
             "focus"
           ],
           "practices": [
-            "attention-anchor"
+            "silent-sitting"
           ]
         },
         {
@@ -2677,7 +1395,7 @@
             "body"
           ],
           "practices": [
-            "body-scan"
+            "silent-sitting"
           ]
         },
         {
@@ -2695,7 +1413,7 @@
             "open"
           ],
           "practices": [
-            "open-awareness"
+            "silent-sitting"
           ]
         },
         {
@@ -2705,7 +1423,7 @@
             "effort"
           ],
           "practices": [
-            "effort-non-forcing"
+            "self-enquiry"
           ]
         },
         {
@@ -2777,7 +1495,7 @@
             "people"
           ],
           "practices": [
-            "impulse-pause"
+            "urge-observation"
           ]
         },
         {
@@ -2843,7 +1561,7 @@
             "reflection"
           ],
           "practices": [
-            "habit-reconstruction"
+            "urge-observation"
           ]
         },
         {
@@ -2908,7 +1626,7 @@
             "emotions"
           ],
           "practices": [
-            "fear-tree"
+            "self-enquiry"
           ]
         },
         {
@@ -2919,7 +1637,7 @@
             "body"
           ],
           "practices": [
-            "feeling-place"
+            "self-enquiry"
           ]
         },
         {
@@ -2987,7 +1705,7 @@
             "emotions"
           ],
           "practices": [
-            "competing-needs"
+            "self-enquiry"
           ]
         },
         {
@@ -3093,7 +1811,7 @@
             "meaning"
           ],
           "practices": [
-            "contemplation"
+            "self-enquiry"
           ]
         },
         {
@@ -3119,7 +1837,7 @@
             "effort"
           ],
           "practices": [
-            "effort-non-forcing"
+            "self-enquiry"
           ]
         },
         {
@@ -3145,7 +1863,7 @@
             "inquiry"
           ],
           "practices": [
-            "impermanence"
+            "self-enquiry"
           ]
         },
         {
@@ -3207,8 +1925,8 @@
             "people"
           ],
           "practices": [
-            "urge-to-interrupt",
-            "remember-listening"
+            "urge-observation",
+            "silent-sitting"
           ]
         },
         {
@@ -3219,7 +1937,7 @@
             "automatic"
           ],
           "practices": [
-            "self-observation"
+            "self-enquiry"
           ]
         },
         {
@@ -3238,7 +1956,7 @@
             "emotions"
           ],
           "practices": [
-            "impulse-pause"
+            "urge-observation"
           ]
         },
         {
@@ -3257,7 +1975,7 @@
             "body"
           ],
           "practices": [
-            "urge-to-interrupt"
+            "urge-observation"
           ]
         },
         {
@@ -3276,7 +1994,7 @@
             "remembering"
           ],
           "practices": [
-            "remember-listening"
+            "silent-sitting"
           ]
         },
         {
@@ -3360,8 +2078,7 @@
             "automatic"
           ],
           "practices": [
-            "door-anchor",
-            "eating"
+            "silent-sitting"
           ]
         },
         {
@@ -3412,7 +2129,7 @@
             "remembering"
           ],
           "practices": [
-            "divided-attention"
+            "silent-sitting"
           ]
         },
         {
@@ -3711,7 +2428,7 @@
             "sitting"
           ],
           "practices": [
-            "breathing"
+            "silent-sitting"
           ],
           "group": "Sitting and stillness"
         },
@@ -3724,7 +2441,7 @@
             "change"
           ],
           "practices": [
-            "body-scan"
+            "silent-sitting"
           ]
         },
         {
@@ -3735,8 +2452,8 @@
             "body"
           ],
           "practices": [
-            "body-scan",
-            "feeling-place"
+            "silent-sitting",
+            "self-enquiry"
           ],
           "group": "Sitting and stillness"
         },
@@ -3748,8 +2465,7 @@
             "open"
           ],
           "practices": [
-            "open-awareness",
-            "wide-view"
+            "silent-sitting"
           ],
           "group": "Sitting and stillness"
         },
@@ -3780,8 +2496,7 @@
             "body"
           ],
           "practices": [
-            "present-sensations",
-            "eating"
+            "silent-sitting"
           ],
           "group": "In ordinary life"
         },
@@ -3794,7 +2509,7 @@
             "emotions"
           ],
           "practices": [
-            "self-observation"
+            "self-enquiry"
           ],
           "group": "In ordinary life"
         },
@@ -3806,9 +2521,7 @@
             "remembering"
           ],
           "practices": [
-            "self-remembering",
-            "door-anchor",
-            "remember-listening"
+            "silent-sitting"
           ],
           "group": "In ordinary life"
         },
@@ -3821,8 +2534,7 @@
             "focus"
           ],
           "practices": [
-            "divided-attention",
-            "attention-switch"
+            "silent-sitting"
           ],
           "group": "In ordinary life"
         },
@@ -3835,7 +2547,7 @@
             "body"
           ],
           "practices": [
-            "walking"
+            "silent-sitting"
           ],
           "group": "In ordinary life"
         },
@@ -3856,10 +2568,8 @@
             "reflection"
           ],
           "practices": [
-            "evening-review",
-            "habit-reconstruction",
-            "morning-intention",
-            "gratitude"
+            "silent-sitting",
+            "urge-observation"
           ],
           "group": "In ordinary life"
         },
@@ -3872,8 +2582,7 @@
             "meaning"
           ],
           "practices": [
-            "self-enquiry",
-            "contemplation"
+            "self-enquiry"
           ],
           "group": "Learning and devotion"
         },
@@ -3886,9 +2595,7 @@
             "beliefs"
           ],
           "practices": [
-            "contemplation",
-            "impermanence",
-            "belief-investigation"
+            "self-enquiry"
           ],
           "group": "Learning and devotion"
         },
@@ -3998,7 +2705,7 @@
             "remembering"
           ],
           "practices": [
-            "door-anchor"
+            "silent-sitting"
           ]
         },
         {
@@ -4016,7 +2723,7 @@
             "activity"
           ],
           "practices": [
-            "walking"
+            "silent-sitting"
           ]
         },
         {
@@ -4026,7 +2733,7 @@
             "impulse"
           ],
           "practices": [
-            "stillness"
+            "silent-sitting"
           ]
         },
         {
@@ -4037,7 +2744,7 @@
             "open"
           ],
           "practices": [
-            "effort-non-forcing"
+            "self-enquiry"
           ]
         },
         {
@@ -4056,7 +2763,7 @@
             "activity"
           ],
           "practices": [
-            "self-remembering"
+            "silent-sitting"
           ]
         },
         {
@@ -4201,7 +2908,7 @@
             "remembering"
           ],
           "practices": [
-            "door-anchor"
+            "silent-sitting"
           ]
         },
         {
@@ -4212,7 +2919,7 @@
             "body"
           ],
           "practices": [
-            "effort-non-forcing"
+            "self-enquiry"
           ]
         },
         {
@@ -4238,7 +2945,7 @@
             "activity"
           ],
           "practices": [
-            "self-remembering"
+            "silent-sitting"
           ]
         },
         {
@@ -4550,7 +3257,7 @@
             "activity"
           ],
           "practices": [
-            "self-observation"
+            "self-enquiry"
           ]
         },
         {
@@ -4595,9 +3302,7 @@
             "remembering"
           ],
           "practices": [
-            "self-remembering",
-            "door-anchor",
-            "remember-listening"
+            "silent-sitting"
           ]
         },
         {
@@ -4609,8 +3314,7 @@
             "body"
           ],
           "practices": [
-            "present-sensations",
-            "eating"
+            "silent-sitting"
           ]
         },
         {
@@ -4634,7 +3338,7 @@
             "sitting"
           ],
           "practices": [
-            "breathing"
+            "silent-sitting"
           ]
         },
         {
@@ -4645,8 +3349,8 @@
             "body"
           ],
           "practices": [
-            "body-scan",
-            "feeling-place"
+            "silent-sitting",
+            "self-enquiry"
           ]
         },
         {
@@ -4657,7 +3361,7 @@
             "sound"
           ],
           "practices": [
-            "sound-silence"
+            "silent-sitting"
           ]
         },
         {
@@ -4669,8 +3373,7 @@
             "meaning"
           ],
           "practices": [
-            "self-enquiry",
-            "contemplation"
+            "self-enquiry"
           ]
         },
         {
@@ -4681,8 +3384,7 @@
             "open"
           ],
           "practices": [
-            "open-awareness",
-            "wide-view"
+            "silent-sitting"
           ]
         },
         {
@@ -4694,8 +3396,7 @@
             "focus"
           ],
           "practices": [
-            "divided-attention",
-            "attention-switch"
+            "silent-sitting"
           ]
         },
         {
@@ -4706,7 +3407,7 @@
             "thoughts"
           ],
           "practices": [
-            "thought-observation"
+            "silent-sitting"
           ]
         },
         {
@@ -4717,9 +3418,8 @@
             "emotions"
           ],
           "practices": [
-            "feeling-place",
-            "urge-observation",
-            "fear-tree"
+            "self-enquiry",
+            "urge-observation"
           ]
         },
         {
@@ -4731,7 +3431,7 @@
             "body"
           ],
           "practices": [
-            "walking"
+            "silent-sitting"
           ]
         },
         {
@@ -4743,9 +3443,7 @@
             "beliefs"
           ],
           "practices": [
-            "contemplation",
-            "impermanence",
-            "belief-investigation"
+            "self-enquiry"
           ]
         },
         {
@@ -4756,8 +3454,8 @@
             "people"
           ],
           "practices": [
-            "remember-listening",
-            "urge-to-interrupt"
+            "silent-sitting",
+            "urge-observation"
           ]
         },
         {
@@ -5228,7 +3926,7 @@
             "people"
           ],
           "practices": [
-            "remember-listening"
+            "silent-sitting"
           ]
         },
         {
@@ -5238,7 +3936,7 @@
             "remembering"
           ],
           "practices": [
-            "self-remembering"
+            "silent-sitting"
           ]
         },
         {
@@ -5557,92 +4255,23 @@
   "situations": [
     {
       "id": "meditation",
-      "title": "Sitting, breath and body",
+      "title": "Meditation",
       "practiceIds": [
-        "silent-sitting",
-        "thought-observation",
-        "body-scan",
-        "sound-silence",
-        "breathing",
-        "stillness",
-        "visualization",
-        "open-awareness"
-      ]
-    },
-    {
-      "id": "attention",
-      "title": "Attention",
-      "practiceIds": [
-        "divided-attention",
-        "self-remembering",
-        "present-sensations",
-        "attention-anchor",
-        "attention-switch",
-        "wide-view"
-      ]
-    },
-    {
-      "id": "daily_life",
-      "title": "Ordinary moments",
-      "practiceIds": [
-        "urge-to-interrupt",
-        "door-anchor",
-        "next-action",
-        "walking",
-        "eating",
-        "quiet-time",
-        "remember-listening"
-      ]
-    },
-    {
-      "id": "inquiry",
-      "title": "Looking closely",
-      "practiceIds": [
-        "effort-non-forcing",
-        "belief-investigation",
-        "self-observation",
-        "contemplation",
-        "fear-tree",
-        "competing-needs",
-        "self-enquiry",
-        "feeling-place",
-        "impermanence"
-      ]
-    },
-    {
-      "id": "daily_rhythm",
-      "title": "Morning and evening",
-      "practiceIds": [
-        "morning-intention",
-        "evening-review",
-        "gratitude",
-        "dream-note"
+        "silent-sitting"
       ]
     },
     {
       "id": "habits",
-      "title": "Everyday reactions",
+      "title": "Pause an urge",
       "practiceIds": [
-        "after-send",
-        "urge-observation",
-        "boredom",
-        "intention-before-opening",
-        "habit-reconstruction",
-        "impulse-pause"
+        "urge-observation"
       ]
     },
     {
-      "id": "onboarding",
-      "title": "First practices",
+      "id": "inquiry",
+      "title": "Self-inquiry",
       "practiceIds": [
-        "first-reading"
-      ]
-    },
-    {
-      "id": "map_and_ai",
-      "title": "Looking at the map",
-      "practiceIds": [
-        "counterexample"
+        "self-enquiry"
       ]
     }
   ],
