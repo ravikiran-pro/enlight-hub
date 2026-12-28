@@ -19,8 +19,10 @@ class Settings(BaseSettings):
     return_per_minute: int = 10
     return_joins_per_day: int = 10
 
+    cf_account_id: str = ""
+    cf_api_token: str = ""
     hf_token: str = ""
-    return_embed_model: str = "intfloat/multilingual-e5-small"
+    return_embed_model: str = "@cf/baai/bge-m3"
 
     return_cors_origins: str = "*"
     return_trust_proxy: bool = False
@@ -58,6 +60,22 @@ class Settings(BaseSettings):
     @property
     def stt_enabled(self) -> bool:
         return bool(self.xai_api_key.strip()) and self.return_stt_usd_per_hour > 0
+
+    @property
+    def cloudflare_embeddings_enabled(self) -> bool:
+        return bool(self.cf_account_id.strip() and self.cf_api_token.strip())
+
+    @property
+    def embeddings_enabled(self) -> bool:
+        return self.cloudflare_embeddings_enabled or bool(self.hf_token.strip())
+
+    @property
+    def embed_provider(self) -> str:
+        if self.cloudflare_embeddings_enabled:
+            return "cloudflare"
+        if self.hf_token.strip():
+            return "huggingface"
+        return "none"
 
     @property
     def cors_origins(self) -> list[str]:

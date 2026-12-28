@@ -20,12 +20,12 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     await init_db()
     async with get_session_factory()() as db:
         await seed_lessons_if_empty(db)
-        if settings.hf_token.strip():
+        if settings.embeddings_enabled:
             count = await backfill_lesson_embeddings(db)
             if count:
-                logger.info("Embedded %d lessons via Hugging Face (%s)", count, settings.return_embed_model)
+                logger.info("Embedded %d lessons via %s (%s)", count, settings.embed_provider, settings.return_embed_model)
         elif settings.return_env == "production":
-            logger.warning("HF_TOKEN is not set — pgvector embeddings are inactive; add HF_TOKEN in Render.")
+            logger.warning("No embeddings provider configured — add CF_ACCOUNT_ID + CF_API_TOKEN in Render.")
     yield
 
 
@@ -55,7 +55,8 @@ def create_app() -> FastAPI:
             "db": db_ok,
             "ai": settings.ai_enabled,
             "stt": settings.stt_enabled,
-            "embeddings": bool(settings.hf_token.strip()),
+            "embeddings": settings.embeddings_enabled,
+            "embedProvider": settings.embed_provider,
             "embedModel": settings.return_embed_model,
             "model": settings.return_ai_model,
         }

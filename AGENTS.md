@@ -48,5 +48,5 @@ Return's Python FastAPI backend (`backend/`) shares the Render PostgreSQL instan
 - **NEVER create, alter, drop, or migrate any table inside `public` or `catalog`.** Those schemas belong to the existing project.
 - Alembic lives in `backend/alembic/` and pins `version_table_schema = return_app` so even `alembic_version` stays inside `return_app`.
 - Every millisecond timestamp column must use `BigInteger` (never 32-bit `Integer`).
-- `pgvector` (`vector(384)`) is used for lesson and journal entry embeddings via the Hugging Face Inference API (`HF_TOKEN`, model `intfloat/multilingual-e5-small`).
+- `pgvector` (`vector(1024)`) is used for lesson and journal entry embeddings via Cloudflare Workers AI (`CF_ACCOUNT_ID` + `CF_API_TOKEN`, model `@cf/baai/bge-m3`, EN + TA multilingual, free tier).
 

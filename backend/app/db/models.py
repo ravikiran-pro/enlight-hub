@@ -18,14 +18,14 @@ from sqlalchemy.types import TypeDecorator
 
 
 class EmbeddingVector(TypeDecorator[list[float] | None]):
-    """Uses native pgvector(384) on PostgreSQL and JSON array on SQLite tests."""
+    """Uses native pgvector(1024) on PostgreSQL (bge-m3 EN + TA) and JSON array on SQLite tests."""
 
     impl = JSON(none_as_null=True)
     cache_ok = True
 
     def load_dialect_impl(self, dialect: Any) -> Any:
         if dialect.name == "postgresql":
-            return dialect.type_descriptor(Vector(384))
+            return dialect.type_descriptor(Vector(1024))
         return dialect.type_descriptor(JSON(none_as_null=True))
 
     def process_bind_param(self, value: list[float] | None, dialect: Any) -> Any:

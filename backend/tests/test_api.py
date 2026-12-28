@@ -240,11 +240,13 @@ async def test_embeddings_router_backfill_and_semantic_context(client, monkeypat
     from app.services import embeddings
 
     get_settings.cache_clear()
-    monkeypatch.setenv("HF_TOKEN", "hf_test_token")
+    monkeypatch.setenv("CF_ACCOUNT_ID", "cf_acct_test")
+    monkeypatch.setenv("CF_API_TOKEN", "cf_tok_test")
+    monkeypatch.setenv("RETURN_EMBED_MODEL", "@cf/baai/bge-m3")
     get_settings.cache_clear()
 
-    vec_a = [1.0] + [0.0] * 383
-    vec_b = [0.0, 1.0] + [0.0] * 382
+    vec_a = [1.0] + [0.0] * 1023
+    vec_b = [0.0, 1.0] + [0.0] * 1022
 
     class _FakeResp:
         status_code = 200
@@ -253,7 +255,13 @@ async def test_embeddings_router_backfill_and_semantic_context(client, monkeypat
             self._inputs = inputs
 
         def json(self):
-            return [vec_a if "scroll" in s.lower() else vec_b for s in self._inputs]
+            return {
+                "success": True,
+                "result": {
+                    "data": [vec_a if "scroll" in s.lower() else vec_b for s in self._inputs],
+                    "shape": [len(self._inputs), 1024],
+                },
+            }
 
     class _FakeClient:
         def __init__(self, *args, **kwargs):
@@ -266,10 +274,10 @@ async def test_embeddings_router_backfill_and_semantic_context(client, monkeypat
             return False
 
         async def post(self, url, headers=None, json=None):
-            assert url == embeddings.embedding_url("intfloat/multilingual-e5-small")
-            assert headers and headers["Authorization"] == "Bearer hf_test_token"
-            assert json and all(s.startswith(("query: ", "passage: ")) for s in json["inputs"])
-            return _FakeResp(json["inputs"])
+            assert url == embeddings.cloudflare_embedding_url("cf_acct_test", "@cf/baai/bge-m3")
+            assert headers and headers["Authorization"] == "Bearer cf_tok_test"
+            assert json and isinstance(json.get("text"), list)
+            return _FakeResp(json["text"])
 
     monkeypatch.setattr(embeddings.httpx, "AsyncClient", _FakeClient)
 
@@ -303,7 +311,8 @@ async def test_embeddings_router_backfill_and_semantic_context(client, monkeypat
     chat = await client.post("/api/guide/chat", headers=headers, json={"question": "Why do I keep scrolling?"})
     assert chat.status_code == 200
 
-    monkeypatch.delenv("HF_TOKEN", raising=False)
+    monkeypatch.delenv("CF_ACCOUNT_ID", raising=False)
+    monkeypatch.delenv("CF_API_TOKEN", raising=False)
     get_settings.cache_clear()
 
 

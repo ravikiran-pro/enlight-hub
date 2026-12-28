@@ -31,10 +31,12 @@ services:
         value: return_app
       - key: XAI_API_KEY
         sync: false
-      - key: HF_TOKEN
+      - key: CF_ACCOUNT_ID
+        sync: false
+      - key: CF_API_TOKEN
         sync: false
       - key: RETURN_EMBED_MODEL
-        value: intfloat/multilingual-e5-small
+        value: "@cf/baai/bge-m3"
       - key: RETURN_AI_MODEL
         value: grok-4.20-0309-non-reasoning
       - key: RETURN_STT_MODEL
