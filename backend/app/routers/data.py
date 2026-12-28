@@ -186,6 +186,22 @@ def _apply_entry(row: EntryRow, e: dict[str, Any], edited_at: int | None = None)
     row.edited_at = edited_at if edited_at is not None else e.get("editedAt")
 
 
+async def _reembed_entry(db: AsyncSession, row: EntryRow) -> None:
+    """Embed an entry's typed fields plus any attached voice note transcripts."""
+    if row.sample or row.kind == "screen_time" or "dream" in (row.tags or []):
+        row.embedding = None
+        return
+    transcripts = (
+        await db.execute(select(VoiceNoteRow.transcript).where(VoiceNoteRow.entry_id == row.id, VoiceNoteRow.user_id == row.user_id))
+    ).scalars().all()
+    parts = [row.feeling, row.situation, row.action, row.thought, row.consequence, *(t for t in transcripts if t and t.strip())]
+    text_for_vec = " ".join(p.strip() for p in parts if p and p.strip()).strip()
+    if text_for_vec:
+        row.embedding = await embed_text(text_for_vec, role="passage")
+    else:
+        row.embedding = None
+
+
 @router.post("/entries")
 async def create_entry(body: dict[str, Any], user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)) -> dict[str, Any]:
     eid = str(body.get("id") or f"e-{uuid.uuid4().hex[:12]}")
@@ -196,11 +212,8 @@ async def create_entry(body: dict[str, Any], user: User = Depends(get_current_us
         row = EntryRow(id=eid, user_id=user.id, kind="incident", created_at=now_ms(), day_key=datetime.now(UTC).strftime("%Y-%m-%d"))
         db.add(row)
     _apply_entry(row, body)
-    text_for_vec = " ".join([row.feeling, row.situation, row.action, row.thought, row.consequence]).strip()
-    if text_for_vec and not row.sample and "dream" not in (row.tags or []):
-        row.embedding = await embed_text(text_for_vec, role="passage")
-    else:
-        row.embedding = None
+    await db.flush()
+    await _reembed_entry(db, row)
     await db.commit()
     return entry_to_dict(row)
 
@@ -211,11 +224,7 @@ async def update_entry(entry_id: str, body: dict[str, Any], user: User = Depends
     if row is None:
         raise HTTPException(status_code=404, detail={"error": "not_found"})
     _apply_entry(row, body, edited_at=now_ms())
-    text_for_vec = " ".join([row.feeling, row.situation, row.action, row.thought, row.consequence]).strip()
-    if text_for_vec and not row.sample and "dream" not in (row.tags or []):
-        row.embedding = await embed_text(text_for_vec, role="passage")
-    else:
-        row.embedding = None
+    await _reembed_entry(db, row)
     await _clear_replies_using(db, user.id, entry_id, EDITED_REPLY)
     await db.commit()
     return entry_to_dict(row)
@@ -510,14 +519,22 @@ async def save_voice(body: VoiceInput, user: User = Depends(get_current_user), d
         row.file = body.file or row.file
         row.seconds = body.seconds or row.seconds
         row.transcript = body.transcript.strip()
+    await db.flush()
+    await _reembed_entry(db, entry)
     await db.commit()
     return voice_to_dict(row)
 
 
 @router.delete("/voices/{voice_id}")
 async def delete_voice(voice_id: str, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)) -> dict[str, bool]:
-    await db.execute(delete(VoiceNoteRow).where(VoiceNoteRow.id == voice_id, VoiceNoteRow.user_id == user.id))
-    await db.commit()
+    existing = (await db.execute(select(VoiceNoteRow).where(VoiceNoteRow.id == voice_id, VoiceNoteRow.user_id == user.id))).scalar_one_or_none()
+    if existing is not None:
+        entry = (await db.execute(select(EntryRow).where(EntryRow.id == existing.entry_id, EntryRow.user_id == user.id))).scalar_one_or_none()
+        await db.delete(existing)
+        await db.flush()
+        if entry is not None:
+            await _reembed_entry(db, entry)
+        await db.commit()
     return {"ok": True}
 
 

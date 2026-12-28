@@ -307,6 +307,31 @@ async def test_embeddings_router_backfill_and_semantic_context(client, monkeypat
         count = await backfill_lesson_embeddings(db)
         assert count == 36  # 14 Return lessons + 22 draft teacher lessons
 
+    # Voice-only entry gets embedded once transcript is attached, and cleared when removed
+    voice_only = await client.post(
+        "/api/entries",
+        headers=headers,
+        json={"id": "voice-only", "kind": "incident", "createdAt": old_ts, "dayKey": "2023-11-14", "situation": ""},
+    )
+    assert voice_only.status_code == 200
+    await client.post(
+        "/api/voices",
+        headers=headers,
+        json={"id": "vo-1", "entryId": "voice-only", "file": "vo-1.m4a", "seconds": 6, "transcript": "Midnight scrolling again"},
+    )
+    async with get_session_factory()() as db:
+        ctx_vo = await build_user_context(db, auth.json()["userId"], query="Why do I keep scrolling?")
+        assert any("Midnight scrolling again" in " ".join(r["voiceTranscripts"]) for r in ctx_vo["journal"]["related"])
+
+    await client.delete("/api/voices/vo-1", headers=headers)
+    async with get_session_factory()() as db:
+        from sqlalchemy import select as sa_select
+
+        from app.db.models import EntryRow
+
+        vo_row = (await db.execute(sa_select(EntryRow).where(EntryRow.id == "voice-only"))).scalar_one()
+        assert vo_row.embedding is None
+
     # Verify /api/guide/chat runs end-to-end with semantic retrieval
     chat = await client.post("/api/guide/chat", headers=headers, json={"question": "Why do I keep scrolling?"})
     assert chat.status_code == 200
